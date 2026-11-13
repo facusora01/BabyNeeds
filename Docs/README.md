@@ -1,0 +1,24 @@
+# BabyNeeds: documentación del proyecto
+
+Mod de Minecraft Forge 1.20.1. Reemplaza el crecimiento por timer de vanilla por una cadena real:
+la cría depende de la madre, la madre del pasto, y el pasto de cuántos animales hay encima.
+
+- Diseño completo, mecánicas y config: [../README.md](../README.md)
+- Plan de desarrollo (hecho, en curso, pendiente): [PLAN.md](PLAN.md)
+
+## Decisiones que importan
+
+- **La edad vanilla es una salida, no un dato.** El estado real (etapa, nutrición, leche) vive en
+  `AnimalState`; la edad vanilla se fija según la etapa para que el render y el cruce de vanilla
+  sigan funcionando.
+- **La lógica de balance no conoce Minecraft.** `*Calculator`, `Species` y `GrowthStage` no
+  usan tipos de Minecraft, así se testean con JUnit y se pueden portar a otra versión sin cambios.
+- **El agua embarrada es agua vanilla teñida, no un fluido propio.** Dos fluidos distintos nunca
+  forman fuentes entre sí ni unen la malla de superficie. El costo es un acceso por reflexión a un
+  campo privado de Forge, solo en el cliente, que falla sin romper nada.
+- **El pasto comido es un bloque propio (`grazed_dirt`).** Vanilla elige dónde propagar el pasto
+  comparando contra `Blocks.DIRT` por identidad, así que un bloque distinto no se repone solo y
+  el campo no parpadea.
+- **Las poses son del modelo, no de la entidad entera.** El chancho usa su propio renderer
+  (`PosedPigRenderer`) porque el evento de render llega antes de que `setupAnim` pise la pose.
+  El servidor solo manda la pose objetivo; el cliente interpola.

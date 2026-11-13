@@ -1,0 +1,93 @@
+# Plan de desarrollo
+
+Fuente de verdad sobre qué falta. Al terminar algo, pasarlo a **Hecho** en el mismo commit que
+lo implementa. Lo que surja nuevo va a **Pendiente**.
+
+## En curso
+
+Nada.
+
+## Pendiente
+
+Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
+
+| # | Prioridad | Tarea | Notas |
+|---|---|---|---|
+| 1 | alta | Actualizar el README raíz | No menciona gallinas ni `grazed_dirt`. "Pasture and rotation" todavía dice que el pasto comido queda como tierra común. La lista de especies y "Status" están desactualizadas. |
+| 2 | alta | La cabra embiste al defender | Hoy solo la vaca tiene `RamGoal` (`AnimalEvents`, chequeo `Species.COW`); la cabra cae al `MeleeAttackGoal` genérico. Vanilla ya le da embestida a la cabra, así que es la especie donde más se nota la falta. |
+| 3 | media | Poses para vaca, oveja y cabra | Echarse y descansar. Todo el sistema de poses (`PigPose`, `PosedPigModel`, `PosedPigRenderer`, `RestGoal`, `HoldPoseGoal`) es solo del chancho. Cada especie necesita su propio modelo con pose, igual que el chancho. |
+| 4 | media | Comportamiento propio de la gallina | Empollar, que los pollitos sigan a su gallina, baño de polvo (equivalente al barro del chancho). Hoy solo tiene `PeckGoal` y huevos restringidos a adultas. |
+| 5 | baja | Hitbox según la etapa | Los cuatro tamaños son de render; el hitbox sigue siendo el de bebé o adulto de vanilla. |
+| 6 | baja | Más especies | Caballos, llamas, conejos y animales domados siguen con crecimiento vanilla. |
+
+## Hecho
+
+### Especies
+- Vaca (y mooshroom), oveja, chancho, cabra y gallina.
+- Gallina: sin leche, sin amamantar, sin adopción; el pollito come solo desde que nace. Solo
+  las adultas ponen huevos (`chicken.restrictEggsToAdults`).
+
+### Crecimiento y hambre
+- Cuatro etapas (bebé, destetado, juvenil, adulto). Se avanza comiendo, con tiempo mínimo por
+  etapa; sin timer que salve a una cría mal alimentada.
+- La edad vanilla se fija según la etapa: los bebés tienen edad negativa, el juvenil queda en
+  cooldown de cruce y el adulto queda libre.
+- Hambre al ritmo de un día de juego, inanición si no come.
+- Tamaño por etapa (solo render).
+
+### Leche y amamantar
+- La cría va hasta su propia madre y mama (`NurseGoal`).
+- La chancha se acuesta para que mame la camada (`SowNursingGoal`); el lechón pide y la madre
+  decide.
+- La leche sale de la nutrición de la madre; bajo el umbral no produce, y sin demanda se seca.
+- Una ubre para toda la camada: producción proporcional al tamaño, reparto parejo y ración
+  mínima por mamada.
+- Ordeñar con balde saca leche real y respeta la que necesita la cría.
+- Balde de leche como biberón solo para recién nacidos.
+
+### Pasto
+- Pastoreo propio (`GrazeGoal`): primero lo que tiene abajo, después el pasto alcanzable
+  verificado con A*.
+- El pasto comido queda como `grazed_dirt`, que vanilla no repone; al cumplirse la ventana pasa
+  a tierra común.
+- Tierra pelada y pisada más allá de la ventana se compacta en coarse dirt.
+- Registro por nivel de la tierra pelada (`PastureData`), que se poda solo.
+
+### Chancho
+- Come comida tirada (`ScavengeGoal`), cultivos maduros alcanzables (`ForageGoal`) y hoza la
+  tierra (`RootGoal`); cada parche rinde menos y se agota.
+- Barro: hozar rinde más, y la chancha con barro cerca puede tener camadas de hasta 4.
+- Come de la mano cualquier comida, con su valor y sus efectos.
+
+### Barro y agua
+- Agua cerca de barro se tiñe de marrón por bloque, en degradé; niebla marrón bajo el agua.
+  Sigue siendo agua vanilla.
+- La tierra bajo el agua cerca de barro se vuelve barro con el tiempo (por timestamp, no por
+  tick).
+- El barro de abajo cuenta para el tinte.
+
+### Poses y animaciones
+- Chancho: parado, sentado, acostado de cualquier lado, revolcándose, cabeza abajo. Pose por
+  parte del modelo, transición suave de un segundo, un solo paquete por cambio.
+- Capa de barro sobre el chancho, que se seca o se lava en agua limpia.
+- Comer: la oveja recupera su animación vanilla; el resto baja la cabeza.
+- Vaca: retrocede, prepara la embestida y el golpe se ve.
+
+### Madres y huérfanos
+- Un huérfano que se acerca a un adulto: 50% adopción (le baja la leche), si no, cabezazo y
+  rechazo por unos minutos.
+- La madre defiende a la cría corriendo; la vaca embiste (`RamGoal`), más probable cuanto más
+  lejos esté el atacante.
+- Dar de comer no hace cruzar ni seguir; los herbívoros solo aceptan trigo.
+
+### Carcasa
+- Bebé y destetado no dan nada, el juvenil da 45% y el adulto rinde completo.
+- Rinde según condición: el animal muerto de hambre da 25%, con escala continua; las fracciones
+  se sortean.
+- Corre en prioridad HIGHEST para que otros mods de loot multipliquen la carcasa real.
+
+### Herramientas
+- Comandos `/babyneeds info | stage | feed | drain | uninstall`.
+- Shift + clic derecho con la mano vacía muestra el estado.
+- Config completa en `babyneeds-common.toml`.
+- Tests de los calculadores y de `PigPose`.
