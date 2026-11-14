@@ -82,6 +82,11 @@ public abstract class BlockConsumingGoal extends Goal {
     protected abstract int chewDuration();
 
     /** How far out this animal is willing to look. */
+    /** How close, squared, it has to be to eat. A long-necked animal can reach further. */
+    protected double reachSq() {
+        return REACH_SQ;
+    }
+
     protected int searchRadius() {
         return species.grazeRadius();
     }
@@ -192,7 +197,7 @@ public abstract class BlockConsumingGoal extends Goal {
     }
 
     private boolean withinReach() {
-        return animal.blockPosition().distSqr(target) <= REACH_SQ;
+        return animal.blockPosition().distSqr(target) <= reachSq();
     }
 
     private void moveToTarget() {
@@ -274,6 +279,8 @@ public abstract class BlockConsumingGoal extends Goal {
      */
     private boolean isStandable(BlockPos pos) {
         BlockState state = animal.level().getBlockState(pos);
+        // Not a cactus, though it is no full block: standing in one is standing in the spines.
+        if (state.is(Blocks.CACTUS)) return false;
         return state.isAir() || PastureBlocks.isEdible(state) || !state.isSolidRender(animal.level(), pos);
     }
 

@@ -208,7 +208,10 @@ These five live where the game cannot be counted on to feed them - a desert with
 that may not come off, a cave pool, a beach - so **hunger never kills them**. It still does what it
 does everywhere else: an underfed mother makes no milk and an underfed young one does not grow.
 
-- **Camels** graze and nurse their calves, slow to go hungry. Cactus is still for breeding.
+- **Camels** nurse their calves and are slow to go hungry. Where there is grass they graze; in the
+  desert they browse: the twigs of dead bushes, and the top block off a cactus two or more tall,
+  leaving the base to grow it back (a lone cactus block is only nibbled). Spines do not hurt them.
+  Cactus is still for breeding.
 - **Wolves and cats** are hunters. Pups and kittens nurse; grown ones eat meat (fish, for a cat) from
   your hand or off the ground, and every kill they make feeds them by the size of the prey
   (`hunter.killNutritionPerHealth`). A wolf defends her pups with her own bite - but never against

@@ -3,6 +3,17 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-11-14: el camello ramonea en el desierto
+
+**Hecho.** Facu avisó que el camello vive en el desierto y ahí no hay pasto. Ahora tiene dieta propia
+(`Diet.BROWSER`): pasta donde hay pasto y, si no, ramonea con `BrowseGoal`. Los arbustos secos no se
+arrancan (no vuelven a crecer): se agotan y se recuperan, como el picoteo de la gallina. De un cactus
+de 2 bloques o más se come la punta, y el cactus la vuelve a crecer; uno de un solo bloque solo se
+mordisquea. Las espinas no lo lastiman. `BlockConsumingGoal` ganó `reachSq()` para el cuello largo y
+nunca elige pararse dentro de un cactus.
+
+**Probado:** compila y pasan los tests. **Sin probar en el juego.**
+
 ## 2026-11-14: segunda tanda de especies
 
 **Hecho**

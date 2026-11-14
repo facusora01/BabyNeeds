@@ -337,6 +337,12 @@ public class Config {
                     "rooting, and worth much less.")
             .defineInRange("chicken.peckTicks", 30, 1, 6000);
 
+    public static final ForgeConfigSpec.DoubleValue BROWSE_FOOD_VALUE = BUILDER
+            .comment("Nutrition a camel gets from browsing a dead bush or nibbling a lone cactus. Biting",
+                    "the top off a cactus two or more blocks tall is worth twice this, and the cactus",
+                    "grows it back.")
+            .defineInRange("camel.browseFoodValue", 10.0, 0.0, 100.0);
+
     public static final ForgeConfigSpec.DoubleValue KILL_NUTRITION_PER_HEALTH = BUILDER
             .comment("Nutrition a wolf, cat or axolotl gets from a kill, per point of the prey's maximum",
                     "health. A sheep (8 health) is a good meal at the default; a cod (3) a snack.")

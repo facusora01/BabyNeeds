@@ -26,6 +26,7 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -573,6 +574,11 @@ public class AnimalEvents {
                 }
             }
             case SEAGRASS -> animal.goalSelector.addGoal(5, new SeagrassGoal(animal, species));
+            case BROWSER -> {
+                // Grass when there is some, the desert's own food when there is not.
+                animal.goalSelector.addGoal(5, new GrazeGoal(animal, species));
+                animal.goalSelector.addGoal(6, new BrowseGoal(animal, species));
+            }
         }
     }
 
@@ -733,6 +739,15 @@ public class AnimalEvents {
         feedNutrition(animal, food);
         addGrowth(animal, food, stage);
         eatEffects(animal, ParticleTypes.HAPPY_VILLAGER);
+    }
+
+    /** A camel's mouth and hide are made for the desert: cactus spines do not hurt it. */
+    @SubscribeEvent
+    static void onCactus(LivingAttackEvent event) {
+        if (Config.UNINSTALL_MODE.get()) return;
+        if (event.getEntity() instanceof Camel && event.getSource().is(DamageTypes.CACTUS)) {
+            event.setCanceled(true);
+        }
     }
 
     /**

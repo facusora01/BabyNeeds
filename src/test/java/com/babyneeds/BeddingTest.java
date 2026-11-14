@@ -44,7 +44,8 @@ public class BeddingTest {
 
     @Test
     public void eachKindFeedsItsOwnWay() {
-        assertEquals(Species.Diet.GRAZER, Species.CAMEL.diet());
+        // No grass in a desert: the camel browses as well.
+        assertEquals(Species.Diet.BROWSER, Species.CAMEL.diet());
         assertEquals(Species.Diet.HUNTER, Species.WOLF.diet());
         assertEquals(Species.Diet.SEAGRASS, Species.TURTLE.diet());
         assertEquals(Species.Diet.ROOTER, Species.PIG.diet());

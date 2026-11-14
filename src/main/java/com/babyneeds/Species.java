@@ -26,7 +26,8 @@ public enum Species {
     // A doe nurses a whole litter on very little milk each and the kits are on grass early, so the
     // udder is small and the appetite, for a small animal, is large.
     RABBIT("rabbit",  1.25,   0.45,  false,  8,   16.0,  false, true,  false),
-    // Built for the desert: slow to go hungry, and never starves (see starves()).
+    // Built for the desert: slow to go hungry, browses where there is no grass (Diet.BROWSER), and
+    // never starves (see starves()).
     CAMEL ("camel",   0.50,   0.85,  false, 16,   22.0,  false, true,  false),
     // The two carnivores. Pups and kittens nurse; grown ones eat meat or fish, hunt and scavenge.
     WOLF  ("wolf",    1.00,   0.80,  false, 16,    0.0,  false, true,  false),
@@ -37,8 +38,10 @@ public enum Species {
 
     /** How an animal of this kind feeds itself, which decides the feeding goal it gets. */
     public enum Diet {
-        /** Crops pasture: cows, sheep, goats, horses, llamas, rabbits, camels. */
+        /** Crops pasture: cows, sheep, goats, horses, llamas, rabbits. */
         GRAZER,
+        /** The camel: grazes where there is grass and browses dead bushes and cactus where there is not. */
+        BROWSER,
         /** The pig: roots, forages and takes scraps. */
         ROOTER,
         /** The chicken: pecks without taking the turf. */
@@ -127,6 +130,7 @@ public enum Species {
             case CHICKEN -> Diet.PECKER;
             case WOLF, CAT, AXOLOTL -> Diet.HUNTER;
             case TURTLE -> Diet.SEAGRASS;
+            case CAMEL -> Diet.BROWSER;
             default -> Diet.GRAZER;
         };
     }
