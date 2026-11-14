@@ -31,18 +31,6 @@ public class BeddingTest {
     }
 
     @Test
-    public void onlyAnimalsTheGameCanFeedStarve() {
-        // A barn or a pasture can keep these fed, so neglect kills them.
-        assertTrue(Species.COW.starves());
-        assertTrue(Species.HORSE.starves());
-        // A desert, a hunt or a cave pool cannot be counted on, so hunger only stunts them.
-        assertFalse(Species.CAMEL.starves());
-        assertFalse(Species.WOLF.starves());
-        assertFalse(Species.AXOLOTL.starves());
-        assertFalse(Species.TURTLE.starves());
-    }
-
-    @Test
     public void eachKindFeedsItsOwnWay() {
         // No grass in a desert: the camel browses as well.
         assertEquals(Species.Diet.BROWSER, Species.CAMEL.diet());

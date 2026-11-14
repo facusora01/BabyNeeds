@@ -3,6 +3,17 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-11-14: morir de hambre es raro
+
+**Hecho.** Facu pidió que todos los animales puedan morir de hambre, pero que sea raro: un descuido
+no puede matarlos. Se sacó `Species.starves` (las cinco especies de la segunda tanda ya no son una
+excepción). `HungerCalculator.starvationDamage` deja al animal en medio corazón hasta que pasa
+`hunger.starvationDeathTicks` en cero (72000 ticks, 3 días de juego); recién ahí puede morir. Bien
+alimentado, el animal recupera medio corazón por minuto, así un descuido no lo deja débil para
+siempre. `HungerCalculatorTest` cubre las dos cosas.
+
+**Probado:** compila y pasan los tests. **Sin probar en el juego.**
+
 ## 2026-11-14: el camello ramonea en el desierto
 
 **Hecho.** Facu avisó que el camello vive en el desierto y ahí no hay pasto. Ahora tiene dieta propia

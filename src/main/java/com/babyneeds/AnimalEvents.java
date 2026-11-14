@@ -357,10 +357,15 @@ public class AnimalEvents {
     }
 
     private static void tickStarvation(Animal animal, double nutrition) {
-        Species species = AnimalState.speciesOf(animal);
-        if (nutrition > 0.0 || species == null || !species.starves()) {
+        if (nutrition > 0.0) {
             if (AnimalState.starvingTicks(animal) != 0) {
                 AnimalState.setStarvingTicks(animal, 0);
+            }
+            // Fed again, it slowly mends what hunger took: half a heart a minute while well fed.
+            if (!HungerCalculator.wantsToGraze(nutrition, Config.GRAZE_THRESHOLD.get())
+                    && animal.getHealth() < animal.getMaxHealth()
+                    && animal.tickCount % 1200 < TICK_STEP) {
+                animal.heal(1.0f);
             }
             return;
         }
@@ -372,7 +377,11 @@ public class AnimalEvents {
         int interval = Math.max(TICK_STEP, (Config.STARVATION_DAMAGE_INTERVAL.get() / TICK_STEP) * TICK_STEP);
         int grace = (Config.STARVATION_GRACE_TICKS.get() / TICK_STEP) * TICK_STEP;
         if (HungerCalculator.shouldTakeStarvationDamage(nutrition, starving, grace, interval)) {
-            animal.hurt(animal.damageSources().starve(), Config.STARVATION_DAMAGE.get().floatValue());
+            float damage = HungerCalculator.starvationDamage(animal.getHealth(),
+                    Config.STARVATION_DAMAGE.get().floatValue(), starving, Config.STARVATION_DEATH_TICKS.get());
+            if (damage > 0.0f) {
+                animal.hurt(animal.damageSources().starve(), damage);
+            }
         }
     }
 

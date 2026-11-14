@@ -26,8 +26,7 @@ public enum Species {
     // A doe nurses a whole litter on very little milk each and the kits are on grass early, so the
     // udder is small and the appetite, for a small animal, is large.
     RABBIT("rabbit",  1.25,   0.45,  false,  8,   16.0,  false, true,  false),
-    // Built for the desert: slow to go hungry, browses where there is no grass (Diet.BROWSER), and
-    // never starves (see starves()).
+    // Built for the desert: slow to go hungry, and browses where there is no grass (Diet.BROWSER).
     CAMEL ("camel",   0.50,   0.85,  false, 16,   22.0,  false, true,  false),
     // The two carnivores. Pups and kittens nurse; grown ones eat meat or fish, hunt and scavenge.
     WOLF  ("wolf",    1.00,   0.80,  false, 16,    0.0,  false, true,  false),
@@ -132,20 +131,6 @@ public enum Species {
             case TURTLE -> Diet.SEAGRASS;
             case CAMEL -> Diet.BROWSER;
             default -> Diet.GRAZER;
-        };
-    }
-
-    /**
-     * Whether hunger can kill it. For most animals it can, which is the point of the mod. These are
-     * the exceptions, where the ground the game puts them on would starve them through no fault of
-     * the player: a camel in a desert with no grass, a wild wolf or a village cat that only eats when
-     * it happens to make a kill, an axolotl in a cave pool, a turtle on a beach. For them hunger
-     * still stops the milk and holds back the growth, which is where it bites; it just never kills.
-     */
-    public boolean starves() {
-        return switch (this) {
-            case CAMEL, WOLF, CAT, AXOLOTL, TURTLE -> false;
-            default -> true;
         };
     }
 

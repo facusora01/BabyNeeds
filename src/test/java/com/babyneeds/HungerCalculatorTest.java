@@ -49,4 +49,17 @@ public class HungerCalculatorTest {
         assertTrue(HungerCalculator.shouldTakeStarvationDamage(0.0, 6200, 6000, 200));
         assertFalse(HungerCalculator.shouldTakeStarvationDamage(0.0, 6100, 6000, 200));
     }
+
+    @Test
+    public void oneLapseNeverKills() {
+        // Before the deadline hunger stops at half a heart, however many hits are left.
+        assertEquals(1.0f, HungerCalculator.starvationDamage(2.0f, 1.0f, 6000, 72000), 1e-6);
+        assertEquals(0.0f, HungerCalculator.starvationDamage(1.0f, 1.0f, 71980, 72000), 1e-6);
+        assertEquals(0.5f, HungerCalculator.starvationDamage(1.5f, 4.0f, 10000, 72000), 1e-6);
+    }
+
+    @Test
+    public void sustainedNeglectStillKills() {
+        assertEquals(1.0f, HungerCalculator.starvationDamage(1.0f, 1.0f, 72000, 72000), 1e-6);
+    }
 }

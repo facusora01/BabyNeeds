@@ -204,9 +204,8 @@ Skeleton and zombie horses and the wandering trader's llamas are left to vanilla
 
 ## Camels, wolves, cats, axolotls and turtles
 
-These five live where the game cannot be counted on to feed them - a desert with no grass, a hunt
-that may not come off, a cave pool, a beach - so **hunger never kills them**. It still does what it
-does everywhere else: an underfed mother makes no milk and an underfed young one does not grow.
+These five live where food is harder to come by - a desert, a hunt that may not come off, a cave
+pool, a beach - and each gets a way of feeding that fits where it lives.
 
 - **Camels** nurse their calves and are slow to go hungry. Where there is grass they graze; in the
   desert they browse: the twigs of dead bushes, and the top block off a cactus two or more tall,
@@ -324,6 +323,10 @@ default implies in real minutes. The headline knobs:
 
 - `growth.growthSpeed` - global multiplier over the whole four-stage ramp
 - `hunger.decayPerMinute` - how fast animals get hungry
+- `hunger.starvationDeathTicks` - how long an animal has to go without before hunger can kill it.
+  Until then starvation wears it down to half a heart and stops, so one forgotten day leaves a weak
+  animal, not a dead one; by default it takes three in-game days at empty, on top of the day it takes
+  to get there. A well-fed animal mends half a heart a minute.
 - `milk.minNutrition` - how well fed a mother must be to make any milk
 - `milk.milkPerMinute` - yield per nursing baby; `milk.minRation` - the per-bout floor that keeps a
   litter fed

@@ -43,6 +43,13 @@ public class Config {
                     "6000 = 5 real minutes of grace after it has already run completely empty.")
             .defineInRange("hunger.starvationGraceTicks", 6000, 0, 1000000);
 
+    public static final ForgeConfigSpec.IntValue STARVATION_DEATH_TICKS = BUILDER
+            .comment("Ticks at zero nutrition before starvation can kill. Until then it wears an animal",
+                    "down to half a heart and stops, so a forgotten day leaves it weak, not dead. 72000",
+                    "is three in-game days of going without; on top of the day it takes to get that",
+                    "hungry. Once fed, it mends half a heart a minute.")
+            .defineInRange("hunger.starvationDeathTicks", 72000, 0, 10000000);
+
     public static final ForgeConfigSpec.IntValue STARVATION_DAMAGE_INTERVAL = BUILDER
             .comment("Ticks between starvation damage ticks once starving. Rounded to a multiple of 20.")
             .defineInRange("hunger.starvationDamageIntervalTicks", 200, 20, 100000);
