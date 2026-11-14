@@ -15,7 +15,6 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 1 | alta | Actualizar el README raíz | No menciona gallinas ni `grazed_dirt`. "Pasture and rotation" todavía dice que el pasto comido queda como tierra común. La lista de especies y "Status" están desactualizadas. |
 | 3 | media | Poses para vaca, oveja y cabra | Echarse y descansar. Todo el sistema de poses (`PigPose`, `PosedPigModel`, `PosedPigRenderer`, `RestGoal`, `HoldPoseGoal`) es solo del chancho. Cada especie necesita su propio modelo con pose, igual que el chancho. El modelo de la vaca sale con la tarea en curso. |
 | 7 | baja | `grazed_dirt` con `pasture.degradation` apagado | `PastureRegrowth` corta si la degradación está apagada, así que el pasto comido nunca vuelve a ser tierra común. Revisar. |
 | 4 | media | Comportamiento propio de la gallina | Empollar, que los pollitos sigan a su gallina, baño de polvo (equivalente al barro del chancho). Hoy solo tiene `PeckGoal` y huevos restringidos a adultas. |
@@ -93,6 +92,10 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 - Rinde según condición: el animal muerto de hambre da 25%, con escala continua; las fracciones
   se sortean.
 - Corre en prioridad HIGHEST para que otros mods de loot multipliquen la carcasa real.
+
+### Documentación
+- README raíz al día: gallinas, regeneración del pasto, el cerdo que afloja la tierra infértil y
+  la embestida por especie.
 
 ### Herramientas
 - Comandos `/babyneeds info | stage | feed | drain | uninstall`.

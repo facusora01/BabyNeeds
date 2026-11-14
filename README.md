@@ -4,7 +4,7 @@ Minecraft Forge mod (1.20.1) that replaces the vanilla "baby turns into an adult
 with the real thing: a newborn depends on its mother, its mother depends on the pasture, and the
 pasture depends on how many animals you crammed into it.
 
-Supported species in this version: **cow (and mooshroom), sheep, pig, goat**.
+Supported species in this version: **cow (and mooshroom), sheep, pig, goat, chicken**.
 
 ## The idea
 
@@ -51,7 +51,9 @@ alone so normal breeding cooldowns still work.
   piglets means four times the nutrition burnt, so a big litter needs real pasture behind it.
 - Players share the udder: a bucket takes real milk out of it, and milk is held back while a baby
   still nurses, so you cannot milk a fresh cow dry and starve her calf.
-- Bottle feeding a milk bucket to an orphan is allowed by default (`milk.allowBottleFeeding`).
+- Bottle feeding a milk bucket to an orphan is allowed by default (`milk.allowBottleFeeding`), but
+  only while it is a newborn. A weanling learns to graze beside its mother, and a bucket would let it
+  skip exactly the stage the mod exists to make matter.
 
 ## Pasture and rotation
 
@@ -65,10 +67,15 @@ Every mouthful strips the sward: whether they crop the turf
 directly or pull up a tuft of loose grass, the block underneath is left as **bare dirt** and its
 recovery clock starts. A herd standing in a pen visibly eats it down to soil.
 
+Grass does not creep back onto that dirt within seconds, as it would in vanilla. It stays bare for the
+recovery window and only then does vanilla's spread take it back at its usual pace.
+
 Grazing never ruins soil on its own. Ground is only lost when it stays bare well past the recovery
 window (a full in-game day by default) **and** keeps being trampled by the herd standing on it.
-Only then can it compact into **coarse dirt**, which vanilla grass never spreads back onto until a
-player hoes it.
+Only then can it compact into **coarse dirt**, which vanilla grass never spreads back onto. There are
+two ways back: a player hoes it, or a pig roots through it. A single rooting loosens it, and it comes up
+as freshly grazed dirt on a new recovery clock, so a pig pen moved onto a worn-out feedlot readies it
+for grass again.
 
 That split is the whole design: a pasture the animals leave alone for a while always grows back, so
 rotating a herd - or simply giving it room to wander - costs you nothing. A pen the animals never
@@ -77,6 +84,11 @@ mothers dry up, and the babies go with them.
 
 Each level keeps a small record of its bare ground (when the turf came off, how much it has been
 walked on), pruned automatically and dropped the moment grass grows back over a block.
+
+*Technical note:* during the recovery window grazed ground is a block of the mod's own,
+`babyneeds:grazed_dirt`. To a player it is dirt in every way (texture, sound, shovel, it drops dirt),
+but vanilla only spreads grass onto `minecraft:dirt` itself, so it cannot be regrown early. When the
+window is up it turns into ordinary dirt and vanilla takes over.
 
 ## Pigs
 
@@ -90,7 +102,8 @@ all. They feed themselves three other ways, in the order they prefer:
 3. **Rooting.** Nose down, turning the soil over for roots and grubs. It works on dirt, coarse dirt,
    podzol and mud, and it is a living rather than a feast: each patch pays less every time it is
    worked over and is exhausted until it recovers. Rooted-over pasture comes up as bare dirt - a pig
-   ploughs the field it feeds on, so a pig pen should not be your good grass.
+   ploughs the field it feeds on, so a pig pen should not be your good grass. Rooting also loosens
+   coarse dirt (see *Pasture and rotation*).
 
 The upshot is that a pig pen supports fewer animals than a pasture of the same size unless the
 farmer brings crops, which is exactly how pigs are actually kept.
@@ -150,6 +163,20 @@ Every one of those is animated rather than switched. The server only ever sends 
 client eases into it over about a second on a smoothstep curve, so a sow folds down under her own
 weight instead of teleporting onto her side. A whole lie-down costs exactly one packet.
 
+## Chickens
+
+The one bird, and the one animal here that is not a mammal, which changes more than it sounds like.
+There is no udder, so no milk, no nursing and no adoption. A chick feeds itself from the day it hatches,
+so a chick that loses its hen is an orphan, not a death sentence.
+
+A chicken feeds by **pecking**: head down over grass or bare ground, after seeds and insects. It works
+like a pig's rooting with two differences. It takes far less out of a block, and it **leaves the turf**,
+so a flock can be kept on good pasture without ruining it. Pecked ground still runs out until it has
+had time to recover, so a hen run still needs room.
+
+Only grown hens lay eggs (`chicken.restrictEggsToAdults`). Vanilla starts the egg timer the moment a
+chick stops being a baby, which would hand you eggs from a juvenile.
+
 ## Orphans, foster mothers and angry cows
 
 An orphan trails after any grown animal of its kind, which is vanilla behaviour and looks exactly
@@ -165,15 +192,25 @@ close to decides, once, whether to take it on:
 And **a mother goes after whoever hurts her baby**, at a run rather than a walk. Farm animals have no
 attack damage in vanilla, so the mod gives them some.
 
-A cow has one move beyond the chase: she **rams**, the way a goat does, and **the further away you
-are the likelier she is to do it** - a ram is a run-up, so standing on top of her there is nothing to
-run and she mostly shoves, while backing off across her range is the worst thing you can do. Halfway
-across it the odds are about a third.
-She plants herself, drops her head - a wind-up you can see coming and dodge - and then runs the whole
-distance in a straight line, hitting whatever is at the end of it and throwing them clear. The charge
-does not steer once committed, because a charge that follows a dodging player is not a charge, it is
-a magnet; and like a goat's, it is spent if she hits a fence instead of you. Vanilla builds the goat
-version out of brain behaviours, which cows do not have, so this is the same shape rebuilt as a goal.
+Cows and goats have one move beyond the chase: they **ram**, and **the further away you are the
+likelier it is** - a ram is a run-up, so standing on top of her there is nothing to run, while backing
+off across her range is the worst thing you can do. Halfway across it a cow's odds are about a third.
+
+She turns to face you, winds up - a tell you can see coming and dodge - and then runs the whole
+distance in a straight line, hitting whatever is at the end of it. The charge does not steer once
+committed, because a charge that follows a dodging player is not a charge, it is a magnet; and it is
+spent if she hits a fence instead of you.
+
+The two species do it differently:
+
+- **A cow** does not back off to make room: too close and she shoves you through the plain chase
+  instead. She plants herself and lows before she goes, and what lands is a short, heavy shove rather
+  than a launch.
+- **A goat** backs off to get a run-up, drops her head and throws you clear, with a goat's sounds. She
+  rams half as often again as a cow and hits harder.
+
+Vanilla builds the goat's ram out of brain behaviours, which cows do not have, so both are the same
+shape rebuilt as a goal.
 
 She gives it all up when the attacker gets far enough away or her temper runs out, and she never
 starts anything: she only ever has a target because something hurt her calf.
@@ -237,7 +274,7 @@ Sneak + right-click an animal with an empty hand for the same status readout in 
 ## Configuration
 
 Everything is in `config/babyneeds-common.toml`, grouped as `growth`, `hunger`, `milk`, `nursing`,
-`pasture`, `pig` and `misc`. Every value carries a comment explaining what it does and what the
+`pasture`, `pig`, `chicken`, `motherhood`, `loot` and `misc`. Every value carries a comment explaining what it does and what the
 default implies in real minutes. The headline knobs:
 
 - `growth.growthSpeed` - global multiplier over the whole four-stage ramp
@@ -253,6 +290,7 @@ default implies in real minutes. The headline knobs:
 - `pig.sitChance` / `pig.wallowChance` - how often pigs sit down and roll in the mud
 - `pig.mudDriesPerMinute` - how long a mud coating lasts
 - `pig.siltingTicks` / `pig.soilToMudTicks` - how fast a wallow forms and beds itself in
+- `chicken.peckFoodValue` / `chicken.peckSuccessChance` - how well a hen lives off pecking
 - `motherhood.adoptionChance` - the odds an adult takes an orphan on
 - `motherhood.defendBabies` / `motherhood.defendRadius` - whether mothers retaliate, and how far
 - `motherhood.ramChanceNear` / `motherhood.ramChanceFar` - how the odds of a ram climb with distance
