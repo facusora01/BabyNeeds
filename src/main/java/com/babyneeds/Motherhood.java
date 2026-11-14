@@ -167,6 +167,15 @@ public final class Motherhood {
     static void onLivingHurt(LivingHurtEvent event) {
         if (!Config.MOTHERS_DEFEND_BABIES.get()) return;
         if (Config.UNINSTALL_MODE.get()) return;
+
+        // Hitting a mother who is already after you does not calm her down: it keeps her angry.
+        if (event.getEntity() instanceof Animal hurt && AnimalState.isSupported(hurt)
+                && AnimalState.defendTicks(hurt) > 0
+                && hurt.getTarget() != null && hurt.getTarget() == attackerOf(event.getSource())) {
+            AnimalState.setDefendTicks(hurt, Config.DEFEND_TICKS.get());
+            return;
+        }
+
         if (!(event.getEntity() instanceof Animal baby) || !AnimalState.isSupported(baby)) return;
         if (!AnimalState.isInitialized(baby)) return;
         if (AnimalState.stage(baby) == GrowthStage.ADULT) return;

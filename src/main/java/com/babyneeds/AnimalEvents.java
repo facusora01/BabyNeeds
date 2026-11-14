@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.EatBlockGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
@@ -480,15 +481,23 @@ public class AnimalEvents {
         // Vanilla sheep already eat grass on their own timer; that goal is replaced so grazing,
         // nutrition and pasture wear all come from one system.
         List<Goal> vanillaEating = new ArrayList<>();
+        List<WrappedGoal> vanillaPanic = new ArrayList<>();
         for (WrappedGoal wrapped : animal.goalSelector.getAvailableGoals()) {
             Goal goal = wrapped.getGoal();
             if (goal instanceof EatBlockGoal) {
                 vanillaEating.add(goal);
+            } else if (goal instanceof PanicGoal) {
+                vanillaPanic.add(wrapped);
             } else if (goal instanceof BlockConsumingGoal) {
                 return; // already installed on this entity instance
             }
         }
         vanillaEating.forEach(animal.goalSelector::removeGoal);
+        // Being hit makes vanilla animals bolt, which ended every fight a mother picked.
+        for (WrappedGoal panic : vanillaPanic) {
+            animal.goalSelector.removeGoal(panic.getGoal());
+            animal.goalSelector.addGoal(panic.getPriority(), new UnlessDefendingGoal(animal, panic.getGoal()));
+        }
 
         // Above everything: a settled animal does not walk, whatever settled it.
         animal.goalSelector.addGoal(0, new HoldPoseGoal(animal));
@@ -503,6 +512,7 @@ public class AnimalEvents {
             animal.goalSelector.addGoal(2, new MeleeAttackGoal(animal, Config.DEFEND_SPEED.get(), true));
         }
         animal.goalSelector.addGoal(2, new NurseGoal(animal));
+        animal.goalSelector.addGoal(3, new FollowMotherGoal(animal));
 
         if (species == Species.PIG) {
             // A pig is not a grazer. It roots for a living, robs the vegetable patch when it can
