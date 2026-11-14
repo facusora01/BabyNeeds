@@ -30,6 +30,8 @@ public class RestGoal extends Goal {
     private static final int POSE_REFRESH_TICKS = 40;
 
     private final Animal animal;
+    /** Cow, sheep, goat: lies on its chest instead of sitting, and never wallows. */
+    private final boolean beds;
     private Vec3 restingSpot;
     private PigPose chosenPose;
     private int restingTicks;
@@ -37,6 +39,8 @@ public class RestGoal extends Goal {
 
     public RestGoal(Animal animal) {
         this.animal = animal;
+        Species species = AnimalState.speciesOf(animal);
+        this.beds = species != null && species.beds();
         setFlags(EnumSet.noneOf(Flag.class));
     }
 
@@ -46,12 +50,21 @@ public class RestGoal extends Goal {
         if (!animal.onGround() || animal.isInWater() && !inWallow()) return false;
         // Anything more pressing - hunger, a litter waiting to nurse, being chased - wins, because
         // those goals sit at a higher priority and this one simply never gets the chance to run.
-        if (animal.getLastHurtByMob() != null) return false;
+        if (animal.getLastHurtByMob() != null || animal.getTarget() != null) return false;
         // Hunger beats comfort, always. Without this a pig standing in its own wallow rolls in it
         // roughly every ten seconds, and while it is settled the pose goal holds the right to move
         // away from every feeding goal there is - so a hungry pig wallows instead of eating, and
         // goes on wallowing until it starves.
         if (isHungry()) return false;
+
+        if (beds) {
+            // A ruminant lies down to chew the cud and stays down a good while: the longest rest
+            // of any animal here.
+            if (animal.getRandom().nextInt(Config.BED_CHANCE.get()) != 0) return false;
+            chosenPose = PigPose.BEDDED;
+            duration = Config.BED_TICKS.get() / 2 + animal.getRandom().nextInt(Config.BED_TICKS.get());
+            return true;
+        }
 
         if (inWallow() && AnimalState.muddiness(animal) < 1.0
                 && animal.getRandom().nextInt(Config.WALLOW_CHANCE.get()) == 0) {
@@ -71,7 +84,8 @@ public class RestGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         if (restingTicks >= duration) return false;
-        if (animal.getLastHurtByMob() != null) return false;
+        // Up at once if something comes for her or her young.
+        if (animal.getLastHurtByMob() != null || animal.getTarget() != null) return false;
         // Gets up to eat if it goes hungry mid-wallow.
         if (isHungry()) return false;
         if (chosenPose == PigPose.WALLOWING && !inWallow()) return false;

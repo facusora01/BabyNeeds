@@ -267,6 +267,16 @@ public class Config {
             .comment("Base ticks a pig stays sat down; the real duration is randomised around it.")
             .defineInRange("pig.sitTicks", 200, 20, 100000);
 
+    public static final ForgeConfigSpec.IntValue BED_CHANCE = BUILDER
+            .comment("One in this many chances per tick that a fed, unbothered cow, sheep or goat lies",
+                    "down on its chest. 1200 is roughly once a minute of standing around.")
+            .defineInRange("rest.bedChance", 1200, 1, 100000);
+
+    public static final ForgeConfigSpec.IntValue BED_TICKS = BUILDER
+            .comment("Base ticks a cow, sheep or goat stays lying down; the real time is randomised",
+                    "between half and one and a half times this.")
+            .defineInRange("rest.bedTicks", 600, 20, 100000);
+
     public static final ForgeConfigSpec.IntValue WALLOW_CHANCE = BUILDER
             .comment("One in this many chances per tick that a pig standing in mud lies over and",
                     "starts rolling. Much likelier than sitting: that is what mud is for.")

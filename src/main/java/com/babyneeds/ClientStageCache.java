@@ -37,6 +37,8 @@ public final class ClientStageCache {
         private float sitProgress;
         /** 0 head level, 1 nose to the ground. */
         private float headDownProgress;
+        /** 0 standing, 1 down on its chest. */
+        private float bedProgress;
         /** 0 hoof still, 1 pawing in full. */
         private float pawProgress;
         /**
@@ -60,6 +62,7 @@ public final class ClientStageCache {
             this.sitProgress = pose == PigPose.SITTING ? 1.0f : 0.0f;
             this.headDownProgress = pose == PigPose.HEAD_DOWN ? 1.0f : 0.0f;
             this.pawProgress = pose == PigPose.PAWING ? 1.0f : 0.0f;
+            this.bedProgress = pose == PigPose.BEDDED ? 1.0f : 0.0f;
             this.pawStart = poseStart;
         }
 
@@ -92,6 +95,7 @@ public final class ClientStageCache {
                     delta / HEAD_DOWN_SECONDS);
             pawProgress = approach(pawProgress, pose == PigPose.PAWING ? 1.0f : 0.0f,
                     delta / HEAD_DOWN_SECONDS);
+            bedProgress = approach(bedProgress, pose == PigPose.BEDDED ? 1.0f : 0.0f, delta / lieSeconds);
         }
 
         private static float approach(float current, float target, float step) {
@@ -122,6 +126,10 @@ public final class ClientStageCache {
 
         public float headDownProgress() {
             return smooth(headDownProgress);
+        }
+
+        public float bedProgress() {
+            return smooth(bedProgress);
         }
 
         public float pawProgress() {

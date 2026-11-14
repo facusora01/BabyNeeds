@@ -3,6 +3,25 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-11-14: vaca, oveja y cabra se echan a descansar
+
+**Hecho**
+- Pendiente #3 del plan. Pose nueva `BEDDED` (índice 6): echada sobre el pecho, como descansa un
+  rumiante. `RestGoal` ahora también corre para vaca, oveja y cabra; ellas se echan en vez de
+  sentarse y nunca se revuelcan.
+- Se levantan si tienen hambre, si las golpean o si tienen un blanco (defender a la cría). Esto
+  último vale también para el chancho, que antes seguía sentado mientras su cría estaba en peligro.
+- `BeddingTest`: solo los rumiantes se echan, y bajarlos nunca entierra el cuerpo.
+
+**Decisión tomada sin Facu (revisable).** No hay modelo con patas plegadas. Toda la figura baja
+hasta apoyar la panza y el bloque de abajo tapa las patas. Así la lana de la oveja (otra capa con su
+propio modelo) y los hongos de la mooshroom bajan solos. Límite: sobre vidrio o losas se ven las
+patas atravesando el suelo. Quedó como pendiente #3, prioridad baja.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
+
+**Por dónde seguir.** El pendiente #4: comportamiento propio de la gallina.
+
 ## 2026-11-14: la vaca escarba antes de embestir
 
 **Hecho**
@@ -26,7 +45,7 @@ entrada y después [PLAN.md](PLAN.md).
 pendiente #8).
 
 **Por dónde seguir.** Probarla en el juego y ajustar `animation.pawLift`, `pawScrape` y
-`pawHeadDrop`. Después, el pendiente #3: poses de descanso para vaca, oveja y cabra.
+`pawHeadDrop`.
 
 ## 2026-11-13/14: plan escrito, embestida por especie, defensa sin pánico
 

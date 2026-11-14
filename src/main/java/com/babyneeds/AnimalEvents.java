@@ -531,6 +531,8 @@ public class AnimalEvents {
             animal.goalSelector.addGoal(5, new PeckGoal(animal, species));
         } else {
             animal.goalSelector.addGoal(5, new GrazeGoal(animal, species));
+            // Lies down on its chest when it has eaten and nothing else needs doing.
+            animal.goalSelector.addGoal(7, new RestGoal(animal));
         }
     }
 

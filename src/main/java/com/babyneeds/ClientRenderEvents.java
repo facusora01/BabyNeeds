@@ -75,6 +75,25 @@ public class ClientRenderEvents {
     }
 
     /**
+     * Down on its chest: the whole animal sinks by the height of its belly, so the belly rests on
+     * the ground and the legs pass into the block below it, which hides them as if folded under.
+     * Done to the whole render rather than in the model so the sheep's wool and the mooshroom's
+     * mushrooms, which are drawn by their own layers, go down with the body.
+     *
+     * ponytail: the legs are hidden by the ground, not folded. On glass, a slab edge or anything
+     * else that is not a full opaque block they show through; fold them in each model if that
+     * matters.
+     */
+    private static void applyBedded(PoseStack pose, LivingEntity entity, ClientStageCache.Entry entry) {
+        float bed = entry.bedProgress();
+        if (bed <= 0.0f) return;
+        Species species = AnimalState.speciesOf(entity);
+        if (species == null) return;
+        double depth = species.beddedDepth() * (entity.isBaby() ? 0.5 : 1.0);
+        pose.translate(0.0, -depth * bed, 0.0);
+    }
+
+    /**
      * Rolls and tips the body according to how far into its pose the animal is.
      *
      * The roll has to happen about the axis the animal is facing along, not about a fixed world
@@ -87,6 +106,8 @@ public class ClientRenderEvents {
         // Sitting is not here: it is posed part by part inside SittingPigModel, because tipping a
         // whole model back is what buried the hind legs and pointed the head at the sky. Only the
         // poses that really are a whole-body roll - lying and wallowing - are transforms.
+        applyBedded(pose, entity, entry);
+
         float side = entry.sideProgress();
         if (side <= 0.0f) return;
 
