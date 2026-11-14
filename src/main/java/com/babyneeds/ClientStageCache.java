@@ -3,6 +3,9 @@ package com.babyneeds;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -166,12 +169,25 @@ public final class ClientStageCache {
 
     public static void accept(StageSyncPayload payload) {
         Entry entry = ENTRIES.get(payload.entityId());
+        GrowthStage before = entry == null ? null : entry.stage();
         if (entry == null) {
             ENTRIES.put(payload.entityId(), new Entry(payload.stage(), payload.pose(),
                     payload.muddiness(), payload.poseStart()));
         } else {
             entry.retarget(payload.stage(), payload.pose(), payload.muddiness(), payload.poseStart());
         }
+        // The hitbox follows the stage (see StageSize), so a new stage means new dimensions here too.
+        if (before != payload.stage()) {
+            ClientLevel level = Minecraft.getInstance().level;
+            Entity entity = level == null ? null : level.getEntity(payload.entityId());
+            if (entity != null) entity.refreshDimensions();
+        }
+    }
+
+    /** The stage the server last sent for this entity, or null if it has not sent one yet. */
+    public static GrowthStage stageOf(int entityId) {
+        Entry entry = ENTRIES.get(entityId);
+        return entry == null ? null : entry.stage();
     }
 
     /** Returns the entry with its animation advanced to this frame, or null if unknown. */

@@ -3,6 +3,27 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-11-14: simulación de las animaciones y tres pendientes chicos
+
+**Hecho**
+- Simulación 3D de las animaciones nuevas, publicada como artifact privado:
+  https://claude.ai/artifact/Em8JqPKz8g3mhEGMqHC23H . Usa las medidas de los modelos vanilla y las
+  mismas cuentas del mod (`PawStroke`, hundimiento al echarse, tiempos, regla de seguir a la madre).
+- Pendiente #7: el pasto comido no volvía nunca con `pasture.degradation` apagado. Ahora la ventana
+  de recuperación corre siempre; el interruptor solo apaga la compactación.
+- Pendiente #4 (pollitos sin madre): la gallina adulta más cercana los adopta siempre.
+- Pendiente #5: el hitbox sigue la etapa (`StageSize`).
+
+**Decisiones de Facu**
+- La simulación mostró que la embestida de la vaca, con la física vanilla de jugador, lanza unos 8
+  bloques y 2 de alto (la cabra, unos 21). Facu decidió dejarlo así.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego**: lo de esta entrada y lo
+anterior (ver pendiente #8).
+
+**Por dónde seguir.** Quedan #3 (patas plegadas) y #6 (más especies), los dos de prioridad baja, y
+probar en el juego el #8.
+
 ## 2026-11-14: la gallina empolla y se da baños de polvo
 
 **Hecho**
@@ -18,7 +39,7 @@ entrada y después [PLAN.md](PLAN.md).
 **Decisiones tomadas sin Facu (revisables)**
 - La nidada sale del huevo que la gallina iba a poner: no hace falta nido ni que el jugador haga
   nada. El tope de 12 gallinas es para que el gallinero no se multiplique solo.
-- Los pollitos de huevo tirado siguen sin madre. Quedó como pendiente #4 de prioridad baja.
+- Los pollitos de huevo tirado seguían sin madre (se resolvió en la entrada siguiente).
 
 **Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
 

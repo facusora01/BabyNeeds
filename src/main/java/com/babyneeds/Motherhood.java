@@ -44,6 +44,10 @@ public final class Motherhood {
      */
     static void tickOrphan(Animal baby) {
         if (!Config.ALLOW_ADOPTION.get()) return;
+        if (AnimalState.speciesOf(baby) == Species.CHICKEN) {
+            takeUnderWing(baby);
+            return;
+        }
         // Adoption exists so an orphan can find a new source of milk. A chick needs no such
         // thing - it feeds itself - so a species without an udder never goes looking for a mother.
         if (!GrowthCalculator.acceptsMilk(AnimalState.stage(baby), AnimalState.speciesOf(baby))) return;
@@ -71,6 +75,21 @@ public final class Motherhood {
             adopt(baby, candidate);
         } else {
             reject(baby, candidate);
+        }
+    }
+
+    /**
+     * A chick with no hen - out of a thrown egg, or one whose hen died - is taken in by the nearest
+     * grown hen, every time. There is no milk at stake, so nothing for her to refuse: it only gives
+     * the chick someone to follow. Bigger chicks than weanlings are left to themselves.
+     */
+    private static void takeUnderWing(Animal chick) {
+        GrowthStage stage = AnimalState.stage(chick);
+        if (stage != GrowthStage.BABY && stage != GrowthStage.WEANLING) return;
+        if (AnimalState.findMother(chick) != null) return;
+        Animal hen = findFoster(chick);
+        if (hen != null) {
+            AnimalState.setMother(chick, hen.getUUID());
         }
     }
 

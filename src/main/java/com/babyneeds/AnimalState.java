@@ -102,6 +102,8 @@ public final class AnimalState {
         tag.putInt(STAGE, stage.index());
         tag.putDouble(PROGRESS, 0.0);
         tag.putInt(STAGE_TICKS, 0);
+        // The hitbox follows the stage (StageSize).
+        entity.refreshDimensions();
     }
 
     public static double progress(Entity entity) {

@@ -14,11 +14,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 3 | baja | Patas plegadas al echarse | Hoy la vaca, la oveja y la cabra echadas se hunden hasta apoyar la panza y el suelo tapa las patas. Sobre vidrio, losas o bloques no llenos se ven las patas atravesando. Si molesta, plegarlas en cada modelo (la oveja necesita también su capa de lana). |
-| 4 | baja | Pollitos de huevo tirado sin madre | El pollito que sale de un huevo tirado no tiene madre y no sigue a nadie. Solo los de una gallina clueca la siguen. Se podría adoptar al pollito con la gallina adulta más cercana. |
-| 5 | baja | Hitbox según la etapa | Los cuatro tamaños son de render; el hitbox sigue siendo el de bebé o adulto de vanilla. |
 | 6 | baja | Más especies | Caballos, llamas, conejos y animales domados siguen con crecimiento vanilla. |
-| 7 | baja | `grazed_dirt` con `pasture.degradation` apagado | `PastureRegrowth` corta si la degradación está apagada, así que el pasto comido nunca vuelve a ser tierra común. Revisar. |
-| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Gallina clueca (`chicken.broodChance` en 1.0 y `broodTicks` bajo para verla rápido): que se eche, que abandone si la golpean y que los pollitos la sigan. Baño de polvo en arena o tierra. Vaca, oveja y cabra echándose solas (`/babyneeds pose bedded` las echa 30 s): que apoyen la panza, que se levanten si atacan a la cría y que la cría pueda mamar igual. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
+| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Gallina clueca (`chicken.broodChance` en 1.0 y `broodTicks` bajo para verla rápido): que se eche, que abandone si la golpean y que los pollitos la sigan. Baño de polvo en arena o tierra. Pollito de huevo tirado al lado de una gallina: que la adopte y la siga. Hitbox por etapa: clic y colisión de un ternero chico coinciden con lo que se ve (F3+B). Vaca, oveja y cabra echándose solas (`/babyneeds pose bedded` las echa 30 s): que apoyen la panza, que se levanten si atacan a la cría y que la cría pueda mamar igual. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
 
 ## Hecho
 
@@ -34,6 +31,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
   le falta se guarda en la gallina, así sobrevive a la descarga del chunk.
 - Baño de polvo (`RestGoal`): en arena, tierra, coarse dirt o pasto comido, sin lluvia, se echa un
   rato y tira partículas y el sonido del bloque. Es su forma de descansar, como el barro del chancho.
+- Un pollito sin gallina (de huevo tirado, o huérfano) lo adopta la gallina adulta más cercana a
+  4 bloques, siempre: no hay leche en juego, solo alguien a quien seguir.
 - La gallina echada baja 5/16 de bloque, igual que vaca, oveja y cabra (`Species.beddedDepth`).
 
 ### Crecimiento y hambre
@@ -42,7 +41,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 - La edad vanilla se fija según la etapa: los bebés tienen edad negativa, el juvenil queda en
   cooldown de cruce y el adulto queda libre.
 - Hambre al ritmo de un día de juego, inanición si no come.
-- Tamaño por etapa (solo render).
+- Tamaño por etapa, en el render y en el hitbox (`StageSize`). Servidor y cliente leen la etapa
+  cada uno de su lado y recalculan el hitbox cuando cambia.
 
 ### Leche y amamantar
 - La cría va hasta su propia madre y mama (`NurseGoal`).
@@ -59,8 +59,11 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
   verificado con A*.
 - El pasto comido queda como `grazed_dirt`, que vanilla no repone; al cumplirse la ventana pasa
   a tierra común.
-- Tierra pelada y pisada más allá de la ventana se compacta en coarse dirt.
+- Tierra pelada y pisada más allá de la ventana se compacta en coarse dirt (si
+  `pasture.degradation` está prendido).
 - Registro por nivel de la tierra pelada (`PastureData`), que se poda solo.
+- Con `pasture.degradation` apagado, el pasto comido igual vuelve a ser tierra común al cumplirse la
+  ventana. Ese interruptor solo apaga la compactación.
 - Un cerdo que hoza tierra infértil la afloja de una: queda como pasto recién comido, con ventana
   de recuperación nueva. La azada también la recupera (vanilla).
 

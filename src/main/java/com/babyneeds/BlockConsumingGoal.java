@@ -330,8 +330,9 @@ public abstract class BlockConsumingGoal extends Goal {
                 net.minecraft.world.level.block.Block.UPDATE_ALL);
         level.levelEvent(2001, turf,
                 net.minecraft.world.level.block.Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
-        if (level instanceof net.minecraft.server.level.ServerLevel server
-                && Config.PASTURE_DEGRADATION.get()) {
+        // Tracked whether or not degradation is on: the recovery window is what turns this back into
+        // dirt, and untracked grazed dirt would stay bare forever.
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
             PastureData.get(server).markBare(turf, server.getGameTime());
         }
     }
