@@ -14,11 +14,11 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 3 | baja | Patas plegadas al echarse | Hoy la vaca, la oveja y la cabra echadas se hunden hasta apoyar la panza y el suelo tapa las patas. Sobre vidrio, losas o bloques no llenos se ven las patas atravesando. Si molesta, plegarlas en cada modelo (la oveja necesita también su capa de lana). |
-| 4 | media | Comportamiento propio de la gallina | Empollar, que los pollitos sigan a su gallina, baño de polvo (equivalente al barro del chancho). Hoy solo tiene `PeckGoal` y huevos restringidos a adultas. |
+| 4 | baja | Pollitos de huevo tirado sin madre | El pollito que sale de un huevo tirado no tiene madre y no sigue a nadie. Solo los de una gallina clueca la siguen. Se podría adoptar al pollito con la gallina adulta más cercana. |
 | 5 | baja | Hitbox según la etapa | Los cuatro tamaños son de render; el hitbox sigue siendo el de bebé o adulto de vanilla. |
 | 6 | baja | Más especies | Caballos, llamas, conejos y animales domados siguen con crecimiento vanilla. |
 | 7 | baja | `grazed_dirt` con `pasture.degradation` apagado | `PastureRegrowth` corta si la degradación está apagada, así que el pasto comido nunca vuelve a ser tierra común. Revisar. |
-| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Vaca, oveja y cabra echándose solas (`/babyneeds pose bedded` las echa 30 s): que apoyen la panza, que se levanten si atacan a la cría y que la cría pueda mamar igual. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
+| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Gallina clueca (`chicken.broodChance` en 1.0 y `broodTicks` bajo para verla rápido): que se eche, que abandone si la golpean y que los pollitos la sigan. Baño de polvo en arena o tierra. Vaca, oveja y cabra echándose solas (`/babyneeds pose bedded` las echa 30 s): que apoyen la panza, que se levanten si atacan a la cría y que la cría pueda mamar igual. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
 
 ## Hecho
 
@@ -26,6 +26,15 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 - Vaca (y mooshroom), oveja, chancho, cabra y gallina.
 - Gallina: sin leche, sin amamantar, sin adopción; el pollito come solo desde que nace. Solo
   las adultas ponen huevos (`chicken.restrictEggsToAdults`).
+
+### Gallina
+- Clueca: a veces el huevo que la gallina adulta iba a poner no sale; se echa encima y a los 5 min
+  nacen de 1 a 3 pollitos que son suyos y la siguen (`Brooding`). No pasa si hay 12 gallinas o más
+  a 16 bloques. Abandona la nidada si la golpean, si cae al agua o si tiene hambre. El tiempo que
+  le falta se guarda en la gallina, así sobrevive a la descarga del chunk.
+- Baño de polvo (`RestGoal`): en arena, tierra, coarse dirt o pasto comido, sin lluvia, se echa un
+  rato y tira partículas y el sonido del bloque. Es su forma de descansar, como el barro del chancho.
+- La gallina echada baja 5/16 de bloque, igual que vaca, oveja y cabra (`Species.beddedDepth`).
 
 ### Crecimiento y hambre
 - Cuatro etapas (bebé, destetado, juvenil, adulto). Se avanza comiendo, con tiempo mínimo por

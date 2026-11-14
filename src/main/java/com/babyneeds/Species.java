@@ -75,14 +75,16 @@ public enum Species {
     /**
      * How far, in blocks, the whole animal sinks when it lies down on its chest: the height of its
      * belly off the ground in its vanilla model (legs 12 units long under a cow or a sheep, 4 showing
-     * under a goat). Zero for an animal that does not rest that way. Halved for a baby, whose
+     * under a goat, 5 under a hen). Zero for an animal that does not rest that way. Halved for a baby, whose
      * vanilla model draws the body at half size.
      */
     public double beddedDepth() {
         return switch (this) {
             case COW, SHEEP -> 12.0 / 16.0;
             case GOAT -> 4.0 / 16.0;
-            case PIG, CHICKEN -> 0.0;
+            // Five units of leg under a hen: down on a clutch or in a dust bath, they vanish.
+            case CHICKEN -> 5.0 / 16.0;
+            case PIG -> 0.0;
         };
     }
 

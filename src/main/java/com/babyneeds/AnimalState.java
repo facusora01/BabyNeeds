@@ -47,6 +47,7 @@ public final class AnimalState {
     private static final String LIE_REQUEST = "LieRequest";
     private static final String ASK_COOLDOWN = "AskCooldown";
     private static final String INITIALIZED = "Init";
+    private static final String BROOD_TICKS = "Brood";
 
     /** Vanilla age pinned on a stage that should read as a baby. */
     private static final int BABY_AGE = -24000;
@@ -270,6 +271,15 @@ public final class AnimalState {
      * something that then went away - an operator command, a goal that ended oddly - stays sat down
      * for the rest of the world's life.
      */
+    /** Ticks a broody hen still has to sit before her clutch hatches; zero when she is not. */
+    public static int broodTicks(Entity entity) {
+        return data(entity).getInt(BROOD_TICKS);
+    }
+
+    public static void setBroodTicks(Entity entity, int ticks) {
+        data(entity).putInt(BROOD_TICKS, Math.max(0, ticks));
+    }
+
     public static int poseTicks(Entity entity) {
         return data(entity).getInt(POSE_TICKS);
     }

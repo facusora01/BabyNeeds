@@ -3,6 +3,28 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-11-14: la gallina empolla y se da baños de polvo
+
+**Hecho**
+- Pendiente #4 del plan. Gallina clueca (`Brooding`, números en `BroodCalculator`): justo antes de
+  que vanilla ponga el huevo, con 15% de probabilidad la gallina adulta se echa a empollarlo. Cinco
+  minutos después nacen de 1 a 3 pollitos con ella como madre, así que `FollowMotherGoal` los hace
+  seguirla. Con 12 gallinas o más cerca no empolla. Abandona si la golpean, si cae al agua o si
+  tiene hambre.
+- Baño de polvo en `RestGoal`: es el único descanso de la gallina, y solo en suelo seco y suelto.
+- `BroodCalculatorTest`: el tope de gallinas, la probabilidad y el reparto parejo del tamaño de la
+  nidada.
+
+**Decisiones tomadas sin Facu (revisables)**
+- La nidada sale del huevo que la gallina iba a poner: no hace falta nido ni que el jugador haga
+  nada. El tope de 12 gallinas es para que el gallinero no se multiplique solo.
+- Los pollitos de huevo tirado siguen sin madre. Quedó como pendiente #4 de prioridad baja.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
+
+**Por dónde seguir.** Los pendientes de prioridad baja (#3 a #7) o, mejor, probar en el juego lo
+acumulado en el #8 antes de seguir agregando.
+
 ## 2026-11-14: vaca, oveja y cabra se echan a descansar
 
 **Hecho**
@@ -19,8 +41,6 @@ propio modelo) y los hongos de la mooshroom bajan solos. Límite: sobre vidrio o
 patas atravesando el suelo. Quedó como pendiente #3, prioridad baja.
 
 **Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
-
-**Por dónde seguir.** El pendiente #4: comportamiento propio de la gallina.
 
 ## 2026-11-14: la vaca escarba antes de embestir
 

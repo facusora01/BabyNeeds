@@ -7,13 +7,14 @@ import static org.junit.Assert.*;
 public class BeddingTest {
 
     @Test
-    public void onlyRuminantsLieOnTheirChest() {
+    public void everyoneButThePigRestsOnItsChest() {
         assertTrue(Species.COW.beds());
         assertTrue(Species.SHEEP.beds());
         assertTrue(Species.GOAT.beds());
-        // The pig sits and lies on its flank; the chicken has no pose at all.
+        // A hen sinks onto a clutch or into a dust bath.
+        assertTrue(Species.CHICKEN.beds());
+        // The pig sits and lies on its flank instead.
         assertFalse(Species.PIG.beds());
-        assertFalse(Species.CHICKEN.beds());
     }
 
     @Test

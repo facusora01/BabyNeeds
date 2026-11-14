@@ -189,6 +189,9 @@ public class AnimalEvents {
 
         tickGrowth(animal, stage);
         tickEggs(animal, stage);
+        if (animal instanceof Chicken hen && Config.BROOD_CHANCE.get() > 0.0) {
+            Brooding.tick(hen, stage);
+        }
         tickStarvation(animal, nutrition);
         tickTrample(animal);
         tickMuddiness(animal);
@@ -526,9 +529,11 @@ public class AnimalEvents {
             // outstanding, so this is what a contented pig does with its spare time.
             animal.goalSelector.addGoal(7, new RestGoal(animal));
         } else if (species == Species.CHICKEN) {
-            // No nursing goal and no resting: a chicken has no udder to offer and nothing here
-            // gives a bird a pose. It only needs a way to feed itself, from the day it hatches.
+            // No nursing goal: a chicken has no udder to offer. It needs a way to feed itself
+            // from the day it hatches.
             animal.goalSelector.addGoal(5, new PeckGoal(animal, species));
+            // Its one way of resting: a dust bath, where the ground is dry and loose.
+            animal.goalSelector.addGoal(7, new RestGoal(animal));
         } else {
             animal.goalSelector.addGoal(5, new GrazeGoal(animal, species));
             // Lies down on its chest when it has eaten and nothing else needs doing.

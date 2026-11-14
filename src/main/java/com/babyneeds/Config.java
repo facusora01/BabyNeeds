@@ -337,6 +337,38 @@ public class Config {
                     "rooting, and worth much less.")
             .defineInRange("chicken.peckTicks", 30, 1, 6000);
 
+    public static final ForgeConfigSpec.DoubleValue BROOD_CHANCE = BUILDER
+            .comment("Chance that the egg a grown hen is about to lay becomes a clutch she sits on",
+                    "instead, hatching chicks that are hers and follow her. 0 turns brooding off.")
+            .defineInRange("chicken.broodChance", 0.15, 0.0, 1.0);
+
+    public static final ForgeConfigSpec.IntValue BROOD_TICKS = BUILDER
+            .comment("Ticks a broody hen sits before her clutch hatches. 6000 is five minutes.")
+            .defineInRange("chicken.broodTicks", 6000, 20, 1000000);
+
+    public static final ForgeConfigSpec.IntValue BROOD_MAX_NEARBY = BUILDER
+            .comment("A hen with this many chickens or more within 16 blocks (herself included) lays",
+                    "as usual and never goes broody, so a yard of hens does not breed itself into lag.")
+            .defineInRange("chicken.broodMaxNearby", 12, 1, 1000);
+
+    public static final ForgeConfigSpec.IntValue CLUTCH_MIN = BUILDER
+            .comment("Fewest chicks a clutch hatches.")
+            .defineInRange("chicken.clutchMin", 1, 1, 16);
+
+    public static final ForgeConfigSpec.IntValue CLUTCH_MAX = BUILDER
+            .comment("Most chicks a clutch hatches.")
+            .defineInRange("chicken.clutchMax", 3, 1, 16);
+
+    public static final ForgeConfigSpec.IntValue DUST_BATH_CHANCE = BUILDER
+            .comment("One in this many chances per tick that a fed chicken on dry, loose ground (sand,",
+                    "dirt, coarse or grazed dirt) settles into a dust bath.")
+            .defineInRange("chicken.dustBathChance", 1200, 1, 100000);
+
+    public static final ForgeConfigSpec.IntValue DUST_BATH_TICKS = BUILDER
+            .comment("Base ticks a dust bath lasts; the real time is randomised between half and one",
+                    "and a half times this.")
+            .defineInRange("chicken.dustBathTicks", 160, 20, 100000);
+
     public static final ForgeConfigSpec.BooleanValue RESTRICT_EGGS_TO_ADULTS = BUILDER
             .comment("Only grown hens lay eggs. Vanilla lays on a timer the moment a chick stops",
                     "being a baby, which would hand a player eggs from a juvenile - the one stage",
