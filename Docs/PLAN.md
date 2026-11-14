@@ -16,10 +16,11 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 3 | media | Poses para vaca, oveja y cabra | Echarse y descansar. Todo el sistema de poses (`PigPose`, `PosedPigModel`, `PosedPigRenderer`, `RestGoal`, `HoldPoseGoal`) es solo del chancho. Cada especie necesita su propio modelo con pose, igual que el chancho. El modelo de la vaca sale con la tarea en curso. |
-| 7 | baja | `grazed_dirt` con `pasture.degradation` apagado | `PastureRegrowth` corta si la degradación está apagada, así que el pasto comido nunca vuelve a ser tierra común. Revisar. |
 | 4 | media | Comportamiento propio de la gallina | Empollar, que los pollitos sigan a su gallina, baño de polvo (equivalente al barro del chancho). Hoy solo tiene `PeckGoal` y huevos restringidos a adultas. |
 | 5 | baja | Hitbox según la etapa | Los cuatro tamaños son de render; el hitbox sigue siendo el de bebé o adulto de vanilla. |
 | 6 | baja | Más especies | Caballos, llamas, conejos y animales domados siguen con crecimiento vanilla. |
+| 7 | baja | `grazed_dirt` con `pasture.degradation` apagado | `PastureRegrowth` corta si la degradación está apagada, así que el pasto comido nunca vuelve a ser tierra común. Revisar. |
+| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. |
 
 ## Hecho
 
@@ -83,6 +84,10 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
   más lejos esté el atacante. Giran hacia el blanco antes y durante la carga.
 - Estilo por especie. Cabra: retrocede, baja la cabeza, lanza lejos, sonidos de cabra, x1.5 de
   probabilidad. Vaca: no retrocede (de cerca no embiste), se planta y muge, empujón corto y fuerte.
+- Mientras defiende, la madre no entra en pánico al recibir golpes, y cada golpe de su blanco le
+  renueva el enojo. (La cabra tiene pánico propio en su brain vanilla, sin tocar.)
+- La cría (bebé o destetado) sigue a su propia madre hasta `nursing.searchRadius`, y corre si
+  está lejos.
 - Cada madre usa su propio sonido de alarma; los golpes de quien no tiene cuernos suenan a golpe
   seco, no a cabra.
 - Dar de comer no hace cruzar ni seguir; los herbívoros solo aceptan trigo.
