@@ -2,6 +2,8 @@ package com.babyneeds;
 
 import java.util.EnumSet;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -10,6 +12,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -31,6 +35,8 @@ import net.minecraft.world.phys.Vec3;
 public class RamGoal extends Goal {
 
     private static final int WIND_UP_TICKS = 14;
+    /** Two strokes of the hoof: one is a twitch, two is a warning. */
+    private static final int PAWING_WIND_UP_TICKS = PawStroke.PERIOD_TICKS * 2;
     private static final int MAX_CHARGE_TICKS = 30;
     private static final int MAX_BACKING_TICKS = 50;
     /** Below this there is no room to build up speed, so she makes some. */
@@ -46,14 +52,14 @@ public class RamGoal extends Goal {
      * How a species charges. The multipliers sit on top of the shared {@code motherhood.ram*}
      * config, so one set of knobs tunes both and the goat stays the fiercer of the two.
      */
-    private record Style(boolean backsOff, boolean headDown, SoundEvent windUpSound, float windUpPitch,
+    private record Style(boolean backsOff, boolean headDown, boolean paws, SoundEvent windUpSound, float windUpPitch,
                          SoundEvent impactSound, float impactPitch, double chance, double knockback,
                          double lift, double damage) {
     }
 
-    private static final Style COW = new Style(false, false, SoundEvents.COW_AMBIENT, 0.55f,
+    private static final Style COW = new Style(false, false, true, SoundEvents.COW_AMBIENT, 0.55f,
             SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.7f, 1.0, 0.45, 0.15, 1.5);
-    private static final Style GOAT = new Style(true, true, SoundEvents.GOAT_PREPARE_RAM, 0.8f,
+    private static final Style GOAT = new Style(true, true, false, SoundEvents.GOAT_PREPARE_RAM, 0.8f,
             SoundEvents.GOAT_RAM_IMPACT, 0.9f, 1.5, 1.25, 0.42, 1.25);
 
     /** The sound of a blow landing: a goat's horns, or a plain thud from anything without them. */
@@ -118,9 +124,13 @@ public class RamGoal extends Goal {
         return !(phase == Phase.CHARGING && chargeTicks > 0 && animal.horizontalCollision);
     }
 
+    private int windUpLength() {
+        return style.paws ? PAWING_WIND_UP_TICKS : WIND_UP_TICKS;
+    }
+
     @Override
     public void start() {
-        windUpTicks = WIND_UP_TICKS;
+        windUpTicks = windUpLength();
         chargeTicks = 0;
         backingTicks = 0;
         chargeDirection = null;
@@ -172,7 +182,7 @@ public class RamGoal extends Goal {
 
         if (animal.distanceToSqr(target) >= (MIN_RANGE + BACKING_MARGIN) * (MIN_RANGE + BACKING_MARGIN)) {
             phase = Phase.WINDING;
-            windUpTicks = WIND_UP_TICKS;
+            windUpTicks = windUpLength();
             animal.getNavigation().stop();
             brace();
             return;
@@ -193,6 +203,10 @@ public class RamGoal extends Goal {
         if (style.headDown) {
             AnimalEvents.setPose(animal, PigPose.HEAD_DOWN);
             AnimalState.setHeadDownTicks(animal, WIND_UP_TICKS + MAX_CHARGE_TICKS);
+        } else if (style.paws) {
+            AnimalEvents.setPose(animal, PigPose.PAWING);
+            // A little past the wind-up, as a safety net: the goal puts her back on her feet itself.
+            AnimalState.setHeadDownTicks(animal, PAWING_WIND_UP_TICKS + 10);
         }
         animal.playSound(style.windUpSound, 1.0f, style.windUpPitch);
     }
@@ -201,11 +215,53 @@ public class RamGoal extends Goal {
         windUpTicks--;
         animal.setDeltaMovement(0.0, animal.getDeltaMovement().y, 0.0);
         face(target.position().subtract(animal.position()));
+        if (style.paws) {
+            paw();
+        }
         if (windUpTicks > 0) return;
+
+        if (style.paws) {
+            snort();
+            // The hoof comes down for the run: a cow does not charge on three legs.
+            AnimalEvents.setPose(animal, PigPose.STANDING);
+        }
 
         chargeDirection = target.position().subtract(animal.position());
         chargeDirection = new Vec3(chargeDirection.x, 0.0, chargeDirection.z).normalize();
         phase = Phase.CHARGING;
+    }
+
+    /**
+     * Dirt and the sound of it on the tick the hoof rakes back, worked out from the same clock the
+     * client draws the stroke from, so what is heard is what is seen.
+     */
+    private void paw() {
+        if (AnimalState.pose(animal) != PigPose.PAWING) return;
+        if (!(animal.level() instanceof ServerLevel server)) return;
+        long ticksIntoPose = server.getGameTime() - AnimalState.poseStart(animal);
+        if (!PawStroke.scrapesOn(ticksIntoPose)) return;
+
+        BlockPos below = animal.getOnPos();
+        BlockState ground = server.getBlockState(below);
+        if (ground.isAir()) return;
+
+        // Under her right front hoof: half a block ahead and a little to her side.
+        Vec3 forward = Vec3.directionFromRotation(0.0f, animal.yBodyRot);
+        Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
+        Vec3 hoof = animal.position().add(forward.scale(0.45)).add(right.scale(0.25));
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground),
+                hoof.x, hoof.y + 0.05, hoof.z, 8, 0.12, 0.05, 0.12, 0.15);
+        SoundType sound = ground.getSoundType(server, below, animal);
+        animal.playSound(sound.getHitSound(), sound.getVolume() * 0.8f, sound.getPitch() * 0.8f);
+    }
+
+    /** One hard breath out through the nose, the last thing before she goes. */
+    private void snort() {
+        if (!(animal.level() instanceof ServerLevel server)) return;
+        Vec3 forward = Vec3.directionFromRotation(0.0f, animal.yBodyRot);
+        Vec3 nose = animal.position().add(forward.scale(0.9)).add(0.0, animal.getEyeHeight() * 0.8, 0.0);
+        server.sendParticles(ParticleTypes.POOF, nose.x, nose.y, nose.z, 4, 0.05, 0.05, 0.05, 0.02);
+        animal.playSound(SoundEvents.HORSE_BREATHE, 1.0f, 0.6f);
     }
 
     private void charge() {

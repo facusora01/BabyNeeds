@@ -29,6 +29,8 @@ public class BabyNeedsClient {
     @SubscribeEvent
     static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EntityType.PIG, PosedPigRenderer::new);
+        event.registerEntityRenderer(EntityType.COW, PosedCowRenderer::new);
+        event.registerEntityRenderer(EntityType.MOOSHROOM, PosedMooshroomRenderer::new);
     }
 
     /** Bolts the mud coating onto the pig renderer rather than replacing it. */

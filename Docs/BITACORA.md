@@ -3,6 +3,31 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-11-14: la vaca escarba antes de embestir
+
+**Hecho**
+- La tarea en curso del plan: vaca y mooshroom tienen modelo propio (`PosedCowModel`, con
+  `PosedCowRenderer` y `PosedMooshroomRenderer`). Pose nueva `PAWING` (índice 5, los anteriores no
+  cambian). La preparación de la vaca dura dos pasadas de pata (32 ticks en vez de 14); la cabra
+  sigue igual.
+- `PawStroke`: la curva de la pata (adelante y arriba, raspa hacia atrás, vuelve), leída del reloj
+  del juego desde que empezó la pose, igual que `WallowRoll`. Servidor y cliente coinciden sin
+  paquetes extra: el servidor tira tierra y el sonido del bloque justo cuando la pezuña baja.
+- Simulación de la animación en `PawStrokeTest`: recorre la pasada en 400 cuadros contra la
+  geometría real de la pata de vaca (pivote a 12, pata de 12, pezuña de 4) y verifica que no salte
+  entre cuadros, que la pezuña suba más de 1 unidad y que no se entierre más de 0.25.
+- `/babyneeds pose pawing` deja a la vaca escarbando 30 s para mirarla.
+
+**Decisiones tomadas sin Facu (revisables)**
+- Escarba la pata delantera derecha siempre. Resoplido: partículas `POOF` en la nariz y
+  `HORSE_BREATHE` grave, porque vanilla no tiene resoplido de vaca.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego**: todo lo visual (ver
+pendiente #8).
+
+**Por dónde seguir.** Probarla en el juego y ajustar `animation.pawLift`, `pawScrape` y
+`pawHeadDrop`. Después, el pendiente #3: poses de descanso para vaca, oveja y cabra.
+
 ## 2026-11-13/14: plan escrito, embestida por especie, defensa sin pánico
 
 **Contexto.** No había ningún plan escrito y no sabíamos qué faltaba. Se armó `Docs/` a partir del

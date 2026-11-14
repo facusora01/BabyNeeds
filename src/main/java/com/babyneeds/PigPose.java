@@ -20,7 +20,12 @@ public enum PigPose {
      * upright: only the neck moves, which is the difference between an animal eating and an animal
      * falling over.
      */
-    HEAD_DOWN(4);
+    HEAD_DOWN(4),
+    /**
+     * A cow squaring up to charge: planted, head low, raking the ground with a front hoof. Timed by
+     * the same head-down timer, so one left behind by an interrupted charge still clears itself.
+     */
+    PAWING(5);
 
     private final int index;
 

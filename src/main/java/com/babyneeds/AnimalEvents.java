@@ -413,7 +413,7 @@ public class AnimalEvents {
             return;
         }
 
-        if (pose == PigPose.HEAD_DOWN) {
+        if (pose == PigPose.HEAD_DOWN || pose == PigPose.PAWING) {
             int remaining = AnimalState.headDownTicks(animal) - TICK_STEP;
             AnimalState.setHeadDownTicks(animal, remaining);
             if (remaining <= 0) {

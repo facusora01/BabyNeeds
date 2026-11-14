@@ -37,6 +37,13 @@ public final class ClientStageCache {
         private float sitProgress;
         /** 0 head level, 1 nose to the ground. */
         private float headDownProgress;
+        /** 0 hoof still, 1 pawing in full. */
+        private float pawProgress;
+        /**
+         * When the last pawing began. Kept after she stops, so the stroke runs on from where it was
+         * while it fades rather than jumping back to its start.
+         */
+        private long pawStart;
         /** Seconds spent in the current pose, which drives the rocking of a wallow. */
         private float poseSeconds;
         private long lastFrameNanos;
@@ -52,12 +59,17 @@ public final class ClientStageCache {
             this.sideProgress = pose.isOnSide() ? 1.0f : 0.0f;
             this.sitProgress = pose == PigPose.SITTING ? 1.0f : 0.0f;
             this.headDownProgress = pose == PigPose.HEAD_DOWN ? 1.0f : 0.0f;
+            this.pawProgress = pose == PigPose.PAWING ? 1.0f : 0.0f;
+            this.pawStart = poseStart;
         }
 
         void retarget(GrowthStage stage, PigPose pose, float muddiness, long poseStart) {
             this.stage = stage;
             this.muddiness = muddiness;
             this.poseStart = poseStart;
+            if (pose == PigPose.PAWING) {
+                this.pawStart = poseStart;
+            }
             if (this.pose != pose) {
                 this.pose = pose;
                 this.poseSeconds = 0.0f;
@@ -77,6 +89,8 @@ public final class ClientStageCache {
             sideProgress = approach(sideProgress, pose.isOnSide() ? 1.0f : 0.0f, delta / lieSeconds);
             sitProgress = approach(sitProgress, pose == PigPose.SITTING ? 1.0f : 0.0f, delta / SIT_DOWN_SECONDS);
             headDownProgress = approach(headDownProgress, pose == PigPose.HEAD_DOWN ? 1.0f : 0.0f,
+                    delta / HEAD_DOWN_SECONDS);
+            pawProgress = approach(pawProgress, pose == PigPose.PAWING ? 1.0f : 0.0f,
                     delta / HEAD_DOWN_SECONDS);
         }
 
@@ -108,6 +122,14 @@ public final class ClientStageCache {
 
         public float headDownProgress() {
             return smooth(headDownProgress);
+        }
+
+        public float pawProgress() {
+            return smooth(pawProgress);
+        }
+
+        public long pawStart() {
+            return pawStart;
         }
 
         public float poseSeconds() {

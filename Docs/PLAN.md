@@ -5,9 +5,7 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **Embestida de la vaca con modelo propio.** Vaca y mooshroom necesitan un modelo con poses (como
-  el del chancho) para escarbar con la pata delantera mientras se prepara. Hoy se planta y muge;
-  falta la animación.
+- Nada. Lo próximo sale de la tabla de pendientes.
 
 ## Pendiente
 
@@ -20,7 +18,7 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | 5 | baja | Hitbox según la etapa | Los cuatro tamaños son de render; el hitbox sigue siendo el de bebé o adulto de vanilla. |
 | 6 | baja | Más especies | Caballos, llamas, conejos y animales domados siguen con crecimiento vanilla. |
 | 7 | baja | `grazed_dirt` con `pasture.degradation` apagado | `PastureRegrowth` corta si la degradación está apagada, así que el pasto comido nunca vuelve a ser tierra común. Revisar. |
-| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. |
+| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
 
 ## Hecho
 
@@ -76,6 +74,11 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 - Capa de barro sobre el chancho, que se seca o se lava en agua limpia.
 - Comer: la oveja recupera su animación vanilla; el resto baja la cabeza.
 - Vaca: retrocede, prepara la embestida y el golpe se ve.
+- Vaca y mooshroom con modelo propio (`PosedCowModel`): antes de embestir se plantan, bajan la
+  cabeza y escarban dos veces con la pata delantera derecha (pose `PAWING`, curva en `PawStroke`).
+  Cada pasada levanta tierra del bloque de abajo con su sonido, y antes de cargar resopla. Los
+  ángulos se ajustan en `animation.paw*`. La curva se simula cuadro por cuadro contra la geometría
+  de la pata en `PawStrokeTest` (sin saltos, la pezuña se levanta y no se entierra).
 
 ### Madres y huérfanos
 - Un huérfano que se acerca a un adulto: 50% adopción (le baja la leche), si no, cabezazo y
