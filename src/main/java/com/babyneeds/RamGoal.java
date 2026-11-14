@@ -4,21 +4,26 @@ import java.util.EnumSet;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The charge a goat does, given to a cow defending her calf. It is a move of its own rather than a
- * harder swing: she backs off to make room, plants herself, drops her head, and then runs the whole
+ * A mother defending her baby with a charge: she squares up to whoever it is, then runs the whole
  * distance in a straight line and hits whatever is at the end of it.
  *
- * The backing off is not decoration. Chasing brings her nose to nose with whoever she is angry at,
- * and a charge needs a run-up, so without it she simply never has the room and the move never
- * happens - which is exactly how it behaved before: a cow that trots up to you and then stands
- * there. Now being too close is a reason to make space rather than a reason not to charge.
+ * Cows and goats share the shape and nothing else, because a cow is not a goat. A goat backs off to
+ * make room, drops her head and throws you clear, with a goat's sounds: her own vanilla move given a
+ * reason. A cow does not back off. Too close and she simply does not charge; otherwise she plants
+ * herself and lows, and what lands is a short, heavy shove rather than a launch.
+ *
+ * Whatever the style, she faces the way she is going. Movement here is set directly rather than
+ * through the navigator, and nothing else turns the body to match it, so without turning her by hand
+ * she charged in whichever direction she happened to be facing - often backwards.
  *
  * Vanilla builds the goat's version out of brain behaviours, which cows do not have, so this is the
  * same shape rebuilt as a goal.
@@ -37,7 +42,31 @@ public class RamGoal extends Goal {
 
     private enum Phase { BACKING, WINDING, CHARGING }
 
+    /**
+     * How a species charges. The multipliers sit on top of the shared {@code motherhood.ram*}
+     * config, so one set of knobs tunes both and the goat stays the fiercer of the two.
+     */
+    private record Style(boolean backsOff, boolean headDown, SoundEvent windUpSound, float windUpPitch,
+                         SoundEvent impactSound, float impactPitch, double chance, double knockback,
+                         double lift, double damage) {
+    }
+
+    private static final Style COW = new Style(false, false, SoundEvents.COW_AMBIENT, 0.55f,
+            SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.7f, 1.0, 0.45, 0.15, 1.5);
+    private static final Style GOAT = new Style(true, true, SoundEvents.GOAT_PREPARE_RAM, 0.8f,
+            SoundEvents.GOAT_RAM_IMPACT, 0.9f, 1.5, 1.25, 0.42, 1.25);
+
+    /** The sound of a blow landing: a goat's horns, or a plain thud from anything without them. */
+    static SoundEvent impactSound(Animal animal) {
+        return styleOf(animal).impactSound;
+    }
+
+    private static Style styleOf(Animal animal) {
+        return animal instanceof Goat ? GOAT : COW;
+    }
+
     private final Animal animal;
+    private final Style style;
     private LivingEntity target;
     private Phase phase;
     private Vec3 chargeDirection;
@@ -48,6 +77,7 @@ public class RamGoal extends Goal {
 
     public RamGoal(Animal animal) {
         this.animal = animal;
+        this.style = styleOf(animal);
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
 
@@ -62,6 +92,8 @@ public class RamGoal extends Goal {
 
         double distanceSq = animal.distanceToSqr(current);
         if (distanceSq > MAX_RANGE * MAX_RANGE) return false;
+        // No run-up and no backing off to make one: she shoves instead, through the plain chase.
+        if (!style.backsOff && distanceSq < MIN_RANGE * MIN_RANGE) return false;
         if (!animal.getSensing().hasLineOfSight(current)) return false;
 
         // Rolled once per opportunity rather than once per tick, so the odds mean what they say
@@ -70,7 +102,7 @@ public class RamGoal extends Goal {
         // first, which is a decision worth making less often.
         cooldown = Config.RAM_COOLDOWN_TICKS.get();
         double chance = RamCalculator.chance(Math.sqrt(distanceSq), MIN_RANGE, MAX_RANGE,
-                Config.RAM_CHANCE_NEAR.get(), Config.RAM_CHANCE_FAR.get());
+                Config.RAM_CHANCE_NEAR.get(), Config.RAM_CHANCE_FAR.get()) * style.chance;
         if (animal.getRandom().nextDouble() >= chance) return false;
 
         this.target = current;
@@ -156,16 +188,19 @@ public class RamGoal extends Goal {
         }
     }
 
-    /** Head down, feet planted: the tell that gives whoever it is a moment to move. */
+    /** Feet planted, facing them: the tell that gives whoever it is a moment to move. */
     private void brace() {
-        AnimalEvents.setPose(animal, PigPose.HEAD_DOWN);
-        AnimalState.setHeadDownTicks(animal, WIND_UP_TICKS + MAX_CHARGE_TICKS);
-        animal.playSound(SoundEvents.GOAT_PREPARE_RAM, 1.0f, 0.8f);
+        if (style.headDown) {
+            AnimalEvents.setPose(animal, PigPose.HEAD_DOWN);
+            AnimalState.setHeadDownTicks(animal, WIND_UP_TICKS + MAX_CHARGE_TICKS);
+        }
+        animal.playSound(style.windUpSound, 1.0f, style.windUpPitch);
     }
 
     private void windUp() {
         windUpTicks--;
         animal.setDeltaMovement(0.0, animal.getDeltaMovement().y, 0.0);
+        face(target.position().subtract(animal.position()));
         if (windUpTicks > 0) return;
 
         chargeDirection = target.position().subtract(animal.position());
@@ -177,6 +212,7 @@ public class RamGoal extends Goal {
         chargeTicks++;
         if (chargeDirection == null) return;
 
+        face(chargeDirection);
         double speed = Config.RAM_SPEED.get();
         animal.setDeltaMovement(chargeDirection.x * speed,
                 animal.getDeltaMovement().y,
@@ -188,18 +224,28 @@ public class RamGoal extends Goal {
     }
 
     private void impact() {
-        target.hurt(animal.damageSources().mobAttack(animal), Config.RAM_DAMAGE.get().floatValue());
+        target.hurt(animal.damageSources().mobAttack(animal),
+                (float) (Config.RAM_DAMAGE.get() * style.damage));
 
         // Knockback is measured from her to the target, so it throws them along the line she ran.
-        target.knockback(Config.RAM_KNOCKBACK.get(), -chargeDirection.x, -chargeDirection.z);
-        target.push(0.0, 0.42, 0.0);
+        target.knockback(Config.RAM_KNOCKBACK.get() * style.knockback, -chargeDirection.x, -chargeDirection.z);
+        target.push(0.0, style.lift, 0.0);
         target.hurtMarked = true;
 
-        animal.playSound(SoundEvents.GOAT_RAM_IMPACT, 1.0f, 0.9f);
+        animal.playSound(style.impactSound, 1.0f, style.impactPitch);
         if (animal.level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.SWEEP_ATTACK,
                     target.getX(), target.getY(0.6), target.getZ(), 3, 0.2, 0.2, 0.2, 0.0);
         }
         chargeTicks = MAX_CHARGE_TICKS + 1;
+    }
+
+    /** Turns her whole body, not just her head, so she runs nose first. */
+    private void face(Vec3 direction) {
+        if (direction.horizontalDistanceSqr() < 1.0E-6) return;
+        float yaw = (float) (Math.toDegrees(Math.atan2(direction.z, direction.x)) - 90.0);
+        animal.setYRot(yaw);
+        animal.yBodyRot = yaw;
+        animal.yHeadRot = yaw;
     }
 }

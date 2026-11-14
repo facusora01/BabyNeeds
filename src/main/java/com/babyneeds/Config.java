@@ -499,7 +499,8 @@ public class Config {
             .defineInRange("motherhood.defendSpeed", 1.9, 0.5, 5.0);
 
     public static final ForgeConfigSpec.DoubleValue RAM_CHANCE_NEAR = BUILDER
-            .comment("Chance a defending cow rams rather than simply chasing, when the target is as",
+            .comment("Chance a defending cow rams rather than simply chasing (a goat is half as likely",
+                    "again, and hits harder). Measured when the target is as",
                     "close as she will bother charging from. A ram is a run-up: standing on top of",
                     "someone there is nothing to run, so she mostly shoves instead.")
             .defineInRange("motherhood.ramChanceNear", 0.08, 0.0, 1.0);

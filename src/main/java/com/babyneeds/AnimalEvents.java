@@ -497,7 +497,7 @@ public class AnimalEvents {
             // No target goal to go with it: she only ever has a target because something hurt her
             // baby, so she is never the one who starts it.
             // The ram goes first: when she picks it, it takes over from the plain chase.
-            if (AnimalState.speciesOf(animal) == Species.COW) {
+            if (species == Species.COW || species == Species.GOAT) {
                 animal.goalSelector.addGoal(1, new RamGoal(animal));
             }
             animal.goalSelector.addGoal(2, new MeleeAttackGoal(animal, Config.DEFEND_SPEED.get(), true));

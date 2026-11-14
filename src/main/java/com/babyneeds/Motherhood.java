@@ -5,7 +5,6 @@ import java.util.UUID;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -108,7 +107,7 @@ public final class Motherhood {
         AnimalState.setMilk(foster, Math.max(AnimalState.milk(foster), Config.SUCKLE_AMOUNT.get()));
 
         ModMessages.syncToTracking(foster);
-        foster.playSound(SoundEvents.COW_AMBIENT, 0.8f, 1.1f);
+        foster.playAmbientSound();
 
         if (baby.level() instanceof ServerLevel server) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART,
@@ -135,7 +134,7 @@ public final class Motherhood {
         baby.push(away.x, 0.35, away.z);
         baby.hurtMarked = true;
 
-        foster.playSound(SoundEvents.GOAT_RAM_IMPACT, 0.9f, 1.2f);
+        foster.playSound(RamGoal.impactSound(foster), 0.9f, 1.2f);
     }
 
     /**
@@ -150,7 +149,7 @@ public final class Motherhood {
         if (!(event.getSource().getEntity() instanceof Animal attacker)) return;
         if (!AnimalState.isSupported(attacker) || AnimalState.defendTicks(attacker) <= 0) return;
 
-        attacker.playSound(SoundEvents.GOAT_RAM_IMPACT, 0.7f, 1.3f);
+        attacker.playSound(RamGoal.impactSound(attacker), 0.7f, 1.3f);
         if (attacker.level() instanceof ServerLevel server) {
             LivingEntity victim = event.getEntity();
             server.sendParticles(ParticleTypes.CRIT,
@@ -182,7 +181,8 @@ public final class Motherhood {
 
         mother.setTarget(attacker);
         AnimalState.setDefendTicks(mother, Config.DEFEND_TICKS.get());
-        mother.playSound(SoundEvents.GOAT_LONG_JUMP, 1.0f, 0.9f);
+        // Her own alarm call, whatever she is: a cow bellows, a sheep bleats, a goat sounds like a goat.
+        mother.playAmbientSound();
     }
 
     private static LivingEntity attackerOf(DamageSource source) {
