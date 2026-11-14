@@ -5,6 +5,7 @@ la cría depende de la madre, la madre del pasto, y el pasto de cuántos animale
 
 - Diseño completo, mecánicas y config: [../README.md](../README.md)
 - Plan de desarrollo (hecho, en curso, pendiente): [PLAN.md](PLAN.md)
+- Bitácora de sesiones, para retomar: [BITACORA.md](BITACORA.md)
 
 ## Decisiones que importan
 
