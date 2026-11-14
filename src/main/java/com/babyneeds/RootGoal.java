@@ -73,10 +73,23 @@ public class RootGoal extends BlockConsumingGoal {
 
         // Rooted-over pasture comes up as bare dirt - a pig ploughs a field it feeds on.
         stripTurf(pos);
+        breakUpCompaction(server, pos, state);
         server.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));
 
         if (food > 0.0) {
             feed(food);
         }
+    }
+
+    /**
+     * A snout through compacted ground loosens it, the same job a hoe does. It comes up as freshly
+     * grazed dirt on a new recovery clock rather than as plain dirt, so grass returns after the
+     * usual window instead of at once: a pig ploughs the field, it does not resow it.
+     */
+    private void breakUpCompaction(ServerLevel server, BlockPos pos, BlockState state) {
+        if (!state.is(Blocks.COARSE_DIRT)) return;
+        server.setBlock(pos, ModBlocks.GRAZED_DIRT.get().defaultBlockState(),
+                net.minecraft.world.level.block.Block.UPDATE_ALL);
+        PastureData.get(server).markBare(pos, server.getGameTime());
     }
 }

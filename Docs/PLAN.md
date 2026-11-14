@@ -5,7 +5,9 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-Nada.
+- **Embestida de la vaca con modelo propio.** Vaca y mooshroom necesitan un modelo con poses (como
+  el del chancho) para escarbar con la pata delantera mientras se prepara. Hoy se planta y muge;
+  falta la animación.
 
 ## Pendiente
 
@@ -14,8 +16,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 1 | alta | Actualizar el README raíz | No menciona gallinas ni `grazed_dirt`. "Pasture and rotation" todavía dice que el pasto comido queda como tierra común. La lista de especies y "Status" están desactualizadas. |
-| 2 | alta | La cabra embiste al defender | Hoy solo la vaca tiene `RamGoal` (`AnimalEvents`, chequeo `Species.COW`); la cabra cae al `MeleeAttackGoal` genérico. Vanilla ya le da embestida a la cabra, así que es la especie donde más se nota la falta. |
-| 3 | media | Poses para vaca, oveja y cabra | Echarse y descansar. Todo el sistema de poses (`PigPose`, `PosedPigModel`, `PosedPigRenderer`, `RestGoal`, `HoldPoseGoal`) es solo del chancho. Cada especie necesita su propio modelo con pose, igual que el chancho. |
+| 3 | media | Poses para vaca, oveja y cabra | Echarse y descansar. Todo el sistema de poses (`PigPose`, `PosedPigModel`, `PosedPigRenderer`, `RestGoal`, `HoldPoseGoal`) es solo del chancho. Cada especie necesita su propio modelo con pose, igual que el chancho. El modelo de la vaca sale con la tarea en curso. |
+| 7 | baja | `grazed_dirt` con `pasture.degradation` apagado | `PastureRegrowth` corta si la degradación está apagada, así que el pasto comido nunca vuelve a ser tierra común. Revisar. |
 | 4 | media | Comportamiento propio de la gallina | Empollar, que los pollitos sigan a su gallina, baño de polvo (equivalente al barro del chancho). Hoy solo tiene `PeckGoal` y huevos restringidos a adultas. |
 | 5 | baja | Hitbox según la etapa | Los cuatro tamaños son de render; el hitbox sigue siendo el de bebé o adulto de vanilla. |
 | 6 | baja | Más especies | Caballos, llamas, conejos y animales domados siguen con crecimiento vanilla. |
@@ -52,6 +54,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
   a tierra común.
 - Tierra pelada y pisada más allá de la ventana se compacta en coarse dirt.
 - Registro por nivel de la tierra pelada (`PastureData`), que se poda solo.
+- Un cerdo que hoza tierra infértil la afloja de una: queda como pasto recién comido, con ventana
+  de recuperación nueva. La azada también la recupera (vanilla).
 
 ### Chancho
 - Come comida tirada (`ScavengeGoal`), cultivos maduros alcanzables (`ForageGoal`) y hoza la
@@ -76,8 +80,12 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 ### Madres y huérfanos
 - Un huérfano que se acerca a un adulto: 50% adopción (le baja la leche), si no, cabezazo y
   rechazo por unos minutos.
-- La madre defiende a la cría corriendo; la vaca embiste (`RamGoal`), más probable cuanto más
-  lejos esté el atacante.
+- La madre defiende a la cría corriendo; vaca y cabra embisten (`RamGoal`), más probable cuanto
+  más lejos esté el atacante. Giran hacia el blanco antes y durante la carga.
+- Estilo por especie. Cabra: retrocede, baja la cabeza, lanza lejos, sonidos de cabra, x1.5 de
+  probabilidad. Vaca: no retrocede (de cerca no embiste), se planta y muge, empujón corto y fuerte.
+- Cada madre usa su propio sonido de alarma; los golpes de quien no tiene cuernos suenan a golpe
+  seco, no a cabra.
 - Dar de comer no hace cruzar ni seguir; los herbívoros solo aceptan trigo.
 
 ### Carcasa
