@@ -14,8 +14,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 3 | baja | Patas plegadas al echarse | Hoy la vaca, la oveja y la cabra echadas se hunden hasta apoyar la panza y el suelo tapa las patas. Sobre vidrio, losas o bloques no llenos se ven las patas atravesando. Si molesta, plegarlas en cada modelo (la oveja necesita también su capa de lana). |
-| 6 | baja | Más especies, segunda tanda | Camello, animales domados (lobo, gato, loro) y criaturas de agua (axolotl, tortuga) siguen con crecimiento vanilla. |
-| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Gallina clueca (`chicken.broodChance` en 1.0 y `broodTicks` bajo para verla rápido): que se eche, que abandone si la golpean y que los pollitos la sigan. Baño de polvo en arena o tierra. Pollito de huevo tirado al lado de una gallina: que la adopte y la siga. Caballo, burro y llama: que el potrillo mame y coma de la mano, que la yegua se encabrite y la llama escupa al defender, que un caballo establo no se muera de hambre si se le da heno. Conejo: camadas, gazapos mamando y la coneja huyendo en vez de pelear. Hitbox por etapa: clic y colisión de un ternero chico coinciden con lo que se ve (F3+B). Vaca, oveja y cabra echándose solas (`/babyneeds pose bedded` las echa 30 s): que apoyen la panza, que se levanten si atacan a la cría y que la cría pueda mamar igual. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
+| 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
+| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Gallina clueca (`chicken.broodChance` en 1.0 y `broodTicks` bajo para verla rápido): que se eche, que abandone si la golpean y que los pollitos la sigan. Baño de polvo en arena o tierra. Pollito de huevo tirado al lado de una gallina: que la adopte y la siga. Caballo, burro y llama: que el potrillo mame y coma de la mano, que la yegua se encabrite y la llama escupa al defender, que un caballo establo no se muera de hambre si se le da heno. Conejo: camadas, gazapos mamando y la coneja huyendo en vez de pelear. Camello, lobo, gato, ajolote y tortuga: que no mueran de hambre, que el lobo coma lo que caza y la carne del piso (y no ataque a su dueño al defender), que el ajolote devuelva el balde de agua, que la tortuga coma pasto marino sin arrancarlo y que las crías de tortuga crezcan y suelten la escama. Hitbox por etapa: clic y colisión de un ternero chico coinciden con lo que se ve (F3+B). Vaca, oveja y cabra echándose solas (`/babyneeds pose bedded` las echa 30 s): que apoyen la panza, que se levanten si atacan a la cría y que la cría pueda mamar igual. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
 
 ## Hecho
 
@@ -36,6 +36,18 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 - Conejo: camadas casi siempre, de 2 a 5 (`rabbit.*`), con ubre chica. La coneja no defiende: huye
   (`Species.defends`). No tiene pose de descanso.
 - Fuera: caballos esqueleto y zombi, camello y llamas del comerciante.
+
+### Camello, lobo, gato, ajolote y tortuga
+- Entran al sistema con su propia forma de comer (`Species.Diet`): el camello pasta; lobo, gato y
+  ajolote cazan (`onPreyKilled`, comida según la vida máxima de la presa) y lobo y gato además comen
+  su comida del piso (`ScavengeGoal`); la tortuga come pasto marino sin arrancarlo (`SeagrassGoal`).
+- No mueren de hambre (`Species.starves`): el lugar donde viven no garantiza comida. El hambre les
+  corta la leche y frena el crecimiento.
+- Cachorros, gatitos y crías de camello maman. Ajolote y tortuga salen del huevo comiendo solos.
+- Defienden la cría solo el lobo (con su mordida vanilla, nunca contra su dueño). La mascota de
+  cualquier especie no ataca a su dueño.
+- El balde de pez tropical dado a un ajolote bebé devuelve el balde de agua.
+- El loro queda afuera: en vanilla no se cruza.
 
 ### Gallina
 - Clueca: a veces el huevo que la gallina adulta iba a poner no sale; se echa encima y a los 5 min

@@ -5,7 +5,7 @@ with the real thing: a newborn depends on its mother, its mother depends on the 
 pasture depends on how many animals you crammed into it.
 
 Supported species in this version: **cow (and mooshroom), sheep, pig, goat, chicken, horse (and
-donkey and mule), llama, rabbit**.
+donkey and mule), llama, rabbit, camel, wolf, cat, axolotl, turtle**.
 
 ## The idea
 
@@ -200,7 +200,24 @@ is the pig's.
 - **Rabbits** kindle litters (two to five kits most of the time, `rabbit.*`), on a small udder shared
   between them. A doe does not fight for her kits: she is prey, and she runs.
 
-Skeleton and zombie horses, camels and the wandering trader's llamas are left to vanilla.
+Skeleton and zombie horses and the wandering trader's llamas are left to vanilla.
+
+## Camels, wolves, cats, axolotls and turtles
+
+These five live where the game cannot be counted on to feed them - a desert with no grass, a hunt
+that may not come off, a cave pool, a beach - so **hunger never kills them**. It still does what it
+does everywhere else: an underfed mother makes no milk and an underfed young one does not grow.
+
+- **Camels** graze and nurse their calves, slow to go hungry. Cactus is still for breeding.
+- **Wolves and cats** are hunters. Pups and kittens nurse; grown ones eat meat (fish, for a cat) from
+  your hand or off the ground, and every kill they make feeds them by the size of the prey
+  (`hunter.killNutritionPerHealth`). A wolf defends her pups with her own bite - but never against
+  her owner. A cat does not fight for her kittens.
+- **Axolotls and turtles** hatch on their own and feed themselves from the start. An axolotl eats
+  what it kills, or a bucket of tropical fish from your hand (you keep the water bucket). A turtle
+  grazes seagrass without uprooting it, since seagrass never grows back.
+
+Parrots are left to vanilla: they never breed, so there is nothing to raise.
 
 ## Orphans, foster mothers and angry cows
 

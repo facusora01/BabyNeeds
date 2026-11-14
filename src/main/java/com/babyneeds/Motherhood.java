@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
@@ -207,6 +208,9 @@ public final class Motherhood {
         if (mother == null || mother == attacker) return;
         Species species = AnimalState.speciesOf(mother);
         if (species == null || !species.defends()) return;
+        // A tame wolf does not go for her own master, whatever he did: vanilla never lets a pet
+        // turn on its owner, and this is not the place to start.
+        if (mother instanceof TamableAnimal pet && pet.isOwnedBy(attacker)) return;
         // A creeper blast that catches the calf as well is nobody's fault in particular.
         if (mother.distanceToSqr(baby) > Config.DEFEND_RADIUS.get() * Config.DEFEND_RADIUS.get()) return;
 

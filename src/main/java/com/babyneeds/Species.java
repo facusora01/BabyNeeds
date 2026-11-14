@@ -25,7 +25,29 @@ public enum Species {
     LLAMA ("llama",   0.90,   0.80,  false, 12,   20.0,  false, true,  false),
     // A doe nurses a whole litter on very little milk each and the kits are on grass early, so the
     // udder is small and the appetite, for a small animal, is large.
-    RABBIT("rabbit",  1.25,   0.45,  false,  8,   16.0,  false, true,  false);
+    RABBIT("rabbit",  1.25,   0.45,  false,  8,   16.0,  false, true,  false),
+    // Built for the desert: slow to go hungry, and never starves (see starves()).
+    CAMEL ("camel",   0.50,   0.85,  false, 16,   22.0,  false, true,  false),
+    // The two carnivores. Pups and kittens nurse; grown ones eat meat or fish, hunt and scavenge.
+    WOLF  ("wolf",    1.00,   0.80,  false, 16,    0.0,  false, true,  false),
+    CAT   ("cat",     0.90,   0.60,  false, 10,    0.0,  false, true,  false),
+    // Born from eggs and on their own from the first day: no milk, no nursing.
+    AXOLOTL("axolotl", 0.60,  0.00,  false, 10,    0.0,  false, false, true),
+    TURTLE("turtle",  0.40,   0.00,  false, 12,    0.0,  false, false, true);
+
+    /** How an animal of this kind feeds itself, which decides the feeding goal it gets. */
+    public enum Diet {
+        /** Crops pasture: cows, sheep, goats, horses, llamas, rabbits, camels. */
+        GRAZER,
+        /** The pig: roots, forages and takes scraps. */
+        ROOTER,
+        /** The chicken: pecks without taking the turf. */
+        PECKER,
+        /** Wolf, cat, axolotl: lives on what it kills and, on land, on meat or fish lying about. */
+        HUNTER,
+        /** The turtle: grazes seagrass. */
+        SEAGRASS
+    }
 
     private final String key;
     private final double hungerRate;
@@ -93,8 +115,33 @@ public enum Species {
             // Eleven units of leg under a horse's belly, twelve under a llama's.
             case HORSE -> 11.0 / 16.0;
             case LLAMA -> 12.0 / 16.0;
-            // The pig sits and lies on its flank; a rabbit's model already crouches.
-            case PIG, RABBIT -> 0.0;
+            // The pig sits and lies on its flank; a rabbit's model already crouches; the camel, the
+            // wolf and the cat lie down by vanilla's own means; the axolotl and the turtle do not.
+            case PIG, RABBIT, CAMEL, WOLF, CAT, AXOLOTL, TURTLE -> 0.0;
+        };
+    }
+
+    public Diet diet() {
+        return switch (this) {
+            case PIG -> Diet.ROOTER;
+            case CHICKEN -> Diet.PECKER;
+            case WOLF, CAT, AXOLOTL -> Diet.HUNTER;
+            case TURTLE -> Diet.SEAGRASS;
+            default -> Diet.GRAZER;
+        };
+    }
+
+    /**
+     * Whether hunger can kill it. For most animals it can, which is the point of the mod. These are
+     * the exceptions, where the ground the game puts them on would starve them through no fault of
+     * the player: a camel in a desert with no grass, a wild wolf or a village cat that only eats when
+     * it happens to make a kill, an axolotl in a cave pool, a turtle on a beach. For them hunger
+     * still stops the milk and holds back the growth, which is where it bites; it just never kills.
+     */
+    public boolean starves() {
+        return switch (this) {
+            case CAMEL, WOLF, CAT, AXOLOTL, TURTLE -> false;
+            default -> true;
         };
     }
 
@@ -103,7 +150,11 @@ public enum Species {
      * prey, and the right answer to a threat is to run, which her vanilla panic already does.
      */
     public boolean defends() {
-        return this != RABBIT;
+        return switch (this) {
+            // Prey, a camel that would rather sit on you, a cat, and the cold-blooded two.
+            case RABBIT, CAMEL, CAT, AXOLOTL, TURTLE -> false;
+            default -> true;
+        };
     }
 
     /** Whether it rests lying on its chest. */

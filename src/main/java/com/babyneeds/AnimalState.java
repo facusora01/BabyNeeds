@@ -9,6 +9,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.Turtle;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Llama;
@@ -74,13 +78,18 @@ public final class AnimalState {
         if (entity instanceof Goat) return Species.GOAT;
         if (entity instanceof Chicken) return Species.CHICKEN;
         if (entity instanceof Rabbit) return Species.RABBIT;
+        if (entity instanceof Wolf) return Species.WOLF;
+        if (entity instanceof Cat) return Species.CAT;
+        if (entity instanceof Axolotl) return Species.AXOLOTL;
+        if (entity instanceof Turtle) return Species.TURTLE;
+        if (entity instanceof Camel) return Species.CAMEL;
         // Llama before horse: it is a horse to the class hierarchy. Trader llamas are left alone -
         // they come and go with the trader and never breed.
         if (entity instanceof TraderLlama) return null;
         if (entity instanceof Llama) return Species.LLAMA;
-        // Horses, donkeys and mules. Skeleton and zombie horses are undead and the camel is its
-        // own animal; none of them belongs in the nursery.
-        if (entity instanceof SkeletonHorse || entity instanceof ZombieHorse || entity instanceof Camel) return null;
+        // Horses, donkeys and mules. Skeleton and zombie horses are undead and do not belong in the
+        // nursery. (The camel is a horse to the class hierarchy too, and was caught above.)
+        if (entity instanceof SkeletonHorse || entity instanceof ZombieHorse) return null;
         if (entity instanceof AbstractHorse) return Species.HORSE;
         return null;
     }

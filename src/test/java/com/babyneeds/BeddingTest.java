@@ -26,6 +26,31 @@ public class BeddingTest {
         assertTrue(Species.HORSE.defends());
         assertTrue(Species.LLAMA.defends());
         assertTrue(Species.COW.defends());
+        assertTrue(Species.WOLF.defends());
+        assertFalse(Species.CAT.defends());
+    }
+
+    @Test
+    public void onlyAnimalsTheGameCanFeedStarve() {
+        // A barn or a pasture can keep these fed, so neglect kills them.
+        assertTrue(Species.COW.starves());
+        assertTrue(Species.HORSE.starves());
+        // A desert, a hunt or a cave pool cannot be counted on, so hunger only stunts them.
+        assertFalse(Species.CAMEL.starves());
+        assertFalse(Species.WOLF.starves());
+        assertFalse(Species.AXOLOTL.starves());
+        assertFalse(Species.TURTLE.starves());
+    }
+
+    @Test
+    public void eachKindFeedsItsOwnWay() {
+        assertEquals(Species.Diet.GRAZER, Species.CAMEL.diet());
+        assertEquals(Species.Diet.HUNTER, Species.WOLF.diet());
+        assertEquals(Species.Diet.SEAGRASS, Species.TURTLE.diet());
+        assertEquals(Species.Diet.ROOTER, Species.PIG.diet());
+        // Hatched, not born: on their own from day one.
+        assertFalse(Species.AXOLOTL.lactates());
+        assertTrue(Species.AXOLOTL.babyEatsSolids());
     }
 
     @Test

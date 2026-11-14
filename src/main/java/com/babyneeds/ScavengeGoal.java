@@ -34,7 +34,8 @@ public class ScavengeGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!Config.PIGS_EAT_SCRAPS.get()) return false;
+        Species species = AnimalState.speciesOf(animal);
+        if (species != null && species.omnivore() && !Config.PIGS_EAT_SCRAPS.get()) return false;
         if (!GrowthCalculator.acceptsSolids(AnimalState.stage(animal),
                 AnimalState.speciesOf(animal))) return false;
         if (AnimalState.pose(animal).isResting()) return false;
@@ -100,11 +101,18 @@ public class ScavengeGoal extends Goal {
         return points * Config.SCRAP_NUTRITION_PER_POINT.get();
     }
 
+    /** The pig takes anything edible; a wolf or a cat only what it would take from a hand. */
+    private boolean wouldEat(ItemStack stack) {
+        Species species = AnimalState.speciesOf(animal);
+        if (species != null && species.omnivore()) return stack.isEdible();
+        return animal.isFood(stack);
+    }
+
     private ItemEntity findScrap() {
         double radius = Config.SCAVENGE_RADIUS.get();
         List<ItemEntity> scraps = animal.level().getEntitiesOfClass(ItemEntity.class,
                 animal.getBoundingBox().inflate(radius),
-                item -> item.isAlive() && item.getItem().isEdible());
+                item -> item.isAlive() && wouldEat(item.getItem()));
 
         ItemEntity best = null;
         double bestDistance = Double.MAX_VALUE;

@@ -3,6 +3,26 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-11-14: segunda tanda de especies
+
+**Hecho**
+- Camello, lobo, gato, ajolote y tortuga. Cada especie tiene su dieta (`Species.Diet`) y con eso se
+  elige su goal de comida; `installGoals` pasó a un `switch` por dieta.
+- Cazar alimenta (`onPreyKilled`). `ScavengeGoal` ahora sirve también para carnívoros: el chancho
+  come cualquier cosa, el lobo y el gato solo lo que aceptarían de la mano.
+- `Species.starves`: estas cinco no mueren de hambre. `BeddingTest` cubre dieta, defensa y hambre.
+
+**Decisiones tomadas sin Facu (revisables)**
+- No mueren de hambre porque el juego no les asegura comida (desierto, caza, cueva, playa). El
+  hambre igual corta la leche y frena el crecimiento.
+- El loro no entra: en vanilla no se cruza. El gato, el camello, el ajolote y la tortuga no
+  defienden a la cría. Ninguna mascota ataca a su dueño, aunque le pegue a la cría.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
+
+**Por dónde seguir.** Probar en el juego el #8, que ya es largo. Quedan #3 (patas plegadas) y una
+tercera tanda posible de especies (#6), las dos de prioridad baja.
+
 ## 2026-11-14: caballos, llamas y conejos
 
 **Hecho**

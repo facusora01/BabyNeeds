@@ -337,6 +337,11 @@ public class Config {
                     "rooting, and worth much less.")
             .defineInRange("chicken.peckTicks", 30, 1, 6000);
 
+    public static final ForgeConfigSpec.DoubleValue KILL_NUTRITION_PER_HEALTH = BUILDER
+            .comment("Nutrition a wolf, cat or axolotl gets from a kill, per point of the prey's maximum",
+                    "health. A sheep (8 health) is a good meal at the default; a cod (3) a snack.")
+            .defineInRange("hunter.killNutritionPerHealth", 3.0, 0.0, 100.0);
+
     public static final ForgeConfigSpec.DoubleValue RABBIT_LITTER_CHANCE = BUILDER
             .comment("Chance that a doe has a litter instead of vanilla's single kit.")
             .defineInRange("rabbit.litterChance", 0.85, 0.0, 1.0);
