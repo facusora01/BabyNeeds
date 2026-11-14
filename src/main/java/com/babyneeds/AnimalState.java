@@ -8,6 +8,13 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
+import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.animal.horse.SkeletonHorse;
+import net.minecraft.world.entity.animal.horse.TraderLlama;
+import net.minecraft.world.entity.animal.horse.ZombieHorse;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.Sheep;
@@ -66,6 +73,15 @@ public final class AnimalState {
         if (entity instanceof Pig) return Species.PIG;
         if (entity instanceof Goat) return Species.GOAT;
         if (entity instanceof Chicken) return Species.CHICKEN;
+        if (entity instanceof Rabbit) return Species.RABBIT;
+        // Llama before horse: it is a horse to the class hierarchy. Trader llamas are left alone -
+        // they come and go with the trader and never breed.
+        if (entity instanceof TraderLlama) return null;
+        if (entity instanceof Llama) return Species.LLAMA;
+        // Horses, donkeys and mules. Skeleton and zombie horses are undead and the camel is its
+        // own animal; none of them belongs in the nursery.
+        if (entity instanceof SkeletonHorse || entity instanceof ZombieHorse || entity instanceof Camel) return null;
+        if (entity instanceof AbstractHorse) return Species.HORSE;
         return null;
     }
 

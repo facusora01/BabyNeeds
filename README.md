@@ -4,7 +4,8 @@ Minecraft Forge mod (1.20.1) that replaces the vanilla "baby turns into an adult
 with the real thing: a newborn depends on its mother, its mother depends on the pasture, and the
 pasture depends on how many animals you crammed into it.
 
-Supported species in this version: **cow (and mooshroom), sheep, pig, goat, chicken**.
+Supported species in this version: **cow (and mooshroom), sheep, pig, goat, chicken, horse (and
+donkey and mule), llama, rabbit**.
 
 ## The idea
 
@@ -166,8 +167,9 @@ weight instead of teleporting onto her side. A whole lie-down costs exactly one 
 ## Chickens
 
 The one bird, and the one animal here that is not a mammal, which changes more than it sounds like.
-There is no udder, so no milk, no nursing and no adoption. A chick feeds itself from the day it hatches,
-so a chick that loses its hen is an orphan, not a death sentence.
+There is no udder, so no milk and no nursing. A chick feeds itself from the day it hatches, so a chick
+that loses its hen is an orphan, not a death sentence, and the nearest grown hen simply takes it in -
+there is no milk at stake, so she never refuses.
 
 A chicken feeds by **pecking**: head down over grass or bare ground, after seeds and insects. It works
 like a pig's rooting with two differences. It takes far less out of a block, and it **leaves the turf**,
@@ -176,6 +178,29 @@ had time to recover, so a hen run still needs room.
 
 Only grown hens lay eggs (`chicken.restrictEggsToAdults`). Vanilla starts the egg timer the moment a
 chick stops being a baby, which would hand you eggs from a juvenile.
+
+Now and then a hen **goes broody**: the egg she was about to lay is not laid, she settles on it, and
+five minutes later one to three chicks hatch from under her. They are hers and follow her. She will not
+go broody in a crowded run (12 chickens or more within 16 blocks), and she abandons the clutch if she is
+hit, ends up in water or goes hungry.
+
+On dry, loose ground (sand, dirt, coarse or grazed dirt, and not in the rain) a contented hen takes a
+**dust bath**: she settles into it and throws the ground about. It is her way of resting, as the wallow
+is the pig's.
+
+## Horses, llamas and rabbits
+
+- **Horses, donkeys and mules** graze far afield and feed one foal. A foal is fed wheat, sugar,
+  apples or hay from the hand like any other weanling; a hay bale is worth nine wheat. A hungry adult
+  eats its feed from your hand; a full one is left to vanilla, which heals it and counts the food
+  towards taming. Golden carrots and apples still mean breeding. A mare defending her foal rears and
+  screams before she goes for you. A horse with a rider never lies down.
+- **Llamas** are the same, with hay as the breeding feed, and a mother defends her cria the llama way:
+  she spits, through her own vanilla goal.
+- **Rabbits** kindle litters (two to five kits most of the time, `rabbit.*`), on a small udder shared
+  between them. A doe does not fight for her kits: she is prey, and she runs.
+
+Skeleton and zombie horses, camels and the wandering trader's llamas are left to vanilla.
 
 ## Orphans, foster mothers and angry cows
 
@@ -204,8 +229,8 @@ spent if she hits a fence instead of you.
 The two species do it differently:
 
 - **A cow** does not back off to make room: too close and she shoves you through the plain chase
-  instead. She plants herself and lows before she goes, and what lands is a short, heavy shove rather
-  than a launch.
+  instead. She plants herself, lows and paws the ground twice before she goes, with a snort as she
+  sets off. What lands is a heavy shove, a good deal smaller than a goat's.
 - **A goat** backs off to get a run-up, drops her head and throws you clear, with a goat's sounds. She
   rams half as often again as a cow and hits harder.
 
@@ -217,8 +242,8 @@ starts anything: she only ever has a target because something hurt her calf.
 
 **Feeding is not courting.** A pig - the mod's one omnivore - will take anything edible from your
 hand and it counts as a meal: nutrition by the food's own value, and its effects carried through, so
-a golden apple is a golden apple. Cows, sheep and goats are herbivores and keep vanilla's diet
-exactly: wheat and nothing else.
+a golden apple is a golden apple. The herbivores keep vanilla's diet exactly: wheat for
+cows, sheep and goats, a horse's or a llama's own feed, a rabbit's carrots and dandelions.
 
 What feeding never does, for any of them, is breed the animal or make it follow you. Those are
 vanilla's rules, keyed to vanilla's breeding items, and they stay vanilla's.

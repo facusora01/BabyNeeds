@@ -54,6 +54,8 @@ public class RestGoal extends Goal {
     @Override
     public boolean canUse() {
         if (AnimalState.pose(animal).isResting()) return false;
+        // A horse with someone on its back goes where it is ridden.
+        if (animal.isVehicle()) return false;
         if (!animal.onGround() || animal.isInWater() && !inWallow()) return false;
         // Anything more pressing - hunger, a litter waiting to nurse, being chased - wins, because
         // those goals sit at a higher priority and this one simply never gets the chance to run.
@@ -101,6 +103,7 @@ public class RestGoal extends Goal {
         if (restingTicks >= duration) return false;
         // Up at once if something comes for her or her young.
         if (animal.getLastHurtByMob() != null || animal.getTarget() != null) return false;
+        if (animal.isVehicle()) return false;
         // Gets up to eat if it goes hungry mid-wallow.
         if (isHungry()) return false;
         if (chosenPose == PigPose.WALLOWING && !inWallow()) return false;

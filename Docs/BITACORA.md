@@ -3,6 +3,27 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-11-14: caballos, llamas y conejos
+
+**Hecho**
+- Pendiente #6, primera tanda, con las especies que eligió Facu: caballo (con burro y mula), llama y
+  conejo. Detalle en el plan, sección "Caballo, llama y conejo". El README raíz lo cuenta en inglés y
+  corrige la embestida de la vaca (ahora escarba, y el empujón no es tan corto).
+
+**Decisiones tomadas sin Facu (revisables)**
+- Caballo adulto: con hambre come la comida de la mano por el mod; lleno, vanilla (cura, doma, y no
+  la come si no le sirve). Así no se puede dar el mismo trigo gratis para siempre.
+- La coneja no defiende a las crías. La yegua se encabrita y la llama escupe.
+- Quedan afuera los caballos esqueleto y zombi, el camello y las llamas del comerciante.
+
+**Riesgo para probar.** Un caballo de establo sin pasto pasa hambre como cualquier vaca de establo.
+Si se le da heno o trigo de la mano no debería morir, pero hay que verlo en el juego.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
+
+**Por dónde seguir.** Probar en el juego el #8. Quedan #3 (patas plegadas) y la segunda tanda de
+especies (#6), los dos de prioridad baja.
+
 ## 2026-11-14: simulación de las animaciones y tres pendientes chicos
 
 **Hecho**

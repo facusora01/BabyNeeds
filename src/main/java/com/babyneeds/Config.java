@@ -337,6 +337,18 @@ public class Config {
                     "rooting, and worth much less.")
             .defineInRange("chicken.peckTicks", 30, 1, 6000);
 
+    public static final ForgeConfigSpec.DoubleValue RABBIT_LITTER_CHANCE = BUILDER
+            .comment("Chance that a doe has a litter instead of vanilla's single kit.")
+            .defineInRange("rabbit.litterChance", 0.85, 0.0, 1.0);
+
+    public static final ForgeConfigSpec.IntValue RABBIT_MAX_LITTER_SIZE = BUILDER
+            .comment("Largest possible litter, counting the kit vanilla already made.")
+            .defineInRange("rabbit.maxLitterSize", 5, 1, 16);
+
+    public static final ForgeConfigSpec.DoubleValue RABBIT_LITTER_RARITY_EXPONENT = BUILDER
+            .comment("How much rarer each extra kit is. Lower than the pig's, so big litters are common.")
+            .defineInRange("rabbit.litterRarityExponent", 1.5, 0.1, 10.0);
+
     public static final ForgeConfigSpec.DoubleValue BROOD_CHANCE = BUILDER
             .comment("Chance that the egg a grown hen is about to lay becomes a clutch she sits on",
                     "instead, hatching chicks that are hers and follow her. 0 turns brooding off.")

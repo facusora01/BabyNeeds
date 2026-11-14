@@ -22,6 +22,8 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -125,16 +127,26 @@ public class AnimalEvents {
      * @return how many extra piglets were actually spawned
      */
     private static int spawnLitter(Animal mother, Mob otherParent) {
-        if (AnimalState.speciesOf(mother) != Species.PIG) return 0;
+        Species species = AnimalState.speciesOf(mother);
+        if (species != Species.PIG && species != Species.RABBIT) return 0;
         if (!(mother.level() instanceof ServerLevel server)) return 0;
 
-        double chance = AnimalState.isInMud(mother)
-                ? Config.MUD_LITTER_CHANCE.get()
-                : Config.DRY_LITTER_CHANCE.get();
-        int extra = LitterCalculator.extraBabies(
-                mother.getRandom().nextDouble(), chance,
-                mother.getRandom().nextDouble(),
-                Config.MAX_LITTER_SIZE.get(), Config.LITTER_RARITY_EXPONENT.get());
+        int extra;
+        if (species == Species.RABBIT) {
+            // A doe kindles a litter almost every time, mud or no mud.
+            extra = LitterCalculator.extraBabies(
+                    mother.getRandom().nextDouble(), Config.RABBIT_LITTER_CHANCE.get(),
+                    mother.getRandom().nextDouble(),
+                    Config.RABBIT_MAX_LITTER_SIZE.get(), Config.RABBIT_LITTER_RARITY_EXPONENT.get());
+        } else {
+            double chance = AnimalState.isInMud(mother)
+                    ? Config.MUD_LITTER_CHANCE.get()
+                    : Config.DRY_LITTER_CHANCE.get();
+            extra = LitterCalculator.extraBabies(
+                    mother.getRandom().nextDouble(), chance,
+                    mother.getRandom().nextDouble(),
+                    Config.MAX_LITTER_SIZE.get(), Config.LITTER_RARITY_EXPONENT.get());
+        }
         if (extra <= 0) return 0;
 
         AgeableMob partner = otherParent instanceof AgeableMob ageable ? ageable : mother;
@@ -505,14 +517,18 @@ public class AnimalEvents {
         // Above everything: a settled animal does not walk, whatever settled it.
         animal.goalSelector.addGoal(0, new HoldPoseGoal(animal));
 
-        if (Config.MOTHERS_DEFEND_BABIES.get()) {
+        if (Config.MOTHERS_DEFEND_BABIES.get() && species.defends()) {
             // No target goal to go with it: she only ever has a target because something hurt her
             // baby, so she is never the one who starts it.
             // The ram goes first: when she picks it, it takes over from the plain chase.
             if (species == Species.COW || species == Species.GOAT) {
                 animal.goalSelector.addGoal(1, new RamGoal(animal));
             }
-            animal.goalSelector.addGoal(2, new MeleeAttackGoal(animal, Config.DEFEND_SPEED.get(), true));
+            // A llama already spits at whatever she is targeting, through her own vanilla goal; a
+            // melee chase on top would only take her legs away from it.
+            if (species != Species.LLAMA) {
+                animal.goalSelector.addGoal(2, new MeleeAttackGoal(animal, Config.DEFEND_SPEED.get(), true));
+            }
         }
         animal.goalSelector.addGoal(2, new NurseGoal(animal));
         animal.goalSelector.addGoal(3, new FollowMotherGoal(animal));
@@ -537,7 +553,9 @@ public class AnimalEvents {
         } else {
             animal.goalSelector.addGoal(5, new GrazeGoal(animal, species));
             // Lies down on its chest when it has eaten and nothing else needs doing.
-            animal.goalSelector.addGoal(7, new RestGoal(animal));
+            if (species.beds()) {
+                animal.goalSelector.addGoal(7, new RestGoal(animal));
+            }
         }
     }
 
@@ -642,6 +660,20 @@ public class AnimalEvents {
         boolean breedingItem = animal.isFood(stack);
 
         if (stage == GrowthStage.ADULT) {
+            // Horses and llamas eat far more than they court with: wheat, sugar, apples and hay are
+            // their feed, and only the golden things (hay, for a llama) start a breeding. A hungry
+            // one eats from the hand like any meal; a full one is left to vanilla, which heals it
+            // and counts the food towards taming - and declines it when there is nothing to gain,
+            // which is what stops a full horse eating the same wheat for free forever.
+            if (animal instanceof AbstractHorse && breedingItem && !isCourtshipFood(animal, stack)) {
+                if (AnimalState.nutrition(animal) < HungerCalculator.MAX_NUTRITION) {
+                    cancel(event);
+                    consumeFromHand(player, animal, stack);
+                    feedNutrition(animal, handFoodValue(stack, animal));
+                    eatEffects(animal, ParticleTypes.HAPPY_VILLAGER);
+                }
+                return;
+            }
             if (breedingItem) {
                 // Vanilla owns breeding and following, and it keeps owning them: this only adds the
                 // nutrition, and only when the food is really eaten.
@@ -678,12 +710,28 @@ public class AnimalEvents {
         }
 
         double food = breedingItem
-                ? Config.FEED_ITEM_NUTRITION.get()
+                ? handFoodValue(stack, animal)
                 : nutritionOf(stack, animal);
         consumeFromHand(player, animal, stack);
         feedNutrition(animal, food);
         addGrowth(animal, food, stage);
         eatEffects(animal, ParticleTypes.HAPPY_VILLAGER);
+    }
+
+    /** The feed that puts a horse or a llama in love, as opposed to the feed that only fills it. */
+    private static boolean isCourtshipFood(Animal animal, ItemStack stack) {
+        if (animal instanceof Llama) return stack.is(Items.HAY_BLOCK);
+        return stack.is(Items.GOLDEN_CARROT) || stack.is(Items.GOLDEN_APPLE)
+                || stack.is(Items.ENCHANTED_GOLDEN_APPLE);
+    }
+
+    /**
+     * What an animal's own feed is worth from the hand. A bale of hay is nine wheat pressed together
+     * and feeds like it; everything else counts as one portion, as it always has.
+     */
+    private static double handFoodValue(ItemStack stack, Animal animal) {
+        double portion = Config.FEED_ITEM_NUTRITION.get();
+        return stack.is(Items.HAY_BLOCK) ? portion * 9.0 : portion;
     }
 
     /** Only the pig eats off-menu; everything else keeps vanilla's diet exactly. */

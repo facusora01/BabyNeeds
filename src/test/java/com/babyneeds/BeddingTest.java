@@ -13,8 +13,19 @@ public class BeddingTest {
         assertTrue(Species.GOAT.beds());
         // A hen sinks onto a clutch or into a dust bath.
         assertTrue(Species.CHICKEN.beds());
-        // The pig sits and lies on its flank instead.
+        assertTrue(Species.HORSE.beds());
+        assertTrue(Species.LLAMA.beds());
+        // The pig sits and lies on its flank instead; the rabbit has no rest pose.
         assertFalse(Species.PIG.beds());
+        assertFalse(Species.RABBIT.beds());
+    }
+
+    @Test
+    public void aDoeRunsInsteadOfFighting() {
+        assertFalse(Species.RABBIT.defends());
+        assertTrue(Species.HORSE.defends());
+        assertTrue(Species.LLAMA.defends());
+        assertTrue(Species.COW.defends());
     }
 
     @Test

@@ -14,8 +14,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 3 | baja | Patas plegadas al echarse | Hoy la vaca, la oveja y la cabra echadas se hunden hasta apoyar la panza y el suelo tapa las patas. Sobre vidrio, losas o bloques no llenos se ven las patas atravesando. Si molesta, plegarlas en cada modelo (la oveja necesita también su capa de lana). |
-| 6 | baja | Más especies | Caballos, llamas, conejos y animales domados siguen con crecimiento vanilla. |
-| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Gallina clueca (`chicken.broodChance` en 1.0 y `broodTicks` bajo para verla rápido): que se eche, que abandone si la golpean y que los pollitos la sigan. Baño de polvo en arena o tierra. Pollito de huevo tirado al lado de una gallina: que la adopte y la siga. Hitbox por etapa: clic y colisión de un ternero chico coinciden con lo que se ve (F3+B). Vaca, oveja y cabra echándose solas (`/babyneeds pose bedded` las echa 30 s): que apoyen la panza, que se levanten si atacan a la cría y que la cría pueda mamar igual. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
+| 6 | baja | Más especies, segunda tanda | Camello, animales domados (lobo, gato, loro) y criaturas de agua (axolotl, tortuga) siguen con crecimiento vanilla. |
+| 8 | media | Probar en juego lo que falta | Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Gallina clueca (`chicken.broodChance` en 1.0 y `broodTicks` bajo para verla rápido): que se eche, que abandone si la golpean y que los pollitos la sigan. Baño de polvo en arena o tierra. Pollito de huevo tirado al lado de una gallina: que la adopte y la siga. Caballo, burro y llama: que el potrillo mame y coma de la mano, que la yegua se encabrite y la llama escupa al defender, que un caballo establo no se muera de hambre si se le da heno. Conejo: camadas, gazapos mamando y la coneja huyendo en vez de pelear. Hitbox por etapa: clic y colisión de un ternero chico coinciden con lo que se ve (F3+B). Vaca, oveja y cabra echándose solas (`/babyneeds pose bedded` las echa 30 s): que apoyen la panza, que se levanten si atacan a la cría y que la cría pueda mamar igual. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
 
 ## Hecho
 
@@ -23,6 +23,19 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 - Vaca (y mooshroom), oveja, chancho, cabra y gallina.
 - Gallina: sin leche, sin amamantar, sin adopción; el pollito come solo desde que nace. Solo
   las adultas ponen huevos (`chicken.restrictEggsToAdults`).
+
+### Caballo, llama y conejo
+- Caballo, burro y mula (`Species.HORSE`), llama (`LLAMA`) y conejo (`RABBIT`) entran al sistema
+  completo: etapas, hambre, pastoreo, leche y amamantar, hitbox por etapa.
+- Caballo y llama: el potrillo come su comida de la mano (trigo, azúcar, manzana, heno; el heno vale
+  9 trigos). El adulto con hambre come de la mano; el lleno queda en manos de vanilla (cura y doma).
+  Lo dorado (heno para la llama) sigue siendo para cruzar. Se echan sobre el pecho (11/16 y 12/16),
+  nunca con jinete.
+- La yegua que defiende se encabrita (`makeMad`). La llama defiende escupiendo con su goal vanilla,
+  sin persecución cuerpo a cuerpo.
+- Conejo: camadas casi siempre, de 2 a 5 (`rabbit.*`), con ubre chica. La coneja no defiende: huye
+  (`Species.defends`). No tiene pose de descanso.
+- Fuera: caballos esqueleto y zombi, camello y llamas del comerciante.
 
 ### Gallina
 - Clueca: a veces el huevo que la gallina adulta iba a poner no sale; se echa encima y a los 5 min

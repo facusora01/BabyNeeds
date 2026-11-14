@@ -19,7 +19,13 @@ public enum Species {
     // inconvenience, not a death sentence, because it feeds itself from the moment it hatches.
     // Grass food value is zero because a chicken never grazes a block: it pecks, which is its own
     // goal with its own yield.
-    CHICKEN("chicken", 1.05,  0.00,  false,  8,    0.0,  false, false, true);
+    CHICKEN("chicken", 1.05,  0.00,  false,  8,    0.0,  false, false, true),
+    // Horse, donkey and mule: one foal, a big grazer that ranges far for grass.
+    HORSE ("horse",   1.10,   0.90,  false, 16,   22.0,  false, true,  false),
+    LLAMA ("llama",   0.90,   0.80,  false, 12,   20.0,  false, true,  false),
+    // A doe nurses a whole litter on very little milk each and the kits are on grass early, so the
+    // udder is small and the appetite, for a small animal, is large.
+    RABBIT("rabbit",  1.25,   0.45,  false,  8,   16.0,  false, true,  false);
 
     private final String key;
     private final double hungerRate;
@@ -84,8 +90,20 @@ public enum Species {
             case GOAT -> 4.0 / 16.0;
             // Five units of leg under a hen: down on a clutch or in a dust bath, they vanish.
             case CHICKEN -> 5.0 / 16.0;
-            case PIG -> 0.0;
+            // Eleven units of leg under a horse's belly, twelve under a llama's.
+            case HORSE -> 11.0 / 16.0;
+            case LLAMA -> 12.0 / 16.0;
+            // The pig sits and lies on its flank; a rabbit's model already crouches.
+            case PIG, RABBIT -> 0.0;
         };
+    }
+
+    /**
+     * Whether a mother of this kind turns on whoever hurts her young. A doe rabbit does not: she is
+     * prey, and the right answer to a threat is to run, which her vanilla panic already does.
+     */
+    public boolean defends() {
+        return this != RABBIT;
     }
 
     /** Whether it rests lying on its chest. */

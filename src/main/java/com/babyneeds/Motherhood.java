@@ -9,6 +9,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -204,6 +205,8 @@ public final class Motherhood {
 
         Animal mother = AnimalState.findMother(baby);
         if (mother == null || mother == attacker) return;
+        Species species = AnimalState.speciesOf(mother);
+        if (species == null || !species.defends()) return;
         // A creeper blast that catches the calf as well is nobody's fault in particular.
         if (mother.distanceToSqr(baby) > Config.DEFEND_RADIUS.get() * Config.DEFEND_RADIUS.get()) return;
 
@@ -211,6 +214,10 @@ public final class Motherhood {
         AnimalState.setDefendTicks(mother, Config.DEFEND_TICKS.get());
         // Her own alarm call, whatever she is: a cow bellows, a sheep bleats, a goat sounds like a goat.
         mother.playAmbientSound();
+        // A mare rears up and screams before she goes for you - vanilla's own angry horse.
+        if (mother instanceof AbstractHorse mare && !mare.isVehicle()) {
+            mare.makeMad();
+        }
     }
 
     private static LivingEntity attackerOf(DamageSource source) {
