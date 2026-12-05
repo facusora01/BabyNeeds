@@ -1,0 +1,252 @@
+# Bitácora de desarrollo
+
+Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
+entrada y después [PLAN.md](PLAN.md).
+
+## 2026-12-05: los arreglos, probados en el juego
+
+**Cómo.** Claude manejó el cliente solo: lo lanzó directo al mundo `Test` (argumento
+`--quickPlaySingleplayer` puesto en `build.gradle` solo para la sesión, no commiteado), tipeó
+comandos pegándolos en el chat, leyó los resultados en `run/logs/latest.log` y sacó capturas con F2.
+Un servidor dedicado manejado por RCON quedó descartado porque pedía aceptar el EULA. El datapack de
+pruebas quedó en `tools/bntest` (ver su README).
+
+**Resultados**
+- Lobo: mató al conejo que lastimó a su dueño. Anda.
+- Gallina cruzada: no hubo pollito al instante, se puso clueca y a los 30 s nacieron 2. Anda.
+- Ajolote: la cría sigue a la madre a ~3 bloques/s, el mismo ritmo al que nadan las madres. Anda.
+- Manada: 4 vacas pegadas al trigo; a los 3 s del golpe quedaba 1 cerca y después ninguna durante 40 s.
+  Anda.
+- Comer de la mano: el ternero comió hasta llenarse, después "It is not hungry", y siguió destetado
+  con 12,5 de 96 de progreso. Anda.
+- Echarse: vaca, oveja, cabra, mooshroom y ternero con las patas plegadas; desde abajo del vidrio ya
+  no atraviesan el suelo. Anda.
+- Revolcón: va y viene de flanco a flanco, unos ±70-90°, sin vueltas completas. Anda.
+- Camello: **seguía sin comer puntas.** Tres causas: no buscaba 2 bloques arriba de sus patas (la punta
+  de un cactus de 3), el alcance era corto, y con 1,7 de ancho ningún camino llega pegado a la columna.
+  Arreglado en `BlockConsumingGoal` y `BrowseGoal`; después comió dos puntas en un minuto.
+- De paso: el camello salta un cerco de un bloque (sube escalones de 1,5). La arena le pone doble
+  cerco a su corral.
+
+**Por dónde seguir.** No queda nada de prioridad alta. Pendientes: #3 (patas de caballo y llama), #6
+(tercera tanda de especies) y #9 (miedo de la cabra).
+
+## 2026-12-05: primera prueba en el juego y sus arreglos
+
+**Entorno de prueba.** Datapack `bntest` en el mundo llano `run/saves/Test` (no está en git, `run/` se
+ignora). Parado en el suelo, `/function bntest:setup` arma 12 corrales numerados con cartel hacia
++X/+Z (vaca, oveja y cabra, chancho, gallina, caballo y llama, conejo, camello en arena, lobo y gato,
+ajolote y tortuga, hambre, poses y hitbox, huérfanos), con las parejas en celo para que nazcan crías
+con madre; `/function bntest:kit` da los items. La config de `run/` tiene valores de prueba
+(clueca siempre a los 30 s, echarse seguido, muerte por hambre a los ~2 min de `drain`); el original
+quedó en `run/config/babyneeds-common.toml.pretest`. Para lanzar el cliente hace falta JDK 17
+(`JAVA_HOME` al de `~/.gradle/jdks`); Gradle 8.5 no corre con el Java 25 del sistema.
+
+**Lo que Facu probó y anda:** casi todo el #8. Fallaron nueve cosas; el lobo comiendo del piso
+estaba bien.
+
+**Arreglado (rama `pruebas-en-juego`)**
+- Lobo que no atacaba lo que golpea el dueño: `Motherhood.tickDefending` le borraba el blanco a
+  cualquier animal que no estuviera defendiendo.
+- Revolcón con una vuelta de más: `animation.wallowRollAngle` de 270 a 90.
+- Gallina cruzada con semillas: ahora se pone clueca (se cancela el `BabyEntitySpawnEvent`).
+  `Brooding.tick` corre aunque `broodChance` sea 0, para que una clueca por cruce siempre empolle.
+- Camello sin punta de cactus: buscaba pararse en el aire al lado de la punta.
+- Bebé ajolote muy rápido: `FollowMotherGoal` usaba el mismo multiplicador que para una vaca.
+- Etapas al instante comiendo de la mano: **decisión de Facu**, limitar la comida de la mano en vez
+  de volver al tiempo mínimo que se sacó en septiembre. Lleno la rechaza; solo 10% cuenta para crecer.
+- Comida en mano y golpes: **decisión de Facu**, la manada huye y le teme a la comida 1 min.
+- Bedded enterrado: **decisión de Facu**, plegar las patas. Vaca, oveja (y su lana) y cabra tienen
+  modelo propio; caballo y llama quedan en el #3.
+
+**Probado:** compila y pasan los tests. **Sin probar en el juego** lo arreglado: es el #8 nuevo.
+
+**Por dónde seguir.** Reprobar el #8 en la arena. Si el revolcón o las patas se ven mal, se ajustan
+`animation.wallowRollAngle` (en vivo) y las constantes de `LegFold`.
+
+## 2026-11-14: morir de hambre es raro
+
+**Hecho.** Facu pidió que todos los animales puedan morir de hambre, pero que sea raro: un descuido
+no puede matarlos. Se sacó `Species.starves` (las cinco especies de la segunda tanda ya no son una
+excepción). `HungerCalculator.starvationDamage` deja al animal en medio corazón hasta que pasa
+`hunger.starvationDeathTicks` en cero (72000 ticks, 3 días de juego); recién ahí puede morir. Bien
+alimentado, el animal recupera medio corazón por minuto, así un descuido no lo deja débil para
+siempre. `HungerCalculatorTest` cubre las dos cosas.
+
+**Probado:** compila y pasan los tests. **Sin probar en el juego.**
+
+## 2026-11-14: el camello ramonea en el desierto
+
+**Hecho.** Facu avisó que el camello vive en el desierto y ahí no hay pasto. Ahora tiene dieta propia
+(`Diet.BROWSER`): pasta donde hay pasto y, si no, ramonea con `BrowseGoal`. Los arbustos secos no se
+arrancan (no vuelven a crecer): se agotan y se recuperan, como el picoteo de la gallina. De un cactus
+de 2 bloques o más se come la punta, y el cactus la vuelve a crecer; uno de un solo bloque solo se
+mordisquea. Las espinas no lo lastiman. `BlockConsumingGoal` ganó `reachSq()` para el cuello largo y
+nunca elige pararse dentro de un cactus.
+
+**Probado:** compila y pasan los tests. **Sin probar en el juego.**
+
+## 2026-11-14: segunda tanda de especies
+
+**Hecho**
+- Camello, lobo, gato, ajolote y tortuga. Cada especie tiene su dieta (`Species.Diet`) y con eso se
+  elige su goal de comida; `installGoals` pasó a un `switch` por dieta.
+- Cazar alimenta (`onPreyKilled`). `ScavengeGoal` ahora sirve también para carnívoros: el chancho
+  come cualquier cosa, el lobo y el gato solo lo que aceptarían de la mano.
+- `Species.starves`: estas cinco no mueren de hambre. `BeddingTest` cubre dieta, defensa y hambre.
+
+**Decisiones tomadas sin Facu (revisables)**
+- No mueren de hambre porque el juego no les asegura comida (desierto, caza, cueva, playa). El
+  hambre igual corta la leche y frena el crecimiento.
+- El loro no entra: en vanilla no se cruza. El gato, el camello, el ajolote y la tortuga no
+  defienden a la cría. Ninguna mascota ataca a su dueño, aunque le pegue a la cría.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
+
+**Por dónde seguir.** Probar en el juego el #8, que ya es largo. Quedan #3 (patas plegadas) y una
+tercera tanda posible de especies (#6), las dos de prioridad baja.
+
+## 2026-11-14: caballos, llamas y conejos
+
+**Hecho**
+- Pendiente #6, primera tanda, con las especies que eligió Facu: caballo (con burro y mula), llama y
+  conejo. Detalle en el plan, sección "Caballo, llama y conejo". El README raíz lo cuenta en inglés y
+  corrige la embestida de la vaca (ahora escarba, y el empujón no es tan corto).
+
+**Decisiones tomadas sin Facu (revisables)**
+- Caballo adulto: con hambre come la comida de la mano por el mod; lleno, vanilla (cura, doma, y no
+  la come si no le sirve). Así no se puede dar el mismo trigo gratis para siempre.
+- La coneja no defiende a las crías. La yegua se encabrita y la llama escupe.
+- Quedan afuera los caballos esqueleto y zombi, el camello y las llamas del comerciante.
+
+**Riesgo para probar.** Un caballo de establo sin pasto pasa hambre como cualquier vaca de establo.
+Si se le da heno o trigo de la mano no debería morir, pero hay que verlo en el juego.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
+
+**Por dónde seguir.** Probar en el juego el #8. Quedan #3 (patas plegadas) y la segunda tanda de
+especies (#6), los dos de prioridad baja.
+
+## 2026-11-14: simulación de las animaciones y tres pendientes chicos
+
+**Hecho**
+- Simulación 3D de las animaciones nuevas, publicada como artifact privado:
+  https://claude.ai/artifact/Em8JqPKz8g3mhEGMqHC23H . Usa las medidas de los modelos vanilla y las
+  mismas cuentas del mod (`PawStroke`, hundimiento al echarse, tiempos, regla de seguir a la madre).
+- Pendiente #7: el pasto comido no volvía nunca con `pasture.degradation` apagado. Ahora la ventana
+  de recuperación corre siempre; el interruptor solo apaga la compactación.
+- Pendiente #4 (pollitos sin madre): la gallina adulta más cercana los adopta siempre.
+- Pendiente #5: el hitbox sigue la etapa (`StageSize`).
+
+**Decisiones de Facu**
+- La simulación mostró que la embestida de la vaca, con la física vanilla de jugador, lanza unos 8
+  bloques y 2 de alto (la cabra, unos 21). Facu decidió dejarlo así.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego**: lo de esta entrada y lo
+anterior (ver pendiente #8).
+
+**Por dónde seguir.** Quedan #3 (patas plegadas) y #6 (más especies), los dos de prioridad baja, y
+probar en el juego el #8.
+
+## 2026-11-14: la gallina empolla y se da baños de polvo
+
+**Hecho**
+- Pendiente #4 del plan. Gallina clueca (`Brooding`, números en `BroodCalculator`): justo antes de
+  que vanilla ponga el huevo, con 15% de probabilidad la gallina adulta se echa a empollarlo. Cinco
+  minutos después nacen de 1 a 3 pollitos con ella como madre, así que `FollowMotherGoal` los hace
+  seguirla. Con 12 gallinas o más cerca no empolla. Abandona si la golpean, si cae al agua o si
+  tiene hambre.
+- Baño de polvo en `RestGoal`: es el único descanso de la gallina, y solo en suelo seco y suelto.
+- `BroodCalculatorTest`: el tope de gallinas, la probabilidad y el reparto parejo del tamaño de la
+  nidada.
+
+**Decisiones tomadas sin Facu (revisables)**
+- La nidada sale del huevo que la gallina iba a poner: no hace falta nido ni que el jugador haga
+  nada. El tope de 12 gallinas es para que el gallinero no se multiplique solo.
+- Los pollitos de huevo tirado seguían sin madre (se resolvió en la entrada siguiente).
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
+
+**Por dónde seguir.** Los pendientes de prioridad baja (#3 a #7) o, mejor, probar en el juego lo
+acumulado en el #8 antes de seguir agregando.
+
+## 2026-11-14: vaca, oveja y cabra se echan a descansar
+
+**Hecho**
+- Pendiente #3 del plan. Pose nueva `BEDDED` (índice 6): echada sobre el pecho, como descansa un
+  rumiante. `RestGoal` ahora también corre para vaca, oveja y cabra; ellas se echan en vez de
+  sentarse y nunca se revuelcan.
+- Se levantan si tienen hambre, si las golpean o si tienen un blanco (defender a la cría). Esto
+  último vale también para el chancho, que antes seguía sentado mientras su cría estaba en peligro.
+- `BeddingTest`: solo los rumiantes se echan, y bajarlos nunca entierra el cuerpo.
+
+**Decisión tomada sin Facu (revisable).** No hay modelo con patas plegadas. Toda la figura baja
+hasta apoyar la panza y el bloque de abajo tapa las patas. Así la lana de la oveja (otra capa con su
+propio modelo) y los hongos de la mooshroom bajan solos. Límite: sobre vidrio o losas se ven las
+patas atravesando el suelo. Quedó como pendiente #3, prioridad baja.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego** (ver pendiente #8).
+
+## 2026-11-14: la vaca escarba antes de embestir
+
+**Hecho**
+- La tarea en curso del plan: vaca y mooshroom tienen modelo propio (`PosedCowModel`, con
+  `PosedCowRenderer` y `PosedMooshroomRenderer`). Pose nueva `PAWING` (índice 5, los anteriores no
+  cambian). La preparación de la vaca dura dos pasadas de pata (32 ticks en vez de 14); la cabra
+  sigue igual.
+- `PawStroke`: la curva de la pata (adelante y arriba, raspa hacia atrás, vuelve), leída del reloj
+  del juego desde que empezó la pose, igual que `WallowRoll`. Servidor y cliente coinciden sin
+  paquetes extra: el servidor tira tierra y el sonido del bloque justo cuando la pezuña baja.
+- Simulación de la animación en `PawStrokeTest`: recorre la pasada en 400 cuadros contra la
+  geometría real de la pata de vaca (pivote a 12, pata de 12, pezuña de 4) y verifica que no salte
+  entre cuadros, que la pezuña suba más de 1 unidad y que no se entierre más de 0.25.
+- `/babyneeds pose pawing` deja a la vaca escarbando 30 s para mirarla.
+
+**Decisiones tomadas sin Facu (revisables)**
+- Escarba la pata delantera derecha siempre. Resoplido: partículas `POOF` en la nariz y
+  `HORSE_BREATHE` grave, porque vanilla no tiene resoplido de vaca.
+
+**Probado:** compila y pasan todos los tests. **Sin probar en el juego**: todo lo visual (ver
+pendiente #8).
+
+**Por dónde seguir.** Probarla en el juego y ajustar `animation.pawLift`, `pawScrape` y
+`pawHeadDrop`.
+
+## 2026-11-13/14: plan escrito, embestida por especie, defensa sin pánico
+
+**Contexto.** No había ningún plan escrito y no sabíamos qué faltaba. Se armó `Docs/` a partir del
+código y del historial de git.
+
+**Hecho**
+- `16cd716`: `Docs/README.md` y `Docs/PLAN.md` con lo implementado y los pendientes.
+- `ad95403`: la embestida tiene un estilo por especie. La cabra también embiste. La vaca gira hacia
+  el blanco antes y durante la carga; antes cargaba para donde mirara, a veces de culata. Cada madre
+  usa su propio sonido de alarma.
+- `75d6e1a`: el cerdo afloja la tierra infértil de una hozada. Queda como pasto recién comido, con
+  una ventana de recuperación nueva.
+- `0e5bbe8`: el README raíz quedó al día.
+- `e2b694e`: mientras defiende, la madre no entra en pánico al recibir golpes y cada golpe le
+  renueva el enojo. La cría sigue a su propia madre (`FollowMotherGoal`).
+- `bdcd93f`: el plan, actualizado.
+
+**Decisiones de Facu**
+- El pasto comido sigue siendo `grazed_dirt`, pero se describe como tierra. No hay mixin. El césped
+  queda bloqueado durante la ventana de recuperación y después vuelve al ritmo vanilla.
+- La tierra infértil se recupera con azada o con una sola hozada de cerdo.
+- **Cabra:** estilo cabra (retrocede, baja la cabeza, lanza lejos), con un multiplicador fijo que la
+  hace más agresiva que la vaca. No suelta cuernos.
+- **Vaca:** estilo propio. No retrocede. Escarba con la pata y resopla. Usa sonidos de vaca. El
+  golpe es un empujón corto y fuerte. La mooshroom, igual.
+- El README sigue en inglés y solo se corrige lo desactualizado.
+
+**Probado en el juego (por Facu)**
+- La defensa sin pánico y la cría que sigue a su madre: funcionan.
+- En la primera prueba aparecieron tres bugs: la animación de la pata no existía todavía, la vaca
+  entraba en pánico y la cría se quedaba atrás. Los dos últimos quedaron arreglados en `e2b694e`.
+
+**Sin probar:** ver el pendiente #8 del plan (cabra, sonidos de oveja y chancho, cerdo y tierra
+infértil, lechones y pollitos).
+
+**Por dónde seguir.** El modelo con poses de vaca y mooshroom para escarbar con la pata (la tarea en
+curso del plan). Tomar como base `PosedPigModel` y `PosedPigRenderer`. Los valores de la pose se
+ajustan mirando en el juego.

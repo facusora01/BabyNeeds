@@ -18,9 +18,17 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.EatBlockGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.item.MobBucketItem;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -101,6 +109,13 @@ public class AnimalEvents {
         if (!AnimalState.isSupported(child)) return;
 
         Animal mother = motherOf(event.getParentA(), event.getParentB());
+        // A bred hen does not produce a chick on the spot: she goes broody, and her chicks hatch
+        // under her when the clutch is done. Cancelling puts both parents on breeding cooldown.
+        if (mother instanceof Chicken hen) {
+            event.setCanceled(true);
+            Brooding.start(hen);
+            return;
+        }
         AnimalState.initializeNewborn(child, mother);
         AnimalState.applyStageToAge(child, GrowthStage.BABY);
 
@@ -124,16 +139,26 @@ public class AnimalEvents {
      * @return how many extra piglets were actually spawned
      */
     private static int spawnLitter(Animal mother, Mob otherParent) {
-        if (AnimalState.speciesOf(mother) != Species.PIG) return 0;
+        Species species = AnimalState.speciesOf(mother);
+        if (species != Species.PIG && species != Species.RABBIT) return 0;
         if (!(mother.level() instanceof ServerLevel server)) return 0;
 
-        double chance = AnimalState.isInMud(mother)
-                ? Config.MUD_LITTER_CHANCE.get()
-                : Config.DRY_LITTER_CHANCE.get();
-        int extra = LitterCalculator.extraBabies(
-                mother.getRandom().nextDouble(), chance,
-                mother.getRandom().nextDouble(),
-                Config.MAX_LITTER_SIZE.get(), Config.LITTER_RARITY_EXPONENT.get());
+        int extra;
+        if (species == Species.RABBIT) {
+            // A doe kindles a litter almost every time, mud or no mud.
+            extra = LitterCalculator.extraBabies(
+                    mother.getRandom().nextDouble(), Config.RABBIT_LITTER_CHANCE.get(),
+                    mother.getRandom().nextDouble(),
+                    Config.RABBIT_MAX_LITTER_SIZE.get(), Config.RABBIT_LITTER_RARITY_EXPONENT.get());
+        } else {
+            double chance = AnimalState.isInMud(mother)
+                    ? Config.MUD_LITTER_CHANCE.get()
+                    : Config.DRY_LITTER_CHANCE.get();
+            extra = LitterCalculator.extraBabies(
+                    mother.getRandom().nextDouble(), chance,
+                    mother.getRandom().nextDouble(),
+                    Config.MAX_LITTER_SIZE.get(), Config.LITTER_RARITY_EXPONENT.get());
+        }
         if (extra <= 0) return 0;
 
         AgeableMob partner = otherParent instanceof AgeableMob ageable ? ageable : mother;
@@ -188,6 +213,9 @@ public class AnimalEvents {
 
         tickGrowth(animal, stage);
         tickEggs(animal, stage);
+        if (animal instanceof Chicken hen) {
+            Brooding.tick(hen, stage);
+        }
         tickStarvation(animal, nutrition);
         tickTrample(animal);
         tickMuddiness(animal);
@@ -341,6 +369,12 @@ public class AnimalEvents {
             if (AnimalState.starvingTicks(animal) != 0) {
                 AnimalState.setStarvingTicks(animal, 0);
             }
+            // Fed again, it slowly mends what hunger took: half a heart a minute while well fed.
+            if (!HungerCalculator.wantsToGraze(nutrition, Config.GRAZE_THRESHOLD.get())
+                    && animal.getHealth() < animal.getMaxHealth()
+                    && animal.tickCount % 1200 < TICK_STEP) {
+                animal.heal(1.0f);
+            }
             return;
         }
 
@@ -351,7 +385,11 @@ public class AnimalEvents {
         int interval = Math.max(TICK_STEP, (Config.STARVATION_DAMAGE_INTERVAL.get() / TICK_STEP) * TICK_STEP);
         int grace = (Config.STARVATION_GRACE_TICKS.get() / TICK_STEP) * TICK_STEP;
         if (HungerCalculator.shouldTakeStarvationDamage(nutrition, starving, grace, interval)) {
-            animal.hurt(animal.damageSources().starve(), Config.STARVATION_DAMAGE.get().floatValue());
+            float damage = HungerCalculator.starvationDamage(animal.getHealth(),
+                    Config.STARVATION_DAMAGE.get().floatValue(), starving, Config.STARVATION_DEATH_TICKS.get());
+            if (damage > 0.0f) {
+                animal.hurt(animal.damageSources().starve(), damage);
+            }
         }
     }
 
@@ -412,7 +450,7 @@ public class AnimalEvents {
             return;
         }
 
-        if (pose == PigPose.HEAD_DOWN) {
+        if (pose == PigPose.HEAD_DOWN || pose == PigPose.PAWING) {
             int remaining = AnimalState.headDownTicks(animal) - TICK_STEP;
             AnimalState.setHeadDownTicks(animal, remaining);
             if (remaining <= 0) {
@@ -480,47 +518,94 @@ public class AnimalEvents {
         // Vanilla sheep already eat grass on their own timer; that goal is replaced so grazing,
         // nutrition and pasture wear all come from one system.
         List<Goal> vanillaEating = new ArrayList<>();
+        List<WrappedGoal> vanillaPanic = new ArrayList<>();
+        List<WrappedGoal> vanillaTempt = new ArrayList<>();
         for (WrappedGoal wrapped : animal.goalSelector.getAvailableGoals()) {
             Goal goal = wrapped.getGoal();
             if (goal instanceof EatBlockGoal) {
                 vanillaEating.add(goal);
+            } else if (goal instanceof PanicGoal) {
+                vanillaPanic.add(wrapped);
+            } else if (goal instanceof TemptGoal) {
+                vanillaTempt.add(wrapped);
             } else if (goal instanceof BlockConsumingGoal) {
                 return; // already installed on this entity instance
             }
         }
         vanillaEating.forEach(animal.goalSelector::removeGoal);
+        // Being hit makes vanilla animals bolt, which ended every fight a mother picked.
+        for (WrappedGoal panic : vanillaPanic) {
+            animal.goalSelector.removeGoal(panic.getGoal());
+            animal.goalSelector.addGoal(panic.getPriority(),
+                    new UnlessGoal(animal, panic.getGoal(), a -> AnimalState.defendTicks(a) > 0));
+        }
+        // A frightened animal does not walk back up to the hand that hit it for a bit of wheat.
+        for (WrappedGoal tempt : vanillaTempt) {
+            animal.goalSelector.removeGoal(tempt.getGoal());
+            animal.goalSelector.addGoal(tempt.getPriority(),
+                    new UnlessGoal(animal, tempt.getGoal(), AnimalState::isAfraid));
+        }
 
         // Above everything: a settled animal does not walk, whatever settled it.
         animal.goalSelector.addGoal(0, new HoldPoseGoal(animal));
 
-        if (Config.MOTHERS_DEFEND_BABIES.get()) {
+        if (Config.MOTHERS_DEFEND_BABIES.get() && species.defends()) {
             // No target goal to go with it: she only ever has a target because something hurt her
             // baby, so she is never the one who starts it.
             // The ram goes first: when she picks it, it takes over from the plain chase.
-            if (AnimalState.speciesOf(animal) == Species.COW) {
+            if (species == Species.COW || species == Species.GOAT) {
                 animal.goalSelector.addGoal(1, new RamGoal(animal));
             }
-            animal.goalSelector.addGoal(2, new MeleeAttackGoal(animal, Config.DEFEND_SPEED.get(), true));
+            // A llama already spits at whatever she is targeting, through her own vanilla goal; a
+            // melee chase on top would only take her legs away from it.
+            // The wolf has its own bite, through its own vanilla goal, and does not need ours.
+            if (species != Species.LLAMA && species != Species.WOLF) {
+                animal.goalSelector.addGoal(2, new MeleeAttackGoal(animal, Config.DEFEND_SPEED.get(), true));
+            }
         }
         animal.goalSelector.addGoal(2, new NurseGoal(animal));
+        animal.goalSelector.addGoal(3, new FollowMotherGoal(animal));
 
-        if (species == Species.PIG) {
-            // A pig is not a grazer. It roots for a living, robs the vegetable patch when it can
-            // reach one, and takes anything edible off the ground - which is what lets it live in a
-            // wallow pen, where by definition no grass grows at all.
-            animal.goalSelector.addGoal(3, new SowNursingGoal(animal));
-            animal.goalSelector.addGoal(4, new ScavengeGoal(animal));
-            animal.goalSelector.addGoal(5, new ForageGoal(animal, species));
-            animal.goalSelector.addGoal(6, new RootGoal(animal, species));
-            // Lowest priority on purpose: an animal only sits or wallows when nothing it needs is
-            // outstanding, so this is what a contented pig does with its spare time.
-            animal.goalSelector.addGoal(7, new RestGoal(animal));
-        } else if (species == Species.CHICKEN) {
-            // No nursing goal and no resting: a chicken has no udder to offer and nothing here
-            // gives a bird a pose. It only needs a way to feed itself, from the day it hatches.
-            animal.goalSelector.addGoal(5, new PeckGoal(animal, species));
-        } else {
-            animal.goalSelector.addGoal(5, new GrazeGoal(animal, species));
+        switch (species.diet()) {
+            case ROOTER -> {
+                // A pig is not a grazer. It roots for a living, robs the vegetable patch when it can
+                // reach one, and takes anything edible off the ground - which is what lets it live in
+                // a wallow pen, where by definition no grass grows at all.
+                animal.goalSelector.addGoal(3, new SowNursingGoal(animal));
+                animal.goalSelector.addGoal(4, new ScavengeGoal(animal));
+                animal.goalSelector.addGoal(5, new ForageGoal(animal, species));
+                animal.goalSelector.addGoal(6, new RootGoal(animal, species));
+                // Lowest priority on purpose: an animal only sits or wallows when nothing it needs is
+                // outstanding, so this is what a contented pig does with its spare time.
+                animal.goalSelector.addGoal(7, new RestGoal(animal));
+            }
+            case PECKER -> {
+                // No nursing goal: a chicken has no udder to offer. It needs a way to feed itself
+                // from the day it hatches.
+                animal.goalSelector.addGoal(5, new PeckGoal(animal, species));
+                // Its one way of resting: a dust bath, where the ground is dry and loose.
+                animal.goalSelector.addGoal(7, new RestGoal(animal));
+            }
+            case GRAZER -> {
+                animal.goalSelector.addGoal(5, new GrazeGoal(animal, species));
+                // Lies down on its chest when it has eaten and nothing else needs doing.
+                if (species.beds()) {
+                    animal.goalSelector.addGoal(7, new RestGoal(animal));
+                }
+            }
+            case HUNTER -> {
+                // Kills feed it (see onPreyKilled). On land it also takes its own food off the
+                // ground; an axolotl's food is a bucket, which nothing eats off the floor.
+                if (species != Species.AXOLOTL) {
+                    animal.goalSelector.addGoal(5, new ScavengeGoal(animal));
+                }
+            }
+            case SEAGRASS -> animal.goalSelector.addGoal(5, new SeagrassGoal(animal, species));
+            case BROWSER -> {
+                // Grass when there is some, the desert's own food when there is not.
+                animal.goalSelector.addGoal(5, new GrazeGoal(animal, species));
+                animal.goalSelector.addGoal(6, new BrowseGoal(animal, species));
+            }
         }
     }
 
@@ -625,6 +710,20 @@ public class AnimalEvents {
         boolean breedingItem = animal.isFood(stack);
 
         if (stage == GrowthStage.ADULT) {
+            // Horses and llamas eat far more than they court with: wheat, sugar, apples and hay are
+            // their feed, and only the golden things (hay, for a llama) start a breeding. A hungry
+            // one eats from the hand like any meal; a full one is left to vanilla, which heals it
+            // and counts the food towards taming - and declines it when there is nothing to gain,
+            // which is what stops a full horse eating the same wheat for free forever.
+            if (animal instanceof AbstractHorse && breedingItem && !isCourtshipFood(animal, stack)) {
+                if (AnimalState.nutrition(animal) < HungerCalculator.MAX_NUTRITION) {
+                    cancel(event);
+                    consumeFromHand(player, animal, stack);
+                    feedNutrition(animal, handFoodValue(stack, animal));
+                    eatEffects(animal, ParticleTypes.HAPPY_VILLAGER);
+                }
+                return;
+            }
             if (breedingItem) {
                 // Vanilla owns breeding and following, and it keeps owning them: this only adds the
                 // nutrition, and only when the food is really eaten.
@@ -660,13 +759,65 @@ public class AnimalEvents {
             return;
         }
 
+        // A full animal turns the food down, so it cannot be stuffed through a stage.
+        if (AnimalState.nutrition(animal) >= HungerCalculator.MAX_NUTRITION) {
+            message(player, "babyneeds.msg.not_hungry", ChatFormatting.YELLOW);
+            return;
+        }
         double food = breedingItem
-                ? Config.FEED_ITEM_NUTRITION.get()
+                ? handFoodValue(stack, animal)
                 : nutritionOf(stack, animal);
         consumeFromHand(player, animal, stack);
         feedNutrition(animal, food);
-        addGrowth(animal, food, stage);
+        addGrowth(animal, food * Config.HAND_FEED_GROWTH.get(), stage);
         eatEffects(animal, ParticleTypes.HAPPY_VILLAGER);
+    }
+
+    /** A camel's mouth and hide are made for the desert: cactus spines do not hurt it. */
+    @SubscribeEvent
+    static void onCactus(LivingAttackEvent event) {
+        if (Config.UNINSTALL_MODE.get()) return;
+        if (event.getEntity() instanceof Camel && event.getSource().is(DamageTypes.CACTUS)) {
+            event.setCanceled(true);
+        }
+    }
+
+    /**
+     * A hunter eats what it kills: a meal worth the size of the prey. Anything counts that a wolf,
+     * a cat or an axolotl brings down on its own - a sheep, a rabbit, a skeleton, a fish - except a
+     * player, which is a fight, not a meal.
+     */
+    @SubscribeEvent
+    static void onPreyKilled(LivingDeathEvent event) {
+        if (Config.UNINSTALL_MODE.get()) return;
+        if (!(event.getSource().getEntity() instanceof Animal hunter) || !AnimalState.isSupported(hunter)) return;
+        if (hunter.level().isClientSide() || !AnimalState.isInitialized(hunter)) return;
+        if (AnimalState.speciesOf(hunter).diet() != Species.Diet.HUNTER) return;
+        if (event.getEntity() instanceof Player) return;
+
+        GrowthStage stage = AnimalState.stage(hunter);
+        if (!GrowthCalculator.acceptsSolids(stage, AnimalState.speciesOf(hunter))) return;
+        double food = event.getEntity().getMaxHealth() * Config.KILL_NUTRITION_PER_HEALTH.get();
+        feedNutrition(hunter, food);
+        addGrowth(hunter, food, stage);
+        eatEffects(hunter, ParticleTypes.HAPPY_VILLAGER);
+    }
+
+    /** The feed that puts a horse or a llama in love, as opposed to the feed that only fills it. */
+    private static boolean isCourtshipFood(Animal animal, ItemStack stack) {
+        if (animal instanceof Camel) return stack.is(Items.CACTUS);
+        if (animal instanceof Llama) return stack.is(Items.HAY_BLOCK);
+        return stack.is(Items.GOLDEN_CARROT) || stack.is(Items.GOLDEN_APPLE)
+                || stack.is(Items.ENCHANTED_GOLDEN_APPLE);
+    }
+
+    /**
+     * What an animal's own feed is worth from the hand. A bale of hay is nine wheat pressed together
+     * and feeds like it; everything else counts as one portion, as it always has.
+     */
+    private static double handFoodValue(ItemStack stack, Animal animal) {
+        double portion = Config.FEED_ITEM_NUTRITION.get();
+        return stack.is(Items.HAY_BLOCK) ? portion * 9.0 : portion;
     }
 
     /** Only the pig eats off-menu; everything else keeps vanilla's diet exactly. */
@@ -686,7 +837,13 @@ public class AnimalEvents {
     private static void consumeFromHand(Player player, Animal animal, ItemStack stack) {
         applyFoodEffects(animal, stack);
         if (!player.getAbilities().instabuild) {
+            // A bucket of tropical fish is the fish, not the bucket: the water bucket comes back,
+            // as it does when vanilla feeds an axolotl.
+            boolean bucket = stack.getItem() instanceof MobBucketItem;
             stack.shrink(1);
+            if (bucket && !player.getInventory().add(new ItemStack(Items.WATER_BUCKET))) {
+                player.drop(new ItemStack(Items.WATER_BUCKET), false);
+            }
         }
     }
 

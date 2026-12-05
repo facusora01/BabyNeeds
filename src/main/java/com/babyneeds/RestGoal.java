@@ -2,6 +2,7 @@ package com.babyneeds;
 
 import java.util.EnumSet;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +10,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * An animal settling down because it feels like it. Nothing commands this and no player triggers it:
@@ -30,6 +34,10 @@ public class RestGoal extends Goal {
     private static final int POSE_REFRESH_TICKS = 40;
 
     private final Animal animal;
+    /** Cow, sheep, goat: lies on its chest instead of sitting, and never wallows. */
+    private final boolean beds;
+    /** Chicken: its only rest is a dust bath, its equivalent of the pig's wallow. */
+    private final boolean dustBathes;
     private Vec3 restingSpot;
     private PigPose chosenPose;
     private int restingTicks;
@@ -37,21 +45,43 @@ public class RestGoal extends Goal {
 
     public RestGoal(Animal animal) {
         this.animal = animal;
+        Species species = AnimalState.speciesOf(animal);
+        this.dustBathes = species == Species.CHICKEN;
+        this.beds = !dustBathes && species != null && species.beds();
         setFlags(EnumSet.noneOf(Flag.class));
     }
 
     @Override
     public boolean canUse() {
         if (AnimalState.pose(animal).isResting()) return false;
+        // A horse with someone on its back goes where it is ridden.
+        if (animal.isVehicle()) return false;
         if (!animal.onGround() || animal.isInWater() && !inWallow()) return false;
         // Anything more pressing - hunger, a litter waiting to nurse, being chased - wins, because
         // those goals sit at a higher priority and this one simply never gets the chance to run.
-        if (animal.getLastHurtByMob() != null) return false;
+        if (animal.getLastHurtByMob() != null || animal.getTarget() != null) return false;
         // Hunger beats comfort, always. Without this a pig standing in its own wallow rolls in it
         // roughly every ten seconds, and while it is settled the pose goal holds the right to move
         // away from every feeding goal there is - so a hungry pig wallows instead of eating, and
         // goes on wallowing until it starves.
         if (isHungry()) return false;
+
+        if (dustBathes) {
+            if (!onDustyGround()) return false;
+            if (animal.getRandom().nextInt(Config.DUST_BATH_CHANCE.get()) != 0) return false;
+            chosenPose = PigPose.BEDDED;
+            duration = Config.DUST_BATH_TICKS.get() / 2 + animal.getRandom().nextInt(Config.DUST_BATH_TICKS.get());
+            return true;
+        }
+
+        if (beds) {
+            // A ruminant lies down to chew the cud and stays down a good while: the longest rest
+            // of any animal here.
+            if (animal.getRandom().nextInt(Config.BED_CHANCE.get()) != 0) return false;
+            chosenPose = PigPose.BEDDED;
+            duration = Config.BED_TICKS.get() / 2 + animal.getRandom().nextInt(Config.BED_TICKS.get());
+            return true;
+        }
 
         if (inWallow() && AnimalState.muddiness(animal) < 1.0
                 && animal.getRandom().nextInt(Config.WALLOW_CHANCE.get()) == 0) {
@@ -71,10 +101,13 @@ public class RestGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         if (restingTicks >= duration) return false;
-        if (animal.getLastHurtByMob() != null) return false;
+        // Up at once if something comes for her or her young.
+        if (animal.getLastHurtByMob() != null || animal.getTarget() != null) return false;
+        if (animal.isVehicle()) return false;
         // Gets up to eat if it goes hungry mid-wallow.
         if (isHungry()) return false;
         if (chosenPose == PigPose.WALLOWING && !inWallow()) return false;
+        if (dustBathes && !onDustyGround()) return false;
         return AnimalState.pose(animal) == chosenPose;
     }
 
@@ -107,7 +140,37 @@ public class RestGoal extends Goal {
             wallow();
         } else {
             AnimalEvents.holdStill(animal, restingSpot);
+            if (dustBathes) {
+                dustBath();
+            }
         }
+    }
+
+    /**
+     * Flinging dry dirt up into the feathers, which is what keeps a hen free of mites. Plays the
+     * ground's own sound and throws the ground's own particles, so a bath in sand looks like sand.
+     */
+    private void dustBath() {
+        if (!(animal.level() instanceof ServerLevel server)) return;
+        BlockPos below = animal.getOnPos();
+        BlockState ground = server.getBlockState(below);
+        if (restingTicks % 4 == 0) {
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground),
+                    animal.getX(), animal.getY(0.4), animal.getZ(), 5, 0.2, 0.15, 0.2, 0.1);
+        }
+        if (restingTicks % 12 == 0) {
+            SoundType sound = ground.getSoundType(server, below, animal);
+            animal.playSound(sound.getStepSound(), 0.5f, 1.2f + animal.getRandom().nextFloat() * 0.3f);
+        }
+    }
+
+    /** Dry, loose ground: what a hen can work into her feathers. Not in the rain. */
+    private boolean onDustyGround() {
+        BlockPos below = animal.getOnPos();
+        BlockState ground = animal.level().getBlockState(below);
+        boolean loose = ground.is(BlockTags.SAND) || ground.is(Blocks.COARSE_DIRT)
+                || PastureBlocks.isBareSoil(ground);
+        return loose && !animal.level().isRainingAt(animal.blockPosition());
     }
 
     /** Rocking in the mud: it coats the animal, and it throws mud around while it happens. */

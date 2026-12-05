@@ -35,6 +35,16 @@ public final class HungerCalculator {
      * Starvation damage only starts after a grace period at zero, and then ticks on an interval,
      * so a bad afternoon is survivable but a permanently overstocked pen is not.
      */
+    /**
+     * How much of a starvation hit actually lands. Until the animal has gone without for
+     * {@code deathTicks}, hunger wears it down to its last half-heart and no further: one forgotten
+     * day leaves a thin, weak animal, not a dead one. Only real, sustained neglect kills.
+     */
+    public static float starvationDamage(float health, float damage, int starvingTicks, int deathTicks) {
+        if (starvingTicks >= deathTicks) return damage;
+        return Math.max(0.0f, Math.min(damage, health - 1.0f));
+    }
+
     public static boolean shouldTakeStarvationDamage(double nutrition, int starvingTicks,
                                                      int graceTicks, int intervalTicks) {
         if (nutrition > 0.0) return false;

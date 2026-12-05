@@ -20,7 +20,17 @@ public enum PigPose {
      * upright: only the neck moves, which is the difference between an animal eating and an animal
      * falling over.
      */
-    HEAD_DOWN(4);
+    HEAD_DOWN(4),
+    /**
+     * A cow squaring up to charge: planted, head low, raking the ground with a front hoof. Timed by
+     * the same head-down timer, so one left behind by an interrupted charge still clears itself.
+     */
+    PAWING(5),
+    /**
+     * Lying on its chest with its legs folded under it - how a cow, a sheep or a goat rests. Not on
+     * its side: a ruminant lies sternal so it can go on chewing the cud.
+     */
+    BEDDED(6);
 
     private final int index;
 
@@ -39,7 +49,7 @@ public enum PigPose {
 
     /** Poses that stop the animal walking off. Head down is not one: it is eating, not resting. */
     public boolean isResting() {
-        return this == SITTING || isOnSide();
+        return this == SITTING || this == BEDDED || isOnSide();
     }
 
     public static PigPose byIndex(int index) {

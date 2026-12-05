@@ -5,11 +5,12 @@ import java.util.UUID;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -45,6 +46,10 @@ public final class Motherhood {
      */
     static void tickOrphan(Animal baby) {
         if (!Config.ALLOW_ADOPTION.get()) return;
+        if (AnimalState.speciesOf(baby) == Species.CHICKEN) {
+            takeUnderWing(baby);
+            return;
+        }
         // Adoption exists so an orphan can find a new source of milk. A chick needs no such
         // thing - it feeds itself - so a species without an udder never goes looking for a mother.
         if (!GrowthCalculator.acceptsMilk(AnimalState.stage(baby), AnimalState.speciesOf(baby))) return;
@@ -72,6 +77,21 @@ public final class Motherhood {
             adopt(baby, candidate);
         } else {
             reject(baby, candidate);
+        }
+    }
+
+    /**
+     * A chick with no hen - out of a thrown egg, or one whose hen died - is taken in by the nearest
+     * grown hen, every time. There is no milk at stake, so nothing for her to refuse: it only gives
+     * the chick someone to follow. Bigger chicks than weanlings are left to themselves.
+     */
+    private static void takeUnderWing(Animal chick) {
+        GrowthStage stage = AnimalState.stage(chick);
+        if (stage != GrowthStage.BABY && stage != GrowthStage.WEANLING) return;
+        if (AnimalState.findMother(chick) != null) return;
+        Animal hen = findFoster(chick);
+        if (hen != null) {
+            AnimalState.setMother(chick, hen.getUUID());
         }
     }
 
@@ -108,7 +128,7 @@ public final class Motherhood {
         AnimalState.setMilk(foster, Math.max(AnimalState.milk(foster), Config.SUCKLE_AMOUNT.get()));
 
         ModMessages.syncToTracking(foster);
-        foster.playSound(SoundEvents.COW_AMBIENT, 0.8f, 1.1f);
+        foster.playAmbientSound();
 
         if (baby.level() instanceof ServerLevel server) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART,
@@ -135,7 +155,7 @@ public final class Motherhood {
         baby.push(away.x, 0.35, away.z);
         baby.hurtMarked = true;
 
-        foster.playSound(SoundEvents.GOAT_RAM_IMPACT, 0.9f, 1.2f);
+        foster.playSound(RamGoal.impactSound(foster), 0.9f, 1.2f);
     }
 
     /**
@@ -150,7 +170,7 @@ public final class Motherhood {
         if (!(event.getSource().getEntity() instanceof Animal attacker)) return;
         if (!AnimalState.isSupported(attacker) || AnimalState.defendTicks(attacker) <= 0) return;
 
-        attacker.playSound(SoundEvents.GOAT_RAM_IMPACT, 0.7f, 1.3f);
+        attacker.playSound(RamGoal.impactSound(attacker), 0.7f, 1.3f);
         if (attacker.level() instanceof ServerLevel server) {
             LivingEntity victim = event.getEntity();
             server.sendParticles(ParticleTypes.CRIT,
@@ -168,6 +188,15 @@ public final class Motherhood {
     static void onLivingHurt(LivingHurtEvent event) {
         if (!Config.MOTHERS_DEFEND_BABIES.get()) return;
         if (Config.UNINSTALL_MODE.get()) return;
+
+        // Hitting a mother who is already after you does not calm her down: it keeps her angry.
+        if (event.getEntity() instanceof Animal hurt && AnimalState.isSupported(hurt)
+                && AnimalState.defendTicks(hurt) > 0
+                && hurt.getTarget() != null && hurt.getTarget() == attackerOf(event.getSource())) {
+            AnimalState.setDefendTicks(hurt, Config.DEFEND_TICKS.get());
+            return;
+        }
+
         if (!(event.getEntity() instanceof Animal baby) || !AnimalState.isSupported(baby)) return;
         if (!AnimalState.isInitialized(baby)) return;
         if (AnimalState.stage(baby) == GrowthStage.ADULT) return;
@@ -177,12 +206,66 @@ public final class Motherhood {
 
         Animal mother = AnimalState.findMother(baby);
         if (mother == null || mother == attacker) return;
+        Species species = AnimalState.speciesOf(mother);
+        if (species == null || !species.defends()) return;
+        // A tame wolf does not go for her own master, whatever he did: vanilla never lets a pet
+        // turn on its owner, and this is not the place to start.
+        if (mother instanceof TamableAnimal pet && pet.isOwnedBy(attacker)) return;
         // A creeper blast that catches the calf as well is nobody's fault in particular.
         if (mother.distanceToSqr(baby) > Config.DEFEND_RADIUS.get() * Config.DEFEND_RADIUS.get()) return;
 
         mother.setTarget(attacker);
         AnimalState.setDefendTicks(mother, Config.DEFEND_TICKS.get());
-        mother.playSound(SoundEvents.GOAT_LONG_JUMP, 1.0f, 0.9f);
+        // Her own alarm call, whatever she is: a cow bellows, a sheep bleats, a goat sounds like a goat.
+        mother.playAmbientSound();
+        // A mare rears up and screams before she goes for you - vanilla's own angry horse.
+        if (mother instanceof AbstractHorse mare && !mare.isVehicle()) {
+            mare.makeMad();
+        }
+    }
+
+    private static final double HERD_ALARM_RADIUS = 10.0;
+
+    /**
+     * Hit one of a herd and the herd runs, not just the one that was hit - and none of them come
+     * back for the food in your hand for a while. Vanilla only ever panics the victim, and five
+     * seconds later it is following the wheat again.
+     *
+     * Grazers, the pig, the hen and the camel only: a wolf or a llama answers a blow by turning on
+     * you, which a witness should not start doing. The mother of the one that was hit is left to her
+     * own defence goals - she is defending, so her panic is switched off anyway. The goat is not
+     * affected: its panic and temptation live in its vanilla brain, not in goals.
+     */
+    @SubscribeEvent
+    static void onHerdAlarm(LivingHurtEvent event) {
+        if (Config.UNINSTALL_MODE.get() || Config.FEAR_TICKS.get() <= 0) return;
+        if (!(event.getSource().getEntity() instanceof Player player)) return;
+        if (!(event.getEntity() instanceof Animal victim) || !AnimalState.isSupported(victim)) return;
+        if (victim.level().isClientSide()) return;
+
+        int fear = Config.FEAR_TICKS.get();
+        AnimalState.frighten(victim, fear);
+        Species species = AnimalState.speciesOf(victim);
+        if (!fleesAsHerd(species)) return;
+
+        for (Animal other : victim.level().getEntitiesOfClass(Animal.class,
+                victim.getBoundingBox().inflate(HERD_ALARM_RADIUS),
+                a -> a != victim && AnimalState.speciesOf(a) == species)) {
+            AnimalState.frighten(other, fear);
+            if (AnimalState.defendTicks(other) > 0) continue;
+            if (species.defends() && AnimalState.findMother(victim) == other) continue;
+            if (other instanceof TamableAnimal pet && pet.isTame()) continue;
+            // What vanilla's panic goal reacts to: as if the blow had landed on it.
+            other.setLastHurtByMob(player);
+        }
+    }
+
+    private static boolean fleesAsHerd(Species species) {
+        if (species == null || species == Species.LLAMA || species == Species.GOAT) return false;
+        return switch (species.diet()) {
+            case GRAZER, ROOTER, PECKER, BROWSER -> true;
+            default -> false;
+        };
     }
 
     private static LivingEntity attackerOf(DamageSource source) {
@@ -197,6 +280,9 @@ public final class Motherhood {
      * is a bug wearing a feature's clothes.
      */
     static void tickDefending(Animal mother) {
+        // Not defending: whatever it is targeting is vanilla's business - a tame wolf going for
+        // what its owner hit lost that target every second when this cleared it regardless.
+        if (AnimalState.defendTicks(mother) <= 0) return;
         int remaining = AnimalState.defendTicks(mother) - AnimalEvents.TICK_STEP;
         AnimalState.setDefendTicks(mother, remaining);
 

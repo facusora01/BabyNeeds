@@ -12,6 +12,7 @@
   "babyneeds.status.orphan": "  Huérfano: no hay madre en rango (%ss)",
   "babyneeds.status.growth": "  A la siguiente etapa: %s%% alimentado",
   "babyneeds.msg.baby_only_milk": "Un recién nacido solo puede tomar leche.",
+  "babyneeds.msg.not_hungry": "No tiene hambre.",
   "babyneeds.msg.too_young_to_milk": "Este animal es demasiado joven para ordeñar.",
   "babyneeds.msg.too_young_to_shear": "Este animal es demasiado joven para esquilar.",
   "babyneeds.msg.no_milk": "No está en leche: solo se puede ordeñar a una madre que haya parido.",

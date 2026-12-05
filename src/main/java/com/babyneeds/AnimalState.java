@@ -8,6 +8,17 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
+import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.Turtle;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.animal.horse.SkeletonHorse;
+import net.minecraft.world.entity.animal.horse.TraderLlama;
+import net.minecraft.world.entity.animal.horse.ZombieHorse;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.Sheep;
@@ -41,12 +52,14 @@ public final class AnimalState {
     private static final String POSE_TICKS = "PoseTicks";
     private static final String POSE_START = "PoseStart";
     private static final String DEFEND_TICKS = "Defend";
+    private static final String AFRAID_UNTIL = "AfraidUntil";
     private static final String MUDDINESS = "Muddiness";
     private static final String MUD_SYNCED = "MudSynced";
     private static final String LIE_COOLDOWN = "LieCooldown";
     private static final String LIE_REQUEST = "LieRequest";
     private static final String ASK_COOLDOWN = "AskCooldown";
     private static final String INITIALIZED = "Init";
+    private static final String BROOD_TICKS = "Brood";
 
     /** Vanilla age pinned on a stage that should read as a baby. */
     private static final int BABY_AGE = -24000;
@@ -65,6 +78,20 @@ public final class AnimalState {
         if (entity instanceof Pig) return Species.PIG;
         if (entity instanceof Goat) return Species.GOAT;
         if (entity instanceof Chicken) return Species.CHICKEN;
+        if (entity instanceof Rabbit) return Species.RABBIT;
+        if (entity instanceof Wolf) return Species.WOLF;
+        if (entity instanceof Cat) return Species.CAT;
+        if (entity instanceof Axolotl) return Species.AXOLOTL;
+        if (entity instanceof Turtle) return Species.TURTLE;
+        if (entity instanceof Camel) return Species.CAMEL;
+        // Llama before horse: it is a horse to the class hierarchy. Trader llamas are left alone -
+        // they come and go with the trader and never breed.
+        if (entity instanceof TraderLlama) return null;
+        if (entity instanceof Llama) return Species.LLAMA;
+        // Horses, donkeys and mules. Skeleton and zombie horses are undead and do not belong in the
+        // nursery. (The camel is a horse to the class hierarchy too, and was caught above.)
+        if (entity instanceof SkeletonHorse || entity instanceof ZombieHorse) return null;
+        if (entity instanceof AbstractHorse) return Species.HORSE;
         return null;
     }
 
@@ -101,6 +128,8 @@ public final class AnimalState {
         tag.putInt(STAGE, stage.index());
         tag.putDouble(PROGRESS, 0.0);
         tag.putInt(STAGE_TICKS, 0);
+        // The hitbox follows the stage (StageSize).
+        entity.refreshDimensions();
     }
 
     public static double progress(Entity entity) {
@@ -270,6 +299,15 @@ public final class AnimalState {
      * something that then went away - an operator command, a goal that ended oddly - stays sat down
      * for the rest of the world's life.
      */
+    /** Ticks a broody hen still has to sit before her clutch hatches; zero when she is not. */
+    public static int broodTicks(Entity entity) {
+        return data(entity).getInt(BROOD_TICKS);
+    }
+
+    public static void setBroodTicks(Entity entity, int ticks) {
+        data(entity).putInt(BROOD_TICKS, Math.max(0, ticks));
+    }
+
     public static int poseTicks(Entity entity) {
         return data(entity).getInt(POSE_TICKS);
     }
@@ -292,6 +330,15 @@ public final class AnimalState {
     }
 
     /** Ticks a mother stays angry at whoever hurt her baby. */
+    /** Whether it is still too scared of being hit to come for food, by game time. */
+    public static boolean isAfraid(Entity entity) {
+        return entity.level().getGameTime() < data(entity).getLong(AFRAID_UNTIL);
+    }
+
+    public static void frighten(Entity entity, int ticks) {
+        data(entity).putLong(AFRAID_UNTIL, entity.level().getGameTime() + ticks);
+    }
+
     public static int defendTicks(Entity entity) {
         return data(entity).getInt(DEFEND_TICKS);
     }

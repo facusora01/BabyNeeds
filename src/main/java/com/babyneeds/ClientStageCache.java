@@ -3,6 +3,9 @@ package com.babyneeds;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -37,6 +40,15 @@ public final class ClientStageCache {
         private float sitProgress;
         /** 0 head level, 1 nose to the ground. */
         private float headDownProgress;
+        /** 0 standing, 1 down on its chest. */
+        private float bedProgress;
+        /** 0 hoof still, 1 pawing in full. */
+        private float pawProgress;
+        /**
+         * When the last pawing began. Kept after she stops, so the stroke runs on from where it was
+         * while it fades rather than jumping back to its start.
+         */
+        private long pawStart;
         /** Seconds spent in the current pose, which drives the rocking of a wallow. */
         private float poseSeconds;
         private long lastFrameNanos;
@@ -52,12 +64,18 @@ public final class ClientStageCache {
             this.sideProgress = pose.isOnSide() ? 1.0f : 0.0f;
             this.sitProgress = pose == PigPose.SITTING ? 1.0f : 0.0f;
             this.headDownProgress = pose == PigPose.HEAD_DOWN ? 1.0f : 0.0f;
+            this.pawProgress = pose == PigPose.PAWING ? 1.0f : 0.0f;
+            this.bedProgress = pose == PigPose.BEDDED ? 1.0f : 0.0f;
+            this.pawStart = poseStart;
         }
 
         void retarget(GrowthStage stage, PigPose pose, float muddiness, long poseStart) {
             this.stage = stage;
             this.muddiness = muddiness;
             this.poseStart = poseStart;
+            if (pose == PigPose.PAWING) {
+                this.pawStart = poseStart;
+            }
             if (this.pose != pose) {
                 this.pose = pose;
                 this.poseSeconds = 0.0f;
@@ -78,6 +96,9 @@ public final class ClientStageCache {
             sitProgress = approach(sitProgress, pose == PigPose.SITTING ? 1.0f : 0.0f, delta / SIT_DOWN_SECONDS);
             headDownProgress = approach(headDownProgress, pose == PigPose.HEAD_DOWN ? 1.0f : 0.0f,
                     delta / HEAD_DOWN_SECONDS);
+            pawProgress = approach(pawProgress, pose == PigPose.PAWING ? 1.0f : 0.0f,
+                    delta / HEAD_DOWN_SECONDS);
+            bedProgress = approach(bedProgress, pose == PigPose.BEDDED ? 1.0f : 0.0f, delta / lieSeconds);
         }
 
         private static float approach(float current, float target, float step) {
@@ -110,6 +131,18 @@ public final class ClientStageCache {
             return smooth(headDownProgress);
         }
 
+        public float bedProgress() {
+            return smooth(bedProgress);
+        }
+
+        public float pawProgress() {
+            return smooth(pawProgress);
+        }
+
+        public long pawStart() {
+            return pawStart;
+        }
+
         public float poseSeconds() {
             return poseSeconds;
         }
@@ -136,12 +169,25 @@ public final class ClientStageCache {
 
     public static void accept(StageSyncPayload payload) {
         Entry entry = ENTRIES.get(payload.entityId());
+        GrowthStage before = entry == null ? null : entry.stage();
         if (entry == null) {
             ENTRIES.put(payload.entityId(), new Entry(payload.stage(), payload.pose(),
                     payload.muddiness(), payload.poseStart()));
         } else {
             entry.retarget(payload.stage(), payload.pose(), payload.muddiness(), payload.poseStart());
         }
+        // The hitbox follows the stage (see StageSize), so a new stage means new dimensions here too.
+        if (before != payload.stage()) {
+            ClientLevel level = Minecraft.getInstance().level;
+            Entity entity = level == null ? null : level.getEntity(payload.entityId());
+            if (entity != null) entity.refreshDimensions();
+        }
+    }
+
+    /** The stage the server last sent for this entity, or null if it has not sent one yet. */
+    public static GrowthStage stageOf(int entityId) {
+        Entry entry = ENTRIES.get(entityId);
+        return entry == null ? null : entry.stage();
     }
 
     /** Returns the entry with its animation advanced to this frame, or null if unknown. */

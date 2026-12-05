@@ -23,6 +23,12 @@ public class Config {
                     "1.6x and 2.2x this amount, because a bigger animal eats more to grow.")
             .defineInRange("growth.baseStageIntake", 60.0, 1.0, 10000.0);
 
+    public static final ForgeConfigSpec.DoubleValue HAND_FEED_GROWTH = BUILDER
+            .comment("Share of hand-fed food that counts towards growth. Feeding from the hand is a",
+                    "rescue for a hungry animal, not a way to raise one: at 1.0 a stack of wheat took",
+                    "a calf to adult in seconds. Nursing and grazing always count in full.")
+            .defineInRange("growth.handFeedGrowth", 0.1, 0.0, 1.0);
+
     // ---------------------------------------------------------------- hunger
 
     public static final ForgeConfigSpec.DoubleValue HUNGER_DECAY_PER_MINUTE = BUILDER
@@ -42,6 +48,13 @@ public class Config {
             .comment("Ticks an animal survives at zero nutrition before starvation damage starts.",
                     "6000 = 5 real minutes of grace after it has already run completely empty.")
             .defineInRange("hunger.starvationGraceTicks", 6000, 0, 1000000);
+
+    public static final ForgeConfigSpec.IntValue STARVATION_DEATH_TICKS = BUILDER
+            .comment("Ticks at zero nutrition before starvation can kill. Until then it wears an animal",
+                    "down to half a heart and stops, so a forgotten day leaves it weak, not dead. 72000",
+                    "is three in-game days of going without; on top of the day it takes to get that",
+                    "hungry. Once fed, it mends half a heart a minute.")
+            .defineInRange("hunger.starvationDeathTicks", 72000, 0, 10000000);
 
     public static final ForgeConfigSpec.IntValue STARVATION_DAMAGE_INTERVAL = BUILDER
             .comment("Ticks between starvation damage ticks once starving. Rounded to a multiple of 20.")
@@ -267,6 +280,16 @@ public class Config {
             .comment("Base ticks a pig stays sat down; the real duration is randomised around it.")
             .defineInRange("pig.sitTicks", 200, 20, 100000);
 
+    public static final ForgeConfigSpec.IntValue BED_CHANCE = BUILDER
+            .comment("One in this many chances per tick that a fed, unbothered cow, sheep or goat lies",
+                    "down on its chest. 1200 is roughly once a minute of standing around.")
+            .defineInRange("rest.bedChance", 1200, 1, 100000);
+
+    public static final ForgeConfigSpec.IntValue BED_TICKS = BUILDER
+            .comment("Base ticks a cow, sheep or goat stays lying down; the real time is randomised",
+                    "between half and one and a half times this.")
+            .defineInRange("rest.bedTicks", 600, 20, 100000);
+
     public static final ForgeConfigSpec.IntValue WALLOW_CHANCE = BUILDER
             .comment("One in this many chances per tick that a pig standing in mud lies over and",
                     "starts rolling. Much likelier than sitting: that is what mud is for.")
@@ -326,6 +349,61 @@ public class Config {
             .comment("Ticks a chicken spends head-down before a peck counts. Quicker than a pig's",
                     "rooting, and worth much less.")
             .defineInRange("chicken.peckTicks", 30, 1, 6000);
+
+    public static final ForgeConfigSpec.DoubleValue BROWSE_FOOD_VALUE = BUILDER
+            .comment("Nutrition a camel gets from browsing a dead bush or nibbling a lone cactus. Biting",
+                    "the top off a cactus two or more blocks tall is worth twice this, and the cactus",
+                    "grows it back.")
+            .defineInRange("camel.browseFoodValue", 10.0, 0.0, 100.0);
+
+    public static final ForgeConfigSpec.DoubleValue KILL_NUTRITION_PER_HEALTH = BUILDER
+            .comment("Nutrition a wolf, cat or axolotl gets from a kill, per point of the prey's maximum",
+                    "health. A sheep (8 health) is a good meal at the default; a cod (3) a snack.")
+            .defineInRange("hunter.killNutritionPerHealth", 3.0, 0.0, 100.0);
+
+    public static final ForgeConfigSpec.DoubleValue RABBIT_LITTER_CHANCE = BUILDER
+            .comment("Chance that a doe has a litter instead of vanilla's single kit.")
+            .defineInRange("rabbit.litterChance", 0.85, 0.0, 1.0);
+
+    public static final ForgeConfigSpec.IntValue RABBIT_MAX_LITTER_SIZE = BUILDER
+            .comment("Largest possible litter, counting the kit vanilla already made.")
+            .defineInRange("rabbit.maxLitterSize", 5, 1, 16);
+
+    public static final ForgeConfigSpec.DoubleValue RABBIT_LITTER_RARITY_EXPONENT = BUILDER
+            .comment("How much rarer each extra kit is. Lower than the pig's, so big litters are common.")
+            .defineInRange("rabbit.litterRarityExponent", 1.5, 0.1, 10.0);
+
+    public static final ForgeConfigSpec.DoubleValue BROOD_CHANCE = BUILDER
+            .comment("Chance that the egg a grown hen is about to lay becomes a clutch she sits on",
+                    "instead, hatching chicks that are hers and follow her. 0 turns brooding off.")
+            .defineInRange("chicken.broodChance", 0.15, 0.0, 1.0);
+
+    public static final ForgeConfigSpec.IntValue BROOD_TICKS = BUILDER
+            .comment("Ticks a broody hen sits before her clutch hatches. 6000 is five minutes.")
+            .defineInRange("chicken.broodTicks", 6000, 20, 1000000);
+
+    public static final ForgeConfigSpec.IntValue BROOD_MAX_NEARBY = BUILDER
+            .comment("A hen with this many chickens or more within 16 blocks (herself included) lays",
+                    "as usual and never goes broody, so a yard of hens does not breed itself into lag.")
+            .defineInRange("chicken.broodMaxNearby", 12, 1, 1000);
+
+    public static final ForgeConfigSpec.IntValue CLUTCH_MIN = BUILDER
+            .comment("Fewest chicks a clutch hatches.")
+            .defineInRange("chicken.clutchMin", 1, 1, 16);
+
+    public static final ForgeConfigSpec.IntValue CLUTCH_MAX = BUILDER
+            .comment("Most chicks a clutch hatches.")
+            .defineInRange("chicken.clutchMax", 3, 1, 16);
+
+    public static final ForgeConfigSpec.IntValue DUST_BATH_CHANCE = BUILDER
+            .comment("One in this many chances per tick that a fed chicken on dry, loose ground (sand,",
+                    "dirt, coarse or grazed dirt) settles into a dust bath.")
+            .defineInRange("chicken.dustBathChance", 1200, 1, 100000);
+
+    public static final ForgeConfigSpec.IntValue DUST_BATH_TICKS = BUILDER
+            .comment("Base ticks a dust bath lasts; the real time is randomised between half and one",
+                    "and a half times this.")
+            .defineInRange("chicken.dustBathTicks", 160, 20, 100000);
 
     public static final ForgeConfigSpec.BooleanValue RESTRICT_EGGS_TO_ADULTS = BUILDER
             .comment("Only grown hens lay eggs. Vanilla lays on a timer the moment a chick stops",
@@ -428,10 +506,10 @@ public class Config {
             .defineInRange("animation.lieSeconds", 1.75, 0.1, 10.0);
 
     public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_ANGLE = BUILDER
-            .comment("How far a wallowing animal rolls to each side, in degrees. 270 turns it right",
-                    "over onto its back and past it, the way someone on fire rolls to put themselves",
-                    "out, before it comes back and does the same the other way.")
-            .defineInRange("animation.wallowRollAngle", 270.0, 0.0, 720.0);
+            .comment("How far a wallowing animal rolls to each side, in degrees. 90 puts it flat on",
+                    "one flank, then back through upright onto the other. Bigger values roll it onto",
+                    "its back and past it; 270 read as a full turn too many in game.")
+            .defineInRange("animation.wallowRollAngle", 90.0, 0.0, 720.0);
 
     public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_SPEED = BUILDER
             .comment("How fast it rolls, in radians per second of the swing from one side to the",
@@ -499,7 +577,8 @@ public class Config {
             .defineInRange("motherhood.defendSpeed", 1.9, 0.5, 5.0);
 
     public static final ForgeConfigSpec.DoubleValue RAM_CHANCE_NEAR = BUILDER
-            .comment("Chance a defending cow rams rather than simply chasing, when the target is as",
+            .comment("Chance a defending cow rams rather than simply chasing (a goat is half as likely",
+                    "again, and hits harder). Measured when the target is as",
                     "close as she will bother charging from. A ram is a run-up: standing on top of",
                     "someone there is nothing to run, so she mostly shoves instead.")
             .defineInRange("motherhood.ramChanceNear", 0.08, 0.0, 1.0);
@@ -539,6 +618,12 @@ public class Config {
     public static final ForgeConfigSpec.DoubleValue DEFEND_RADIUS = BUILDER
             .comment("How far a mother will carry a grudge before she gives up and goes back to grazing.")
             .defineInRange("motherhood.defendRadius", 16.0, 1.0, 64.0);
+
+    public static final ForgeConfigSpec.IntValue FEAR_TICKS = BUILDER
+            .comment("Ticks an animal stays wary of food after it, or one of its kind close by, is hit",
+                    "by a player: it will not come for food in anyone's hand. 0 turns it off, and with",
+                    "it the herd running off with the one that was hit.")
+            .defineInRange("motherhood.fearTicks", 1200, 0, 100000);
 
     public static final ForgeConfigSpec.IntValue DEFEND_TICKS = BUILDER
             .comment("Ticks she stays angry after the last time her baby was hurt (200 = ten seconds).")
@@ -592,6 +677,20 @@ public class Config {
     public static final ForgeConfigSpec.DoubleValue SIT_HIND_SHIFT = BUILDER
             .comment("How far the hind legs slide forwards (negative) or backwards (positive).")
             .defineInRange("animation.sitHindShift", -3.8, -8.0, 8.0);
+
+    public static final ForgeConfigSpec.DoubleValue PAW_LIFT = BUILDER
+            .comment("How far a cow swings her front hoof forward and up while pawing before a charge,",
+                    "in radians. A leg is one straight box, so swinging it forward is what lifts it.")
+            .defineInRange("animation.pawLift", 0.7, 0.0, 1.5);
+
+    public static final ForgeConfigSpec.DoubleValue PAW_SCRAPE = BUILDER
+            .comment("How far back past upright the hoof rakes the ground, in radians. Past about 0.25",
+                    "the hoof visibly sinks into the dirt.")
+            .defineInRange("animation.pawScrape", 0.2, 0.0, 1.0);
+
+    public static final ForgeConfigSpec.DoubleValue PAW_HEAD_DROP = BUILDER
+            .comment("How far a pawing cow lowers her head, in radians.")
+            .defineInRange("animation.pawHeadDrop", 0.45, 0.0, 1.2);
 
     // ---------------------------------------------------------------- misc
 

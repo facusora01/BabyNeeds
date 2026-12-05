@@ -19,7 +19,37 @@ public enum Species {
     // inconvenience, not a death sentence, because it feeds itself from the moment it hatches.
     // Grass food value is zero because a chicken never grazes a block: it pecks, which is its own
     // goal with its own yield.
-    CHICKEN("chicken", 1.05,  0.00,  false,  8,    0.0,  false, false, true);
+    CHICKEN("chicken", 1.05,  0.00,  false,  8,    0.0,  false, false, true),
+    // Horse, donkey and mule: one foal, a big grazer that ranges far for grass.
+    HORSE ("horse",   1.10,   0.90,  false, 16,   22.0,  false, true,  false),
+    LLAMA ("llama",   0.90,   0.80,  false, 12,   20.0,  false, true,  false),
+    // A doe nurses a whole litter on very little milk each and the kits are on grass early, so the
+    // udder is small and the appetite, for a small animal, is large.
+    RABBIT("rabbit",  1.25,   0.45,  false,  8,   16.0,  false, true,  false),
+    // Built for the desert: slow to go hungry, and browses where there is no grass (Diet.BROWSER).
+    CAMEL ("camel",   0.50,   0.85,  false, 16,   22.0,  false, true,  false),
+    // The two carnivores. Pups and kittens nurse; grown ones eat meat or fish, hunt and scavenge.
+    WOLF  ("wolf",    1.00,   0.80,  false, 16,    0.0,  false, true,  false),
+    CAT   ("cat",     0.90,   0.60,  false, 10,    0.0,  false, true,  false),
+    // Born from eggs and on their own from the first day: no milk, no nursing.
+    AXOLOTL("axolotl", 0.60,  0.00,  false, 10,    0.0,  false, false, true),
+    TURTLE("turtle",  0.40,   0.00,  false, 12,    0.0,  false, false, true);
+
+    /** How an animal of this kind feeds itself, which decides the feeding goal it gets. */
+    public enum Diet {
+        /** Crops pasture: cows, sheep, goats, horses, llamas, rabbits. */
+        GRAZER,
+        /** The camel: grazes where there is grass and browses dead bushes and cactus where there is not. */
+        BROWSER,
+        /** The pig: roots, forages and takes scraps. */
+        ROOTER,
+        /** The chicken: pecks without taking the turf. */
+        PECKER,
+        /** Wolf, cat, axolotl: lives on what it kills and, on land, on meat or fish lying about. */
+        HUNTER,
+        /** The turtle: grazes seagrass. */
+        SEAGRASS
+    }
 
     private final String key;
     private final double hungerRate;
@@ -70,6 +100,56 @@ public enum Species {
      */
     public boolean omnivore() {
         return omnivore;
+    }
+
+    /**
+     * How far, in blocks, the whole animal sinks when it lies down on its chest. A cow or a sheep
+     * folds its 12-unit legs flat under it ({@link LegFold}), four units thick, so it sinks the other
+     * 10 and rests on them; a goat's folded legs vanish into its body and it sinks the 4 that showed
+     * below its coat; a hen's 5 units of leg simply go. Zero for an animal that does not rest that
+     * way. Halved for a baby, whose vanilla model draws the body at half size.
+     */
+    public double beddedDepth() {
+        return switch (this) {
+            case COW, SHEEP -> 10.0 / 16.0;
+            case GOAT -> 4.0 / 16.0;
+            // Five units of leg under a hen: down on a clutch or in a dust bath, they vanish.
+            case CHICKEN -> 5.0 / 16.0;
+            // Eleven units of leg under a horse's belly, twelve under a llama's.
+            case HORSE -> 11.0 / 16.0;
+            case LLAMA -> 12.0 / 16.0;
+            // The pig sits and lies on its flank; a rabbit's model already crouches; the camel, the
+            // wolf and the cat lie down by vanilla's own means; the axolotl and the turtle do not.
+            case PIG, RABBIT, CAMEL, WOLF, CAT, AXOLOTL, TURTLE -> 0.0;
+        };
+    }
+
+    public Diet diet() {
+        return switch (this) {
+            case PIG -> Diet.ROOTER;
+            case CHICKEN -> Diet.PECKER;
+            case WOLF, CAT, AXOLOTL -> Diet.HUNTER;
+            case TURTLE -> Diet.SEAGRASS;
+            case CAMEL -> Diet.BROWSER;
+            default -> Diet.GRAZER;
+        };
+    }
+
+    /**
+     * Whether a mother of this kind turns on whoever hurts her young. A doe rabbit does not: she is
+     * prey, and the right answer to a threat is to run, which her vanilla panic already does.
+     */
+    public boolean defends() {
+        return switch (this) {
+            // Prey, a camel that would rather sit on you, a cat, and the cold-blooded two.
+            case RABBIT, CAMEL, CAT, AXOLOTL, TURTLE -> false;
+            default -> true;
+        };
+    }
+
+    /** Whether it rests lying on its chest. */
+    public boolean beds() {
+        return beddedDepth() > 0.0;
     }
 
     public String key() {

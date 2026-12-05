@@ -82,6 +82,16 @@ public abstract class BlockConsumingGoal extends Goal {
     protected abstract int chewDuration();
 
     /** How far out this animal is willing to look. */
+    /** How close, squared, it has to be to eat. A long-necked animal can reach further. */
+    protected double reachSq() {
+        return REACH_SQ;
+    }
+
+    /** How many blocks above its feet it looks for food. A camel reaches the top of a cactus. */
+    protected int scanAbove() {
+        return 1;
+    }
+
     protected int searchRadius() {
         return species.grazeRadius();
     }
@@ -192,7 +202,7 @@ public abstract class BlockConsumingGoal extends Goal {
     }
 
     private boolean withinReach() {
-        return animal.blockPosition().distSqr(target) <= REACH_SQ;
+        return animal.blockPosition().distSqr(target) <= reachSq();
     }
 
     private void moveToTarget() {
@@ -232,7 +242,11 @@ public abstract class BlockConsumingGoal extends Goal {
             for (BlockPos spot : standingSpotsFor(candidate)) {
                 if (checks++ >= MAX_PATH_CHECKS) return null;
 
-                Path candidatePath = animal.getNavigation().createPath(spot, 0);
+                // A wide animal cannot stand right against a cactus or a fence post: its body would be
+                // inside it, so no path ever reaches that block. Arriving next to it is good enough;
+                // reach decides whether the mouth gets there.
+                int accuracy = animal.getBbWidth() > 1.0f ? 1 : 0;
+                Path candidatePath = animal.getNavigation().createPath(spot, accuracy);
                 if (candidatePath == null || !candidatePath.canReach()) continue;
 
                 this.path = candidatePath;
@@ -261,6 +275,11 @@ public abstract class BlockConsumingGoal extends Goal {
         }
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos beside = onTop.relative(direction);
+            // Beside the top of a cactus column is mid-air, which no path reaches: a camel eats it
+            // from the ground next to the column, so drop to the floor first.
+            for (int i = 0; i < 3 && animal.level().isEmptyBlock(beside.below()); i++) {
+                beside = beside.below();
+            }
             if (isStandable(beside)) {
                 spots.add(beside);
             }
@@ -274,6 +293,8 @@ public abstract class BlockConsumingGoal extends Goal {
      */
     private boolean isStandable(BlockPos pos) {
         BlockState state = animal.level().getBlockState(pos);
+        // Not a cactus, though it is no full block: standing in one is standing in the spines.
+        if (state.is(Blocks.CACTUS)) return false;
         return state.isAir() || PastureBlocks.isEdible(state) || !state.isSolidRender(animal.level(), pos);
     }
 
@@ -285,7 +306,7 @@ public abstract class BlockConsumingGoal extends Goal {
         // Everything close by, exhaustively: in a stripped pen the last few mouthfuls are what matter.
         for (int dx = -CLOSE_SCAN_RADIUS; dx <= CLOSE_SCAN_RADIUS; dx++) {
             for (int dz = -CLOSE_SCAN_RADIUS; dz <= CLOSE_SCAN_RADIUS; dz++) {
-                for (int dy = -2; dy <= 1; dy++) {
+                for (int dy = -2; dy <= scanAbove(); dy++) {
                     BlockPos pos = origin.offset(dx, dy, dz);
                     if (isTargetAt(pos, level.getBlockState(pos))) {
                         found.add(pos.immutable());
@@ -301,7 +322,7 @@ public abstract class BlockConsumingGoal extends Goal {
         for (int i = 0; i < FAR_SCAN_SAMPLES; i++) {
             BlockPos pos = origin.offset(
                     random.nextInt(radius * 2 + 1) - radius,
-                    random.nextInt(5) - 2,
+                    random.nextInt(3 + scanAbove()) - 2,
                     random.nextInt(radius * 2 + 1) - radius);
             if (isTargetAt(pos, level.getBlockState(pos))) {
                 found.add(pos.immutable());
@@ -330,8 +351,9 @@ public abstract class BlockConsumingGoal extends Goal {
                 net.minecraft.world.level.block.Block.UPDATE_ALL);
         level.levelEvent(2001, turf,
                 net.minecraft.world.level.block.Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
-        if (level instanceof net.minecraft.server.level.ServerLevel server
-                && Config.PASTURE_DEGRADATION.get()) {
+        // Tracked whether or not degradation is on: the recovery window is what turns this back into
+        // dirt, and untracked grazed dirt would stay bare forever.
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
             PastureData.get(server).markBare(turf, server.getGameTime());
         }
     }
