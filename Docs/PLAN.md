@@ -13,9 +13,10 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 3 | baja | Patas plegadas al echarse | Hoy la vaca, la oveja y la cabra echadas se hunden hasta apoyar la panza y el suelo tapa las patas. Sobre vidrio, losas o bloques no llenos se ven las patas atravesando. Si molesta, plegarlas en cada modelo (la oveja necesita también su capa de lana). |
+| 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
-| 8 | media | Probar en juego lo que falta | Hambre: con `/babyneeds drain`, que el animal baje hasta medio corazón y no muera antes de 3 días, y que al darle de comer se cure. Cabra (carga y pánico del brain vanilla), sonidos de alarma de oveja y chancho, cerdo aflojando tierra infértil, que lechones y pollitos sigan a su madre. Gallina clueca (`chicken.broodChance` en 1.0 y `broodTicks` bajo para verla rápido): que se eche, que abandone si la golpean y que los pollitos la sigan. Baño de polvo en arena o tierra. Pollito de huevo tirado al lado de una gallina: que la adopte y la siga. Caballo, burro y llama: que el potrillo mame y coma de la mano, que la yegua se encabrite y la llama escupa al defender, que un caballo establo no se muera de hambre si se le da heno. Conejo: camadas, gazapos mamando y la coneja huyendo en vez de pelear. Camello, lobo, gato, ajolote y tortuga: que el camello coma arbustos secos y puntas de cactus en el desierto sin lastimarse, que el lobo coma lo que caza y la carne del piso (y no ataque a su dueño al defender), que el ajolote devuelva el balde de agua, que la tortuga coma pasto marino sin arrancarlo y que las crías de tortuga crezcan y suelten la escama. Hitbox por etapa: clic y colisión de un ternero chico coinciden con lo que se ve (F3+B). Vaca, oveja y cabra echándose solas (`/babyneeds pose bedded` las echa 30 s): que apoyen la panza, que se levanten si atacan a la cría y que la cría pueda mamar igual. Vaca escarbando antes de embestir (`/babyneeds pose pawing` la deja escarbando 30 s): altura de la pata, tierra que salta, resoplido y mooshroom con sus hongos. |
+| 8 | alta | Reprobar en el juego los arreglos del 2026-12-05 | En la arena (`/function bntest:setup`, ver BITACORA): lobo atacando lo que golpea el dueño; revolcón del chancho de flanco a flanco (`animation.wallowRollAngle` 90, se ajusta en vivo); gallinas cruzadas con semillas que se ponen cluecas en vez de tener el pollito al toque; camello comiendo la punta de cactus de 2 y 3; bebé ajolote siguiendo a la madre a paso normal; comida de la mano rechazada si está lleno y que no haga pasar etapas; manada que huye al golpear a uno y no vuelve por la comida durante 1 min; vaca, oveja (con lana) y cabra echadas con las patas plegadas, también sobre vidrio, y la oveja esquilada. |
+| 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
 ## Hecho
 
@@ -50,6 +51,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 - El loro queda afuera: en vanilla no se cruza.
 
 ### Gallina
+- Cruzar gallinas con semillas no hace pollito al instante: la gallina se pone clueca y los
+  pollitos nacen bajo ella (`Brooding.start`).
 - Clueca: a veces el huevo que la gallina adulta iba a poner no sale; se echa encima y a los 5 min
   nacen de 1 a 3 pollitos que son suyos y la siguen (`Brooding`). No pasa si hay 12 gallinas o más
   a 16 bloques. Abandona la nidada si la golpean, si cae al agua o si tiene hambre. El tiempo que
@@ -65,6 +68,9 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
   etapa; sin timer que salve a una cría mal alimentada.
 - La edad vanilla se fija según la etapa: los bebés tienen edad negativa, el juvenil queda en
   cooldown de cruce y el adulto queda libre.
+- La comida de la mano es un rescate, no un atajo: si está lleno la rechaza, y solo un 10% cuenta
+  para crecer (`growth.handFeedGrowth`). Facu eligió esto en vez de volver al tiempo mínimo por
+  etapa.
 - Hambre al ritmo de un día de juego, inanición si no come. Morir de hambre es raro: hasta
   `hunger.starvationDeathTicks` (3 días de juego en cero, por defecto) el hambre deja al animal en
   medio corazón y no lo mata. Vale para todas las especies. Bien alimentado, recupera medio corazón
@@ -111,6 +117,11 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 ### Poses y animaciones
 - Chancho: parado, sentado, acostado de cualquier lado, revolcándose, cabeza abajo. Pose por
   parte del modelo, transición suave de un segundo, un solo paquete por cambio.
+- El revolcón va de un flanco al otro (±90°, `animation.wallowRollAngle`); con 270 daba una vuelta
+  entera de más.
+- La cría de ajolote sigue a la madre a paso de nado vanilla (su velocidad base es 5 veces la de una
+  vaca).
+- El camello alcanza la punta del cactus parado en el piso al lado de la columna.
 - Capa de barro sobre el chancho, que se seca o se lava en agua limpia.
 - Comer: la oveja recupera su animación vanilla; el resto baja la cabeza.
 - Vaca: retrocede, prepara la embestida y el golpe se ve.
@@ -123,9 +134,11 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 ### Descanso
 - Vaca, oveja y cabra se echan sobre el pecho (pose `BEDDED`) cuando comieron y no tienen nada que
   hacer: una vez por minuto en promedio, entre 15 y 45 s (`rest.bedChance`, `rest.bedTicks`). Se
-  levantan si tienen hambre o si su madre (o ellas) tiene un blanco. Toda la figura baja la altura
-  de la panza (`Species.beddedDepth`), así la lana y los hongos bajan con el cuerpo; el bebé baja la
-  mitad.
+  levantan si tienen hambre o si su madre (o ellas) tiene un blanco. Pliegan las patas bajo el
+  cuerpo (`LegFold`: las delanteras hacia atrás, las traseras hacia adelante y un poco afuera) y toda
+  la figura baja hasta apoyarlas (`Species.beddedDepth`: 10/16 vaca y oveja, 4/16 cabra), así la
+  lana y los hongos bajan con el cuerpo; el bebé baja la mitad. La oveja tiene renderer propio
+  porque la lana es otro modelo.
 
 ### Madres y huérfanos
 - Un huérfano que se acerca a un adulto: 50% adopción (le baja la leche), si no, cabezazo y
@@ -141,6 +154,11 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 - Cada madre usa su propio sonido de alarma; los golpes de quien no tiene cuernos suenan a golpe
   seco, no a cabra.
 - Dar de comer no hace cruzar ni seguir; los herbívoros solo aceptan trigo.
+- Golpear a uno asusta a la manada: los de su especie a 10 bloques huyen con él (menos la madre que
+  defiende), y durante 1 min ninguno va tras la comida de la mano (`motherhood.fearTicks`). Fuera
+  lobo, llama y cabra.
+- Solo la madre que defiende tiene su blanco controlado por el mod. Antes se le borraba el blanco a
+  cualquier animal cada segundo, y el lobo domado no atacaba lo que golpeaba el dueño.
 
 ### Carcasa
 - Bebé y destetado no dan nada, el juvenil da 45% y el adulto rinde completo.

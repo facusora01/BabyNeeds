@@ -23,6 +23,12 @@ public class Config {
                     "1.6x and 2.2x this amount, because a bigger animal eats more to grow.")
             .defineInRange("growth.baseStageIntake", 60.0, 1.0, 10000.0);
 
+    public static final ForgeConfigSpec.DoubleValue HAND_FEED_GROWTH = BUILDER
+            .comment("Share of hand-fed food that counts towards growth. Feeding from the hand is a",
+                    "rescue for a hungry animal, not a way to raise one: at 1.0 a stack of wheat took",
+                    "a calf to adult in seconds. Nursing and grazing always count in full.")
+            .defineInRange("growth.handFeedGrowth", 0.1, 0.0, 1.0);
+
     // ---------------------------------------------------------------- hunger
 
     public static final ForgeConfigSpec.DoubleValue HUNGER_DECAY_PER_MINUTE = BUILDER
@@ -500,10 +506,10 @@ public class Config {
             .defineInRange("animation.lieSeconds", 1.75, 0.1, 10.0);
 
     public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_ANGLE = BUILDER
-            .comment("How far a wallowing animal rolls to each side, in degrees. 270 turns it right",
-                    "over onto its back and past it, the way someone on fire rolls to put themselves",
-                    "out, before it comes back and does the same the other way.")
-            .defineInRange("animation.wallowRollAngle", 270.0, 0.0, 720.0);
+            .comment("How far a wallowing animal rolls to each side, in degrees. 90 puts it flat on",
+                    "one flank, then back through upright onto the other. Bigger values roll it onto",
+                    "its back and past it; 270 read as a full turn too many in game.")
+            .defineInRange("animation.wallowRollAngle", 90.0, 0.0, 720.0);
 
     public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_SPEED = BUILDER
             .comment("How fast it rolls, in radians per second of the swing from one side to the",
@@ -612,6 +618,12 @@ public class Config {
     public static final ForgeConfigSpec.DoubleValue DEFEND_RADIUS = BUILDER
             .comment("How far a mother will carry a grudge before she gives up and goes back to grazing.")
             .defineInRange("motherhood.defendRadius", 16.0, 1.0, 64.0);
+
+    public static final ForgeConfigSpec.IntValue FEAR_TICKS = BUILDER
+            .comment("Ticks an animal stays wary of food after it, or one of its kind close by, is hit",
+                    "by a player: it will not come for food in anyone's hand. 0 turns it off, and with",
+                    "it the herd running off with the one that was hit.")
+            .defineInRange("motherhood.fearTicks", 1200, 0, 100000);
 
     public static final ForgeConfigSpec.IntValue DEFEND_TICKS = BUILDER
             .comment("Ticks she stays angry after the last time her baby was hurt (200 = ten seconds).")

@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.goal.EatBlockGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
@@ -108,6 +109,13 @@ public class AnimalEvents {
         if (!AnimalState.isSupported(child)) return;
 
         Animal mother = motherOf(event.getParentA(), event.getParentB());
+        // A bred hen does not produce a chick on the spot: she goes broody, and her chicks hatch
+        // under her when the clutch is done. Cancelling puts both parents on breeding cooldown.
+        if (mother instanceof Chicken hen) {
+            event.setCanceled(true);
+            Brooding.start(hen);
+            return;
+        }
         AnimalState.initializeNewborn(child, mother);
         AnimalState.applyStageToAge(child, GrowthStage.BABY);
 
@@ -205,7 +213,7 @@ public class AnimalEvents {
 
         tickGrowth(animal, stage);
         tickEggs(animal, stage);
-        if (animal instanceof Chicken hen && Config.BROOD_CHANCE.get() > 0.0) {
+        if (animal instanceof Chicken hen) {
             Brooding.tick(hen, stage);
         }
         tickStarvation(animal, nutrition);
@@ -511,12 +519,15 @@ public class AnimalEvents {
         // nutrition and pasture wear all come from one system.
         List<Goal> vanillaEating = new ArrayList<>();
         List<WrappedGoal> vanillaPanic = new ArrayList<>();
+        List<WrappedGoal> vanillaTempt = new ArrayList<>();
         for (WrappedGoal wrapped : animal.goalSelector.getAvailableGoals()) {
             Goal goal = wrapped.getGoal();
             if (goal instanceof EatBlockGoal) {
                 vanillaEating.add(goal);
             } else if (goal instanceof PanicGoal) {
                 vanillaPanic.add(wrapped);
+            } else if (goal instanceof TemptGoal) {
+                vanillaTempt.add(wrapped);
             } else if (goal instanceof BlockConsumingGoal) {
                 return; // already installed on this entity instance
             }
@@ -525,7 +536,14 @@ public class AnimalEvents {
         // Being hit makes vanilla animals bolt, which ended every fight a mother picked.
         for (WrappedGoal panic : vanillaPanic) {
             animal.goalSelector.removeGoal(panic.getGoal());
-            animal.goalSelector.addGoal(panic.getPriority(), new UnlessDefendingGoal(animal, panic.getGoal()));
+            animal.goalSelector.addGoal(panic.getPriority(),
+                    new UnlessGoal(animal, panic.getGoal(), a -> AnimalState.defendTicks(a) > 0));
+        }
+        // A frightened animal does not walk back up to the hand that hit it for a bit of wheat.
+        for (WrappedGoal tempt : vanillaTempt) {
+            animal.goalSelector.removeGoal(tempt.getGoal());
+            animal.goalSelector.addGoal(tempt.getPriority(),
+                    new UnlessGoal(animal, tempt.getGoal(), AnimalState::isAfraid));
         }
 
         // Above everything: a settled animal does not walk, whatever settled it.
@@ -741,12 +759,17 @@ public class AnimalEvents {
             return;
         }
 
+        // A full animal turns the food down, so it cannot be stuffed through a stage.
+        if (AnimalState.nutrition(animal) >= HungerCalculator.MAX_NUTRITION) {
+            message(player, "babyneeds.msg.not_hungry", ChatFormatting.YELLOW);
+            return;
+        }
         double food = breedingItem
                 ? handFoodValue(stack, animal)
                 : nutritionOf(stack, animal);
         consumeFromHand(player, animal, stack);
         feedNutrition(animal, food);
-        addGrowth(animal, food, stage);
+        addGrowth(animal, food * Config.HAND_FEED_GROWTH.get(), stage);
         eatEffects(animal, ParticleTypes.HAPPY_VILLAGER);
     }
 

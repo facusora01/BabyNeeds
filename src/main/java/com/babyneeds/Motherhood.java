@@ -224,6 +224,50 @@ public final class Motherhood {
         }
     }
 
+    private static final double HERD_ALARM_RADIUS = 10.0;
+
+    /**
+     * Hit one of a herd and the herd runs, not just the one that was hit - and none of them come
+     * back for the food in your hand for a while. Vanilla only ever panics the victim, and five
+     * seconds later it is following the wheat again.
+     *
+     * Grazers, the pig, the hen and the camel only: a wolf or a llama answers a blow by turning on
+     * you, which a witness should not start doing. The mother of the one that was hit is left to her
+     * own defence goals - she is defending, so her panic is switched off anyway. The goat is not
+     * affected: its panic and temptation live in its vanilla brain, not in goals.
+     */
+    @SubscribeEvent
+    static void onHerdAlarm(LivingHurtEvent event) {
+        if (Config.UNINSTALL_MODE.get() || Config.FEAR_TICKS.get() <= 0) return;
+        if (!(event.getSource().getEntity() instanceof Player player)) return;
+        if (!(event.getEntity() instanceof Animal victim) || !AnimalState.isSupported(victim)) return;
+        if (victim.level().isClientSide()) return;
+
+        int fear = Config.FEAR_TICKS.get();
+        AnimalState.frighten(victim, fear);
+        Species species = AnimalState.speciesOf(victim);
+        if (!fleesAsHerd(species)) return;
+
+        for (Animal other : victim.level().getEntitiesOfClass(Animal.class,
+                victim.getBoundingBox().inflate(HERD_ALARM_RADIUS),
+                a -> a != victim && AnimalState.speciesOf(a) == species)) {
+            AnimalState.frighten(other, fear);
+            if (AnimalState.defendTicks(other) > 0) continue;
+            if (species.defends() && AnimalState.findMother(victim) == other) continue;
+            if (other instanceof TamableAnimal pet && pet.isTame()) continue;
+            // What vanilla's panic goal reacts to: as if the blow had landed on it.
+            other.setLastHurtByMob(player);
+        }
+    }
+
+    private static boolean fleesAsHerd(Species species) {
+        if (species == null || species == Species.LLAMA || species == Species.GOAT) return false;
+        return switch (species.diet()) {
+            case GRAZER, ROOTER, PECKER, BROWSER -> true;
+            default -> false;
+        };
+    }
+
     private static LivingEntity attackerOf(DamageSource source) {
         Entity direct = source.getEntity();
         if (direct instanceof Player player) return player;
@@ -236,6 +280,9 @@ public final class Motherhood {
      * is a bug wearing a feature's clothes.
      */
     static void tickDefending(Animal mother) {
+        // Not defending: whatever it is targeting is vanilla's business - a tame wolf going for
+        // what its owner hit lost that target every second when this cleared it regardless.
+        if (AnimalState.defendTicks(mother) <= 0) return;
         int remaining = AnimalState.defendTicks(mother) - AnimalEvents.TICK_STEP;
         AnimalState.setDefendTicks(mother, remaining);
 

@@ -63,6 +63,9 @@ public class FollowMotherGoal extends Goal {
         if (--repathTicks > 0) return;
         repathTicks = 10;
         double speed = baby.distanceToSqr(mother) > FAR_DISTANCE * FAR_DISTANCE ? 1.6 : 1.2;
+        // An axolotl's base speed is 1.0 where a cow's is 0.2: the same multiplier sent the baby
+        // darting through the water. This brings it down to vanilla's own swimming pace.
+        if (AnimalState.speciesOf(baby) == Species.AXOLOTL) speed *= 0.4;
         baby.getNavigation().moveTo(mother, speed);
     }
 }

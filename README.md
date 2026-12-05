@@ -28,8 +28,11 @@ overgrazing degrades the pasture        no milk = it stops growing, then starves
 | **Juvenile** | grass | adult model at 80% | no |
 | **Adult** | grass | full size | yes |
 
-A stage is only left once the animal has eaten the intake that stage requires **and** spent a
-minimum time in it. An underfed calf simply stays a calf: there is no timer that saves it.
+A stage is left once the animal has eaten the intake that stage requires. An underfed calf simply
+stays a calf: there is no timer that saves it. What paces growth is how fast an animal can really be
+fed: the udder, the nursing cooldown and how fast grass grows back. Food from your hand is a rescue,
+not a shortcut: an animal that is full turns it down, and only a tenth of it counts towards growing
+(`growth.handFeedGrowth`), so a stack of wheat no longer takes a calf to adult in seconds.
 
 The vanilla age field is not storage here, it is an output. Baby stages pin a negative age (so
 vanilla renders and treats the animal as a baby), a juvenile is pinned to a positive age (vanilla's
@@ -182,7 +185,8 @@ chick stops being a baby, which would hand you eggs from a juvenile.
 Now and then a hen **goes broody**: the egg she was about to lay is not laid, she settles on it, and
 five minutes later one to three chicks hatch from under her. They are hers and follow her. She will not
 go broody in a crowded run (12 chickens or more within 16 blocks), and she abandons the clutch if she is
-hit, ends up in water or goes hungry.
+hit, ends up in water or goes hungry. Breeding two hens with seeds works the same way: no chick pops
+out, the hen goes broody and the chicks hatch under her.
 
 On dry, loose ground (sand, dirt, coarse or grazed dirt, and not in the rain) a contented hen takes a
 **dust bath**: she settles into it and throws the ground about. It is her way of resting, as the wallow
@@ -266,6 +270,11 @@ cows, sheep and goats, a horse's or a llama's own feed, a rabbit's carrots and d
 
 What feeding never does, for any of them, is breed the animal or make it follow you. Those are
 vanilla's rules, keyed to vanilla's breeding items, and they stay vanilla's.
+
+**A blow scares the herd.** Hit an animal and the others of its kind within ten blocks run with it,
+not only the one you hit - except a mother that turns to defend her young. For a minute after
+(`motherhood.fearTicks`) none of them come for the food in your hand. Wolves and llamas are left out,
+since they answer a blow by fighting, and so is the goat, whose panic lives in its vanilla brain.
 
 ## Carcass yield
 

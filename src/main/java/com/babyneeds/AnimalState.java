@@ -52,6 +52,7 @@ public final class AnimalState {
     private static final String POSE_TICKS = "PoseTicks";
     private static final String POSE_START = "PoseStart";
     private static final String DEFEND_TICKS = "Defend";
+    private static final String AFRAID_UNTIL = "AfraidUntil";
     private static final String MUDDINESS = "Muddiness";
     private static final String MUD_SYNCED = "MudSynced";
     private static final String LIE_COOLDOWN = "LieCooldown";
@@ -329,6 +330,15 @@ public final class AnimalState {
     }
 
     /** Ticks a mother stays angry at whoever hurt her baby. */
+    /** Whether it is still too scared of being hit to come for food, by game time. */
+    public static boolean isAfraid(Entity entity) {
+        return entity.level().getGameTime() < data(entity).getLong(AFRAID_UNTIL);
+    }
+
+    public static void frighten(Entity entity, int ticks) {
+        data(entity).putLong(AFRAID_UNTIL, entity.level().getGameTime() + ticks);
+    }
+
     public static int defendTicks(Entity entity) {
         return data(entity).getInt(DEFEND_TICKS);
     }

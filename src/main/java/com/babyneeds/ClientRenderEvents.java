@@ -75,14 +75,13 @@ public class ClientRenderEvents {
     }
 
     /**
-     * Down on its chest: the whole animal sinks by the height of its belly, so the belly rests on
-     * the ground and the legs pass into the block below it, which hides them as if folded under.
-     * Done to the whole render rather than in the model so the sheep's wool and the mooshroom's
-     * mushrooms, which are drawn by their own layers, go down with the body.
+     * Down on its chest: the whole animal sinks so its folded legs rest on the ground. Done to the
+     * whole render rather than in the model so the sheep's wool and the mooshroom's mushrooms, which
+     * are drawn by their own layers, go down with the body. The cow, the sheep and the goat fold
+     * their legs in their models ({@link LegFold}).
      *
-     * ponytail: the legs are hidden by the ground, not folded. On glass, a slab edge or anything
-     * else that is not a full opaque block they show through; fold them in each model if that
-     * matters.
+     * ponytail: the horse, the llama and the hen still sink with straight legs, which the ground
+     * hides; on glass or a slab they show through. Fold them in their models if that matters.
      */
     private static void applyBedded(PoseStack pose, LivingEntity entity, ClientStageCache.Entry entry) {
         float bed = entry.bedProgress();

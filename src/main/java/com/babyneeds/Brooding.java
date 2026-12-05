@@ -53,6 +53,15 @@ final class Brooding {
 
         // The egg she would have laid is the one she sits on; vanilla's next one starts from scratch.
         hen.eggTime = hen.getRandom().nextInt(6000) + 6000;
+        start(hen);
+    }
+
+    /**
+     * Sets her on a clutch. Also how a bred hen has her chicks: a hen lays and sits, and vanilla's
+     * chick popping out of thin air the moment two hens are fed seeds is not how it happens.
+     */
+    static void start(Chicken hen) {
+        if (AnimalState.broodTicks(hen) > 0) return;
         AnimalState.setBroodTicks(hen, Config.BROOD_TICKS.get());
         settle(hen);
         hen.playSound(SoundEvents.CHICKEN_AMBIENT, 1.0f, 0.6f);

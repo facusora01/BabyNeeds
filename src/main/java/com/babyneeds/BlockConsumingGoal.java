@@ -266,6 +266,11 @@ public abstract class BlockConsumingGoal extends Goal {
         }
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos beside = onTop.relative(direction);
+            // Beside the top of a cactus column is mid-air, which no path reaches: a camel eats it
+            // from the ground next to the column, so drop to the floor first.
+            for (int i = 0; i < 3 && animal.level().isEmptyBlock(beside.below()); i++) {
+                beside = beside.below();
+            }
             if (isStandable(beside)) {
                 spots.add(beside);
             }

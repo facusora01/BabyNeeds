@@ -3,6 +3,39 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-05: primera prueba en el juego y sus arreglos
+
+**Entorno de prueba.** Datapack `bntest` en el mundo llano `run/saves/Test` (no está en git, `run/` se
+ignora). Parado en el suelo, `/function bntest:setup` arma 12 corrales numerados con cartel hacia
++X/+Z (vaca, oveja y cabra, chancho, gallina, caballo y llama, conejo, camello en arena, lobo y gato,
+ajolote y tortuga, hambre, poses y hitbox, huérfanos), con las parejas en celo para que nazcan crías
+con madre; `/function bntest:kit` da los items. La config de `run/` tiene valores de prueba
+(clueca siempre a los 30 s, echarse seguido, muerte por hambre a los ~2 min de `drain`); el original
+quedó en `run/config/babyneeds-common.toml.pretest`. Para lanzar el cliente hace falta JDK 17
+(`JAVA_HOME` al de `~/.gradle/jdks`); Gradle 8.5 no corre con el Java 25 del sistema.
+
+**Lo que Facu probó y anda:** casi todo el #8. Fallaron nueve cosas; el lobo comiendo del piso
+estaba bien.
+
+**Arreglado (rama `pruebas-en-juego`)**
+- Lobo que no atacaba lo que golpea el dueño: `Motherhood.tickDefending` le borraba el blanco a
+  cualquier animal que no estuviera defendiendo.
+- Revolcón con una vuelta de más: `animation.wallowRollAngle` de 270 a 90.
+- Gallina cruzada con semillas: ahora se pone clueca (se cancela el `BabyEntitySpawnEvent`).
+  `Brooding.tick` corre aunque `broodChance` sea 0, para que una clueca por cruce siempre empolle.
+- Camello sin punta de cactus: buscaba pararse en el aire al lado de la punta.
+- Bebé ajolote muy rápido: `FollowMotherGoal` usaba el mismo multiplicador que para una vaca.
+- Etapas al instante comiendo de la mano: **decisión de Facu**, limitar la comida de la mano en vez
+  de volver al tiempo mínimo que se sacó en septiembre. Lleno la rechaza; solo 10% cuenta para crecer.
+- Comida en mano y golpes: **decisión de Facu**, la manada huye y le teme a la comida 1 min.
+- Bedded enterrado: **decisión de Facu**, plegar las patas. Vaca, oveja (y su lana) y cabra tienen
+  modelo propio; caballo y llama quedan en el #3.
+
+**Probado:** compila y pasan los tests. **Sin probar en el juego** lo arreglado: es el #8 nuevo.
+
+**Por dónde seguir.** Reprobar el #8 en la arena. Si el revolcón o las patas se ven mal, se ajustan
+`animation.wallowRollAngle` (en vivo) y las constantes de `LegFold`.
+
 ## 2026-11-14: morir de hambre es raro
 
 **Hecho.** Facu pidió que todos los animales puedan morir de hambre, pero que sea raro: un descuido
