@@ -3,6 +3,43 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-05: echarse de costado, con un editor de patas
+
+**Qué.** Facu marcó que la pose de echarse estaba mal: con las cuatro patas plegadas derechas bajo
+el cuerpo, la vaca quedaba sentada como un gato. Una vaca se echa sobre el pecho pero volcada a un
+flanco, con las delanteras plegadas y las traseras afuera, hacia el otro lado.
+
+- `tools/poses/index.html`: editor 3D con los cubos y pivotes vanilla de vaca y oveja. Cada pata
+  tiene giros X/Y/Z y movimiento del pivote; el cuerpo, hundirse, inclinarse y correrse; la cabeza,
+  giros X/Z. Exporta un JSON. Publicado como artefacto para que Facu armara la pose.
+- Facu armó la pose (inclinación de 11°, hundir 11 px) y quedó en `LegFold.LEFT_ON_TOP`.
+- `LegFold.apply` escribe xRot, yRot, zRot y pivote de cada pata y el giro de la cabeza, todo cada
+  frame porque los modelos se comparten. El flanco se sortea con `LyingSide`, como los chanchos; del
+  otro flanco, la misma pose en espejo.
+- `ClientRenderEvents.applyBedded` inclina el cuerpo de vaca, oveja y cabra sobre un eje a lo largo
+  del lomo, a 6/16 del suelo. Vaca y oveja se hunden 11/16 en vez de 10/16.
+
+**Probado en el juego.** Vaca y oveja se echan inclinadas, con las traseras hacia un lado y la
+cabeza derecha; se vio la variante de los dos flancos. La cabra no se miró (pendiente #11).
+
+**Ícono.** Corral limpio en el mundo `Test`, en 200 -60 103. Vaca y oveja echadas con `NoAI`, y su
+ternero y cordero parados adelante. Un bloque de comandos mueve al jugador espectador en círculo
+cada tick (`tp ^ ^ ^ facing`). Se grabó la ventana a 10 fps con `ImageGrab`, se recortó y se armó
+el GIF con Pillow: `Docs/icon.gif`, y el primer frame como `src/main/resources/logo.png` (`logoFile`).
+Facu pidió que no faltaran las crías y que no se vieran experiencia ni pasto comido.
+
+**Lecciones del manejo del cliente.**
+- El juego se pausa al perder el foco: F3+P lo desactiva (`pauseOnLostFocus:false` en `run/options.txt`).
+- Con la config de prueba, un animal con `NoAI` se muere de hambre en ~2 min: darle `/babyneeds feed`.
+- `/babyneeds pose` dura 30 s (600 ticks): reaplicarlo justo antes de grabar.
+- Pegar comandos con el portapapeles es frágil: si el foco se va a otra ventana, el comando se
+  pega ahí. Una vez terminó en el chat de Claude Code.
+
+**Estado del entorno.** `run/config` volvió a la config normal. La de prueba quedó guardada en
+`babyneeds-common.toml.test`. `build.gradle` sin el `--quickPlaySingleplayer`.
+
+**Seguir por.** Pendientes de prioridad baja en el PLAN.
+
 ## 2026-12-05: los arreglos, probados en el juego
 
 **Cómo.** Claude manejó el cliente solo: lo lanzó directo al mundo `Test` (argumento

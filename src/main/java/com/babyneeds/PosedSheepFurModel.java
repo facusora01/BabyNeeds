@@ -15,6 +15,6 @@ public class PosedSheepFurModel extends SheepFurModel<Sheep> {
     public void setupAnim(Sheep entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                           float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        LegFold.apply(rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg, LegFold.progress(entity));
+        LegFold.apply(entity, head, rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg);
     }
 }
