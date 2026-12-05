@@ -3,6 +3,21 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-05: plan de ports
+
+**Qué.** Se armaron las fases para llevar el mod a las versiones nuevas (sección "Ports" del PLAN,
+P1 a P8) y se creó `CHANGELOG.md` en la raíz, en inglés como el README, con la 0.1.0 y el aviso de
+que se trabaja en los ports a NeoForge y Fabric.
+
+**Qué decidió Facu.** Por ahora solo Forge: primero subir la versión de Minecraft en Forge y
+después portar a NeoForge y Fabric.
+
+**Lo que se sabe y lo que no.** La versión más nueva es la 26.1.x (Java 25), con NeoForge y Fabric
+disponibles. No está confirmado que Forge llegue a 26.1 ni hasta qué 1.21.x llega: verificarlo al
+empezar P5 y P6.
+
+**Seguir por.** P1 (Forge 1.20.4) en una rama `port/1.20.4`, cuando Facu quiera empezar.
+
 ## 2026-12-05: echarse de costado, con un editor de patas
 
 **Qué.** Facu marcó que la pose de echarse estaba mal: con las cuatro patas plegadas derechas bajo

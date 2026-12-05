@@ -18,6 +18,29 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | 11 | baja | Pose echada de la cabra | Vaca y oveja se vieron bien en el juego. La cabra usa la misma pose de costado y no se miró. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
+### Ports a otras versiones y loaders
+
+Facu decidió (2026-12-05): primero subir la versión de Minecraft **solo en Forge**, y recién
+después portar a NeoForge y Fabric. Cada fase sale de la anterior en su propia rama
+(`port/<versión>`); `main` sigue siendo 1.20.1 hasta que se decida otra cosa.
+
+Versiones que se publican: 1.20.1 (actual), 1.21.1 (la que más usan los modpacks) y la más nueva.
+Las intermedias se atraviesan para portar de a un salto de API por vez, pero no se publican.
+
+| Fase | Prioridad | Destino | Qué rompe (lo que hay que tocar en este mod) |
+|---|---|---|---|
+| P1 | media | Forge 1.20.4 (Forge 49) | Red de Forge (`ModMessages`, `SimpleChannel` pasa a `ChannelBuilder`), `defineSynchedData` y cambios chicos de eventos. Java 17. |
+| P2 | media | Forge 1.20.6 (Forge 50) | Java 21. Los ítems guardan datos en componentes, no en NBT (balde de leche/biberón). Paquetes de red sobre `CustomPacketPayload`. |
+| P3 | media | Forge 1.21.1 (Forge 52) | `new ResourceLocation(...)` pasa a `ResourceLocation.fromNamespaceAndPath`. Loot y encantamientos por datos (`LootCalculator`). Se publica. |
+| P4 | media | Forge 1.21.4 | El salto grande del cliente: los renderers usan `EntityRenderState`, así que hay que rehacer todos los `Posed*Model`/`Posed*Renderer`, `LegFold`, `ClientRenderEvents` y la capa de barro. En el servidor, `hurt` pasa a `hurtServer(ServerLevel, …)` y cambia la creación de entidades. |
+| P5 | media | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
+| P6 | media | Última versión (26.1.x) | Java 25, juego sin ofuscar. Si Forge no la soporta, esta fase va directo en NeoForge y se suma a P7. Se publica. |
+| P7 | baja | NeoForge | Separar el código en `common` + un módulo por loader (plantilla MultiLoader o Architectury). Empezar por 1.21.1 y la última; 1.20.1 en NeoForge probablemente carga el jar de Forge (probarlo antes de portar). |
+| P8 | baja | Fabric | Sobre el mismo `common`. Lo que Forge da y Fabric no: eventos de entidades (mixins o Fabric API), config (`babyneeds-common.toml`, usar Forge Config API Port), red y access transformers (pasan a access wideners). |
+
+Antes de cada fase: correr los tests, probar en el juego con `tools/bntest` y anotar en la
+bitácora qué se vio y qué no.
+
 ## Hecho
 
 ### Pose echada e ícono
