@@ -1,0 +1,95 @@
+# Guía de ports
+
+Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoForge y Fabric.
+Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
+cada una sin depender de la memoria de una sesión.
+
+Estado al 2026-12-05: nada empezado. Facu decidió hacerlo más adelante, primero en Forge.
+
+## Antes de empezar cualquier fase
+
+1. Confirmar qué versiones soporta cada loader hoy. Lo que se sabía al armar esto:
+   - Última versión de Minecraft: 26.1.x, con Java 25. NeoForge y Fabric la soportan.
+   - Forge: 1.20.1, 1.20.6, 1.21.1 y 1.21.3 a 1.21.10, según una tabla de terceros. No está
+     confirmado que llegue a 26.1. Revisar <https://files.minecraftforge.net>.
+2. Partir de la rama de la fase anterior (P1 parte de `main`): `git switch -c port/<versión>`.
+3. Tener instalado el JDK de la versión destino: 17 hasta 1.20.4, 21 desde 1.20.6 y 25 desde 26.1.
+4. Leer el primer error de compilación, no el último. Los demás suelen venir de ese.
+
+## Cómo se hace una fase
+
+1. En `gradle.properties`, cambiar `minecraft_version`, `minecraft_version_range`,
+   `forge_version`, `forge_version_range`, `loader_version_range` y `mapping_version`. Tomar los
+   valores del MDK de esa versión, que trae los rangos correctos.
+2. Si el MDK trae otro `build.gradle` o una versión de ForgeGradle distinta, copiar su
+   estructura y volver a poner lo propio del mod (las corridas `run` y el `--quickPlay`, si se usa).
+3. `./gradlew build` y arreglar hasta que compile. Las clases puras (`*Calculator`, `PigPose`,
+   `PawStroke`, `LegFold`) casi no deberían romperse, y sus tests tienen que pasar sin tocarlos.
+4. Datos en `src/main/resources`: subir `pack_format` en `pack.mcmeta` y renombrar carpetas si la
+   versión lo pide (ver P3).
+5. Probar en el juego con la arena `tools/bntest` (ver su README): crías que maman, pastoreo,
+   embestida, echarse, chancho en el barro, agua turbia y clueca. Anotar en la bitácora qué se vio
+   y qué no.
+6. Actualizar PLAN, BITACORA y CHANGELOG en el mismo commit, y abrir el PR.
+
+## Partes del código que dependen de la versión
+
+Inventario hecho sobre la 1.20.1. Cuando una fase cambie algo de esto, actualizar la tabla.
+
+| Parte | Archivos | Por qué se rompe |
+|---|---|---|
+| Red | `ModMessages` | Usa `SimpleChannel` de Forge, que cambia en 1.20.2+ y no existe en NeoForge ni Fabric. |
+| Datos del animal | `AnimalState` | Guarda todo en `getPersistentData()`. NeoForge recomienda attachments y Fabric no tiene `getPersistentData`: usar la Data Attachment API de Fabric. |
+| Datos del nivel | `PastureData`, `WallowData` | `SavedData` con `CompoundTag`. Cambia la firma de carga en 1.20.2 (`SavedData.Factory`) y el NBT en 1.21.5. |
+| Render | `Posed*Model`, `Posed*Renderer`, `MudLayer`, `LegFold`, `ClientRenderEvents`, `BabyNeedsClient` | Desde 1.21.2 los renderers trabajan sobre `EntityRenderState`, no sobre la entidad. Es la parte más cara de portar. |
+| Agua turbia | `MurkyWaterRendering`, `MuddyWater` | Lee por reflexión el campo privado `FluidType.renderProperties` de Forge. Si falla, el agua se ve limpia y nada se rompe. NeoForge y Fabric piden otra forma (en Fabric, `FluidRenderHandler`). |
+| Eventos | `AnimalEvents`, `Motherhood`, `Brooding`, `ClientRenderEvents` | `LivingHurtEvent`, `LivingAttackEvent`, `LivingTickEvent`, `TickEvent.*`, `EntityEvent.Size`, `BabyEntitySpawnEvent` y otros. NeoForge los renombra o divide; Fabric no tiene casi ninguno (usar Fabric API o mixins). |
+| Daño y entidades | `AnimalEvents`, `Brooding`, `Motherhood`, `RamGoal`, `ScavengeGoal` | `hurt(...)` pasa a `hurtServer(ServerLevel, ...)` y la creación de entidades pide un motivo de spawn (1.21.2+). |
+| Config | `Config` | `ForgeConfigSpec`. NeoForge tiene `ModConfigSpec`; en Fabric, Forge Config API Port. |
+| Metadatos | `src/main/templates/META-INF/mods.toml` | NeoForge usa `neoforge.mods.toml`; Fabric, `fabric.mod.json`. |
+| Recursos | `data/babyneeds/loot_tables`, `data/minecraft/tags` | En 1.21 las carpetas pasan a singular: `loot_table`, `tags/block`, `tags/item`, `tags/entity_type`. |
+| Access transformer | `META-INF/accesstransformer.cfg` | Está vacío. Se puede borrar antes de portar. |
+
+Lo que no depende de la versión: las clases `*Calculator`, `GrowthStage`, `PigPose`, `PawStroke`
+y sus tests. En P7 son lo primero que va al módulo común.
+
+## Notas por fase
+
+**P1, Forge 1.20.4.** Red: pasar `ModMessages` al `ChannelBuilder` nuevo de Forge. `SavedData`
+se carga con `SavedData.Factory`.
+
+**P2, Forge 1.20.6.** Java 21. El mod no guarda datos en ítems, así que los componentes de ítem
+no deberían afectarlo. Revisar `defineSynchedData` si algún renderer o modelo lo toca.
+
+**P3, Forge 1.21.1.** Se publica. `new ResourceLocation(...)` (3 usos) pasa a
+`ResourceLocation.fromNamespaceAndPath` o `ResourceLocation.withDefaultNamespace`. Renombrar las
+carpetas de datos a singular. Revisar `LootCalculator` y la tabla de loot propia.
+
+**P4, Forge 1.21.4.** Rehacer el cliente sobre `EntityRenderState`: cada `Posed*Renderer` crea su
+estado, copia ahí la pose, la etapa y el lado de echarse, y el modelo lee solo el estado. Probar
+cada pose con `/babyneeds pose` y el editor de `tools/poses`. En el servidor, `hurtServer` y los
+cambios de creación de entidades.
+
+**P5, Forge 1.21.5 a 1.21.11.** La vaca, el chancho y la gallina tienen variantes cálida y fría con
+modelos propios: cada modelo necesita su pose, y `LegFold` depende de la geometría de las patas.
+`CompoundTag.getX` devuelve `Optional`. Desde 1.21.6 el guardado de entidades usa
+`ValueInput`/`ValueOutput`. En 1.21.9 el render pasa a nodos de envío. Ver hasta qué versión
+llega Forge.
+
+**P6, 26.1.x.** Se publica. Java 25 y juego sin ofuscar: se dejan los mappings. Si Forge no está,
+hacer esta fase en NeoForge junto con P7.
+
+**P7, NeoForge.** Primero, probar si el jar de Forge 1.20.1 carga en NeoForge 1.20.1. Si carga,
+no hace falta un port para esa versión. Para 1.21.1 y la última, separar el proyecto en `common`
+y un módulo por loader (plantilla MultiLoader-Template o Architectury). Elegir la herramienta
+cuando se empiece, comparando cuál sigue mantenida.
+
+**P8, Fabric.** Sobre el mismo `common`. Ver en la tabla de arriba qué falta en Fabric: eventos,
+datos del animal, red, config y agua turbia.
+
+## Al publicar
+
+- Subir `mod_version` en `gradle.properties` y anotar la versión de Minecraft y el loader en
+  `CHANGELOG.md`.
+- Cuando salga el primer port a NeoForge o Fabric, sacar del changelog la línea que dice que
+  se está trabajando en él.
