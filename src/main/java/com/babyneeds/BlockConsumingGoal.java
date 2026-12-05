@@ -87,6 +87,11 @@ public abstract class BlockConsumingGoal extends Goal {
         return REACH_SQ;
     }
 
+    /** How many blocks above its feet it looks for food. A camel reaches the top of a cactus. */
+    protected int scanAbove() {
+        return 1;
+    }
+
     protected int searchRadius() {
         return species.grazeRadius();
     }
@@ -237,7 +242,11 @@ public abstract class BlockConsumingGoal extends Goal {
             for (BlockPos spot : standingSpotsFor(candidate)) {
                 if (checks++ >= MAX_PATH_CHECKS) return null;
 
-                Path candidatePath = animal.getNavigation().createPath(spot, 0);
+                // A wide animal cannot stand right against a cactus or a fence post: its body would be
+                // inside it, so no path ever reaches that block. Arriving next to it is good enough;
+                // reach decides whether the mouth gets there.
+                int accuracy = animal.getBbWidth() > 1.0f ? 1 : 0;
+                Path candidatePath = animal.getNavigation().createPath(spot, accuracy);
                 if (candidatePath == null || !candidatePath.canReach()) continue;
 
                 this.path = candidatePath;
@@ -297,7 +306,7 @@ public abstract class BlockConsumingGoal extends Goal {
         // Everything close by, exhaustively: in a stripped pen the last few mouthfuls are what matter.
         for (int dx = -CLOSE_SCAN_RADIUS; dx <= CLOSE_SCAN_RADIUS; dx++) {
             for (int dz = -CLOSE_SCAN_RADIUS; dz <= CLOSE_SCAN_RADIUS; dz++) {
-                for (int dy = -2; dy <= 1; dy++) {
+                for (int dy = -2; dy <= scanAbove(); dy++) {
                     BlockPos pos = origin.offset(dx, dy, dz);
                     if (isTargetAt(pos, level.getBlockState(pos))) {
                         found.add(pos.immutable());
@@ -313,7 +322,7 @@ public abstract class BlockConsumingGoal extends Goal {
         for (int i = 0; i < FAR_SCAN_SAMPLES; i++) {
             BlockPos pos = origin.offset(
                     random.nextInt(radius * 2 + 1) - radius,
-                    random.nextInt(5) - 2,
+                    random.nextInt(3 + scanAbove()) - 2,
                     random.nextInt(radius * 2 + 1) - radius);
             if (isTargetAt(pos, level.getBlockState(pos))) {
                 found.add(pos.immutable());

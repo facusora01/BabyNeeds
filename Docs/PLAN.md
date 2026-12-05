@@ -15,7 +15,6 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 |---|---|---|---|
 | 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
-| 8 | alta | Reprobar en el juego los arreglos del 2026-12-05 | En la arena (`/function bntest:setup`, ver BITACORA): lobo atacando lo que golpea el dueño; revolcón del chancho de flanco a flanco (`animation.wallowRollAngle` 90, se ajusta en vivo); gallinas cruzadas con semillas que se ponen cluecas en vez de tener el pollito al toque; camello comiendo la punta de cactus de 2 y 3; bebé ajolote siguiendo a la madre a paso normal; comida de la mano rechazada si está lleno y que no haga pasar etapas; manada que huye al golpear a uno y no vuelve por la comida durante 1 min; vaca, oveja (con lana) y cabra echadas con las patas plegadas, también sobre vidrio, y la oveja esquilada. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
 ## Hecho
@@ -121,7 +120,9 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
   entera de más.
 - La cría de ajolote sigue a la madre a paso de nado vanilla (su velocidad base es 5 veces la de una
   vaca).
-- El camello alcanza la punta del cactus parado en el piso al lado de la columna.
+- El camello alcanza la punta del cactus parado en el piso al lado de la columna: busca comida hasta
+  2 bloques arriba de sus patas, llega a 3 bloques con el cuello, y como es ancho su camino termina a
+  un bloque del lugar (pegado a la columna no entra).
 - Capa de barro sobre el chancho, que se seca o se lava en agua limpia.
 - Comer: la oveja recupera su animación vanilla; el resto baja la cabeza.
 - Vaca: retrocede, prepara la embestida y el golpe se ve.
@@ -169,6 +170,10 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 ### Documentación
 - README raíz al día: gallinas, regeneración del pasto, el cerdo que afloja la tierra infértil y
   la embestida por especie.
+
+### Pruebas en el juego
+- Todo el #8 probado en el juego el 2026-12-05, primero por Facu y después los arreglos por Claude
+  con la arena `tools/bntest`.
 
 ### Herramientas
 - Comandos `/babyneeds info | stage | feed | drain | uninstall`.

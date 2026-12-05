@@ -41,7 +41,13 @@ public class BrowseGoal extends BlockConsumingGoal {
     /** A camel is tall and its neck is long: it eats the top of a cactus from beside it. */
     @Override
     protected double reachSq() {
-        return 6.0;
+        // A long neck: the top of a three-block cactus from beside it, standing off its spines.
+        return 9.0;
+    }
+
+    @Override
+    protected int scanAbove() {
+        return 2;
     }
 
     @Override

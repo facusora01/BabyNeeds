@@ -1,0 +1,1 @@
+tellraw @a ["[T8 mano] etapa ",{"nbt":"ForgeData.BabyNeeds.Stage","entity":"@e[tag=handcalf]"}," nutricion ",{"nbt":"ForgeData.BabyNeeds.Nutrition","entity":"@e[tag=handcalf]"}," progreso ",{"nbt":"ForgeData.BabyNeeds.Progress","entity":"@e[tag=handcalf]"}]

@@ -3,6 +3,34 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-05: los arreglos, probados en el juego
+
+**Cómo.** Claude manejó el cliente solo: lo lanzó directo al mundo `Test` (argumento
+`--quickPlaySingleplayer` puesto en `build.gradle` solo para la sesión, no commiteado), tipeó
+comandos pegándolos en el chat, leyó los resultados en `run/logs/latest.log` y sacó capturas con F2.
+Un servidor dedicado manejado por RCON quedó descartado porque pedía aceptar el EULA. El datapack de
+pruebas quedó en `tools/bntest` (ver su README).
+
+**Resultados**
+- Lobo: mató al conejo que lastimó a su dueño. Anda.
+- Gallina cruzada: no hubo pollito al instante, se puso clueca y a los 30 s nacieron 2. Anda.
+- Ajolote: la cría sigue a la madre a ~3 bloques/s, el mismo ritmo al que nadan las madres. Anda.
+- Manada: 4 vacas pegadas al trigo; a los 3 s del golpe quedaba 1 cerca y después ninguna durante 40 s.
+  Anda.
+- Comer de la mano: el ternero comió hasta llenarse, después "It is not hungry", y siguió destetado
+  con 12,5 de 96 de progreso. Anda.
+- Echarse: vaca, oveja, cabra, mooshroom y ternero con las patas plegadas; desde abajo del vidrio ya
+  no atraviesan el suelo. Anda.
+- Revolcón: va y viene de flanco a flanco, unos ±70-90°, sin vueltas completas. Anda.
+- Camello: **seguía sin comer puntas.** Tres causas: no buscaba 2 bloques arriba de sus patas (la punta
+  de un cactus de 3), el alcance era corto, y con 1,7 de ancho ningún camino llega pegado a la columna.
+  Arreglado en `BlockConsumingGoal` y `BrowseGoal`; después comió dos puntas en un minuto.
+- De paso: el camello salta un cerco de un bloque (sube escalones de 1,5). La arena le pone doble
+  cerco a su corral.
+
+**Por dónde seguir.** No queda nada de prioridad alta. Pendientes: #3 (patas de caballo y llama), #6
+(tercera tanda de especies) y #9 (miedo de la cabra).
+
 ## 2026-12-05: primera prueba en el juego y sus arreglos
 
 **Entorno de prueba.** Datapack `bntest` en el mundo llano `run/saves/Test` (no está en git, `run/` se
