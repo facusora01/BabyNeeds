@@ -16,7 +16,9 @@ después portar a NeoForge y Fabric.
 disponibles. No está confirmado que Forge llegue a 26.1 ni hasta qué 1.21.x llega: verificarlo al
 empezar P5 y P6.
 
-**Seguir por.** P1 (Forge 1.20.4) en una rama `port/1.20.4`, cuando Facu quiera empezar.
+**Guía.** `Docs/PORTS.md` tiene el paso a paso de cada fase y el inventario de lo que depende de la versión (red, datos del animal, render, agua turbia, eventos, config, recursos).
+
+**Seguir por.** P1 (Forge 1.20.4) en una rama `port/1.20.4`, cuando Facu quiera empezar. Leer antes `Docs/PORTS.md`.
 
 ## 2026-12-05: echarse de costado, con un editor de patas
 
