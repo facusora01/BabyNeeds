@@ -3,6 +3,33 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-05: echarse de costado, con un editor de patas
+
+**Qué.** Facu marcó que la pose de echarse estaba mal: con las cuatro patas plegadas derechas bajo
+el cuerpo, la vaca quedaba sentada como un gato. Una vaca se echa sobre el pecho pero volcada a un
+flanco, con las delanteras plegadas y las traseras afuera, hacia el otro lado.
+
+- `tools/poses/index.html`: editor 3D con los cubos y pivotes vanilla de vaca y oveja. Cada pata
+  tiene giros X/Y/Z y movimiento del pivote; el cuerpo, hundirse, inclinarse y correrse; la cabeza,
+  giros X/Z. Exporta un JSON. Publicado como artefacto para que Facu armara la pose.
+- Facu armó la pose (inclinación de 11°, hundir 11 px) y quedó en `LegFold.LEFT_ON_TOP`.
+- `LegFold.apply` escribe xRot, yRot, zRot y pivote de cada pata y el giro de la cabeza, todo cada
+  frame porque los modelos se comparten. El flanco se sortea con `LyingSide`, como los chanchos; del
+  otro flanco, la misma pose en espejo.
+- `ClientRenderEvents.applyBedded` inclina el cuerpo de vaca, oveja y cabra sobre un eje a lo largo
+  del lomo, a 6/16 del suelo. Vaca y oveja se hunden 11/16 en vez de 10/16.
+
+**Probado.** Compila y pasan los tests. **No se vio en el juego todavía.** La pose se armó con la
+vaca: la oveja y la cabra usan los mismos valores y pueden necesitar retoques.
+
+**Además.** PR #1 mergeado a `main`. Para el ícono quedó armado en el mundo `Test` un corral en
+100 -60 101 con vaca, toro y ternero, y una cámara fija: un armor stand invisible con tag `cam`,
+seguido con `/spectate` para que el mouse no la mueva. La grabación quedó en pausa: hace falta la
+pantalla libre.
+
+**Seguir por.** Ver la pose en el juego (las dos variantes de flanco, ternero, oveja y cabra) y
+después grabar el GIF del ícono (pendiente #10).
+
 ## 2026-12-05: los arreglos, probados en el juego
 
 **Cómo.** Claude manejó el cliente solo: lo lanzó directo al mundo `Test` (argumento

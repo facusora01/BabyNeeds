@@ -28,6 +28,9 @@ public class ClientRenderEvents {
     /** Nose to the ground. Vanilla clamps a mob's own look to 40 degrees, which is not enough. */
     private static final float HEAD_DOWN_ANGLE = 62.0f;
 
+    /** A lying cow tips onto its flank about an axis this high off the ground, in blocks. */
+    private static final double BEDDED_ROLL_HEIGHT = 6.0 / 16.0;
+
     @SubscribeEvent
     static void onRenderPre(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity entity = event.getEntity();
@@ -75,7 +78,8 @@ public class ClientRenderEvents {
     }
 
     /**
-     * Down on its chest: the whole animal sinks so its folded legs rest on the ground. Done to the
+     * Down on its chest: the whole animal sinks so its folded legs rest on the ground, and a cow,
+     * a sheep or a goat tips onto one flank. Done to the
      * whole render rather than in the model so the sheep's wool and the mooshroom's mushrooms, which
      * are drawn by their own layers, go down with the body. The cow, the sheep and the goat fold
      * their legs in their models ({@link LegFold}).
@@ -83,13 +87,26 @@ public class ClientRenderEvents {
      * ponytail: the horse, the llama and the hen still sink with straight legs, which the ground
      * hides; on glass or a slab they show through. Fold them in their models if that matters.
      */
-    private static void applyBedded(PoseStack pose, LivingEntity entity, ClientStageCache.Entry entry) {
+    private static void applyBedded(PoseStack pose, LivingEntity entity, ClientStageCache.Entry entry,
+                                    float partialTick) {
         float bed = entry.bedProgress();
         if (bed <= 0.0f) return;
         Species species = AnimalState.speciesOf(entity);
         if (species == null) return;
-        double depth = species.beddedDepth() * (entity.isBaby() ? 0.5 : 1.0);
-        pose.translate(0.0, -depth * bed, 0.0);
+        double size = entity.isBaby() ? 0.5 : 1.0;
+        pose.translate(0.0, -species.beddedDepth() * size * bed, 0.0);
+        if (species != Species.COW && species != Species.SHEEP && species != Species.GOAT) return;
+
+        // Tipped onto the flank LegFold threw the hind legs away from, about an axis running the
+        // length of the body a little off the ground. Same forward-axis roll as a lying pig.
+        float roll = LyingSide.roll(LegFold.BODY_ROLL * bed, entry.poseStart());
+        double radians = Math.toRadians(Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot));
+        Quaternionf rotation = new Quaternionf().rotateAxis((float) Math.toRadians(roll),
+                -(float) Math.sin(radians), 0.0f, (float) Math.cos(radians));
+        double axisHeight = BEDDED_ROLL_HEIGHT * size;
+        pose.translate(0.0, axisHeight, 0.0);
+        pose.mulPose(rotation);
+        pose.translate(0.0, -axisHeight, 0.0);
     }
 
     /**
@@ -105,7 +122,7 @@ public class ClientRenderEvents {
         // Sitting is not here: it is posed part by part inside SittingPigModel, because tipping a
         // whole model back is what buried the hind legs and pointed the head at the sky. Only the
         // poses that really are a whole-body roll - lying and wallowing - are transforms.
-        applyBedded(pose, entity, entry);
+        applyBedded(pose, entity, entry, partialTick);
 
         float side = entry.sideProgress();
         if (side <= 0.0f) return;

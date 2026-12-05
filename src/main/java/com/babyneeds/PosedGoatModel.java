@@ -18,6 +18,6 @@ public class PosedGoatModel extends GoatModel<Goat> {
     public void setupAnim(Goat entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                           float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        LegFold.apply(rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg, LegFold.progress(entity));
+        LegFold.apply(entity, head, rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg);
     }
 }
