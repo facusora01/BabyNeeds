@@ -5,7 +5,7 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- Pose echada de costado (vaca, oveja, cabra): en código y compilada, falta verla en el juego.
+- Nada. Lo próximo sale de la tabla de pendientes.
 
 ## Pendiente
 
@@ -13,12 +13,18 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 10 | alta | Ícono del mod | GIF grabado en el juego (vaca con su ternero mamando) para la página del mod, y un frame en PNG como `logoFile` de `mods.toml`: la lista de mods de Forge no anima GIFs. |
 | 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
+| 11 | baja | Pose echada de la cabra | Vaca y oveja se vieron bien en el juego. La cabra usa la misma pose de costado y no se miró. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
 ## Hecho
+
+### Pose echada e ícono
+- Vaca, oveja y cabra se echan de costado: delanteras plegadas, traseras hacia un lado, cuerpo
+  inclinado 11°. El flanco se sortea por animal. La pose se arma con `tools/poses`.
+- Ícono: `Docs/icon.gif` (256 px, 40 frames, ~720 KB) para la página del mod, y `logo.png` como
+  `logoFile` en `mods.toml`.
 
 ### Especies
 - Vaca (y mooshroom), oveja, chancho, cabra y gallina.

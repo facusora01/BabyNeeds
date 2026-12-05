@@ -19,16 +19,26 @@ flanco, con las delanteras plegadas y las traseras afuera, hacia el otro lado.
 - `ClientRenderEvents.applyBedded` inclina el cuerpo de vaca, oveja y cabra sobre un eje a lo largo
   del lomo, a 6/16 del suelo. Vaca y oveja se hunden 11/16 en vez de 10/16.
 
-**Probado.** Compila y pasan los tests. **No se vio en el juego todavía.** La pose se armó con la
-vaca: la oveja y la cabra usan los mismos valores y pueden necesitar retoques.
+**Probado en el juego.** Vaca y oveja se echan inclinadas, con las traseras hacia un lado y la
+cabeza derecha; se vio la variante de los dos flancos. La cabra no se miró (pendiente #11).
 
-**Además.** PR #1 mergeado a `main`. Para el ícono quedó armado en el mundo `Test` un corral en
-100 -60 101 con vaca, toro y ternero, y una cámara fija: un armor stand invisible con tag `cam`,
-seguido con `/spectate` para que el mouse no la mueva. La grabación quedó en pausa: hace falta la
-pantalla libre.
+**Ícono.** Corral limpio en el mundo `Test`, en 200 -60 103. Vaca y oveja echadas con `NoAI`, y su
+ternero y cordero parados adelante. Un bloque de comandos mueve al jugador espectador en círculo
+cada tick (`tp ^ ^ ^ facing`). Se grabó la ventana a 10 fps con `ImageGrab`, se recortó y se armó
+el GIF con Pillow: `Docs/icon.gif`, y el primer frame como `src/main/resources/logo.png` (`logoFile`).
+Facu pidió que no faltaran las crías y que no se vieran experiencia ni pasto comido.
 
-**Seguir por.** Ver la pose en el juego (las dos variantes de flanco, ternero, oveja y cabra) y
-después grabar el GIF del ícono (pendiente #10).
+**Lecciones del manejo del cliente.**
+- El juego se pausa al perder el foco: F3+P lo desactiva (`pauseOnLostFocus:false` en `run/options.txt`).
+- Con la config de prueba, un animal con `NoAI` se muere de hambre en ~2 min: darle `/babyneeds feed`.
+- `/babyneeds pose` dura 30 s (600 ticks): reaplicarlo justo antes de grabar.
+- Pegar comandos con el portapapeles es frágil: si el foco se va a otra ventana, el comando se
+  pega ahí. Una vez terminó en el chat de Claude Code.
+
+**Estado del entorno.** `run/config` volvió a la config normal. La de prueba quedó guardada en
+`babyneeds-common.toml.test`. `build.gradle` sin el `--quickPlaySingleplayer`.
+
+**Seguir por.** Pendientes de prioridad baja en el PLAN.
 
 ## 2026-12-05: los arreglos, probados en el juego
 
