@@ -3,6 +3,22 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P5d, Forge 1.21.11
+
+**Qué.** Rama `port/1.21.11` desde `port/1.21.10`. ForgeGradle 6 no arma el entorno de 1.21.11
+("duplicate entry: mcp/client/Start.class"), así que el build pasó a ForgeGradle 7 y Gradle 9.3.1
+siguiendo el MDK. Vanilla movió muchas clases de paquete (animales, modelos, `Identifier`,
+`RenderTypes`) y cambió permisos de comandos y nombres de reglas de juego. Lo hice con un script
+que busca cada import roto en el jar de 1.21.11.
+
+**Probado.** Build y tests (el jar lleva `MixinConfigs` y `mods.toml`). Servidor dedicado con el
+mundo de 1.21.10: las reglas de juego se migraron solas; vaca, oveja y cabra echadas, chancho
+revolcándose.
+
+**No probado.** Agua turbia de cerca, embestida, clueca.
+
+**Sigue.** P6: 26.x (Java 25, juego sin ofuscar).
+
 ## 2026-12-08: P5c, Forge 1.21.10
 
 **Qué.** Rama `port/1.21.10` desde `port/1.21.8`. Render por nodos (`submit` en vez de `render`

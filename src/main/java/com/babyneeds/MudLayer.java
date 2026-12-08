@@ -3,12 +3,12 @@ package com.babyneeds;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
@@ -23,8 +23,8 @@ import net.minecraft.world.entity.Entity;
  */
 public class MudLayer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
 
-    private static final ResourceLocation PIG_TEXTURE =
-            ResourceLocation.withDefaultNamespace("textures/entity/pig/temperate_pig.png");
+    private static final Identifier PIG_TEXTURE =
+            Identifier.withDefaultNamespace("textures/entity/pig/temperate_pig.png");
     /** Wet silt: dark, desaturated brown. */
     private static final int RED = 87;
     private static final int GREEN = 66;
@@ -49,7 +49,7 @@ public class MudLayer<S extends LivingEntityRenderState, M extends EntityModel<?
         if (muddiness <= 0.02f) return;
 
         int alpha = Math.round(muddiness * MAX_ALPHA * 255.0f);
-        collector.submitModel(getParentModel(), state, pose, RenderType.entityTranslucent(PIG_TEXTURE),
+        collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(PIG_TEXTURE),
                 packedLight, OverlayTexture.NO_OVERLAY, ARGB.color(alpha, RED, GREEN, BLUE), null);
     }
 }

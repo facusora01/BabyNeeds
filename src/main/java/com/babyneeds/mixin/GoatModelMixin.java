@@ -1,7 +1,7 @@
 package com.babyneeds.mixin;
 
 import com.babyneeds.ModelPoses;
-import net.minecraft.client.model.GoatModel;
+import net.minecraft.client.model.animal.goat.GoatModel;
 import net.minecraft.client.model.QuadrupedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.GoatRenderState;

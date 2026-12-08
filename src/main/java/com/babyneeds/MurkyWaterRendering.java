@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.FogType;
@@ -147,7 +147,7 @@ public final class MurkyWaterRendering {
 
         /** How muddy the water is right where the camera's eyes are, or 0 if they are not in any. */
         private double murkAtCamera(Camera camera, ClientLevel level) {
-            BlockPos eye = BlockPos.containing(camera.getPosition());
+            BlockPos eye = BlockPos.containing(camera.position());
             if (!level.getFluidState(eye).is(net.minecraft.tags.FluidTags.WATER)) return 0.0;
             return MuddyWater.mudDensity(level, eye);
         }
@@ -155,47 +155,47 @@ public final class MurkyWaterRendering {
         // -------------------------------------------------------------- everything else, untouched
 
         @Override
-        public ResourceLocation getStillTexture() {
+        public Identifier getStillTexture() {
             return base.getStillTexture();
         }
 
         @Override
-        public ResourceLocation getFlowingTexture() {
+        public Identifier getFlowingTexture() {
             return base.getFlowingTexture();
         }
 
         @Override
-        public ResourceLocation getOverlayTexture() {
+        public Identifier getOverlayTexture() {
             return base.getOverlayTexture();
         }
 
         @Override
-        public ResourceLocation getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        public Identifier getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
             return base.getStillTexture(state, getter, pos);
         }
 
         @Override
-        public ResourceLocation getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        public Identifier getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
             return base.getFlowingTexture(state, getter, pos);
         }
 
         @Override
-        public ResourceLocation getOverlayTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        public Identifier getOverlayTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
             return base.getOverlayTexture(state, getter, pos);
         }
 
         @Override
-        public ResourceLocation getStillTexture(FluidStack stack) {
+        public Identifier getStillTexture(FluidStack stack) {
             return base.getStillTexture(stack);
         }
 
         @Override
-        public ResourceLocation getFlowingTexture(FluidStack stack) {
+        public Identifier getFlowingTexture(FluidStack stack) {
             return base.getFlowingTexture(stack);
         }
 
         @Override
-        public ResourceLocation getOverlayTexture(FluidStack stack) {
+        public Identifier getOverlayTexture(FluidStack stack) {
             return base.getOverlayTexture(stack);
         }
 
@@ -210,7 +210,7 @@ public final class MurkyWaterRendering {
         }
 
         @Override
-        public ResourceLocation getRenderOverlayTexture(Minecraft minecraft) {
+        public Identifier getRenderOverlayTexture(Minecraft minecraft) {
             return base.getRenderOverlayTexture(minecraft);
         }
 
