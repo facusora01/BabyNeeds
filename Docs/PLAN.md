@@ -13,9 +13,10 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. |
+| 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). En Modrinth y CurseForge. Falta armar las páginas (descripción, capturas, `Docs/icon.gif`), cerrar la fecha en `CHANGELOG.md` y subir el jar de `./gradlew build`. |
+| 11 | alta | Pose echada de la cabra | Vaca y oveja se vieron bien en el juego. En la prueba del servidor dedicado (2026-12-07) la cabra no se distinguió bien en las capturas: falta que Facu la mire. Se hace antes de P1. |
+| 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
-| 11 | baja | Pose echada de la cabra | Vaca y oveja se vieron bien en el juego. La cabra usa la misma pose de costado y no se miró. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
 ### Ports a otras versiones y loaders
@@ -40,9 +41,17 @@ Las intermedias se atraviesan para portar de a un salto de API por vez, pero no 
 | P8 | baja | Fabric | Sobre el mismo `common`. Lo que Forge da y Fabric no: eventos de entidades (mixins o Fabric API), config (`babyneeds-common.toml`, usar Forge Config API Port), red, `getPersistentData` (`AnimalState`, pasa a la Data Attachment API) y el agua turbia (`FluidRenderHandler`). |
 
 Antes de cada fase: correr los tests, probar en el juego con `tools/bntest` y anotar en la
-bitácora qué se vio y qué no.
+bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con la anterior sin
+perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Antes de los ports
+- Licencia LGPL-3.0 (`COPYING.LESSER` y `COPYING`), decisión de Facu. Se borró `TEMPLATE_LICENSE.txt`,
+  que era el MIT de la plantilla de NeoForged.
+- Fuera el `accesstransformer.cfg` vacío. El CI compila con JDK 17, el de 1.20.1.
+- Probado en servidor dedicado (2026-12-07): arranca sin errores del mod, un cliente entra, los
+  comandos andan y las poses de echarse llegan al cliente.
 
 ### Pose echada e ícono
 - Vaca, oveja y cabra se echan de costado: delanteras plegadas, traseras hacia un lado, cuerpo

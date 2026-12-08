@@ -373,16 +373,24 @@ version can carry over unchanged.
 
 v0.1.0 - first playable version. Known limits:
 
-- The four sizes are a render-time scale; hitboxes stay vanilla (baby-sized or adult-sized).
+- Horses and llamas lie down with straight legs that sink into the ground; seen from below (glass,
+  slabs) the legs show. Cows, sheep and goats fold theirs.
 - Sitting is posed part by part, which needs the model itself: BabyNeeds registers its own pig
   renderer (vanilla's, with the model swapped) because the render event fires before `setupAnim`
   writes the standing pose over anything set from outside. A mod that also replaces the pig renderer
   will conflict; a saddled pig keeps its saddle in the standing pose, since that is a separate model.
-- Lying and wallowing are still whole-body transforms, which is what they genuinely are.
+- The pig's lying and wallowing are whole-body transforms, which is what they genuinely are.
 - Vanilla grass spread speed is untouched. Rotation pressure comes from trampled ground compacting
   into coarse dirt instead, which needs no mixin. Slowing vanilla regrowth itself would.
-- Horses, llamas, rabbits and tamed animals still use vanilla growth.
+- Frogs, foxes, pandas, polar bears and bees still use vanilla growth. Parrots stay out: they do
+  not breed in vanilla.
 - A wallow's water is ordinary vanilla water; lava, farmland hydration, source forming and
   everything else reacts exactly as vanilla does, because it is vanilla water. Colouring it needs
   reflection into a private Forge field, so a second mod that recolours water will conflict, and a
   future Forge version could move the field - in which case water simply stops looking muddy.
+
+## License
+
+BabyNeeds is licensed under the GNU Lesser General Public License v3.0 (`COPYING.LESSER`, which
+builds on the GPL v3 in `COPYING`). You may include it in modpacks and redistribute it; changes to
+the mod itself must stay under the same license.
