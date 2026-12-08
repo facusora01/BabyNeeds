@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
@@ -34,8 +34,7 @@ public final class PastureRegrowth {
     }
 
     @SubscribeEvent
-    static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    static void onLevelTick(TickEvent.LevelTickEvent.Post event) {
         if (!(event.level instanceof ServerLevel level)) return;
         // Not gated on pasture.degradation: that switch is about compacting into coarse dirt. With it
         // off, grazed ground still has to come back, or every bite would leave bare dirt for good.

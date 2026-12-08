@@ -3,6 +3,21 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P5b, Forge 1.21.8
+
+**Qué.** Rama `port/1.21.8` desde `port/1.21.5`. Salteé 1.21.6 y 1.21.7: Forge solo tiene builds
+tempranos. El cambio grande es EventBus 7 (ver PLAN, Hecho, P5b): imports nuevos, `BusGroup`,
+cancelación devolviendo `true` y ticks en `.Post` porque los eventos ya no se heredan. La niebla
+del agua turbia usa `FogData`.
+
+**Probado.** Build y tests. Servidor dedicado con el mundo de 1.21.5 (respaldo en el scratchpad):
+vacas, ovejas y cabras echadas, chancho revolcándose. Ojo: las funciones de `bntest` que usan
+`@s` hay que correrlas por RCON con `execute as Developer at Developer run function ...`.
+
+**No probado.** Agua turbia de cerca, embestida, clueca.
+
+**Sigue.** 1.21.10/11 (render por nodos desde 1.21.9).
+
 ## 2026-12-08: P5a, Forge 1.21.5
 
 **Qué.** Rama `port/1.21.5`. NBT con `Optional` (defaults iguales a los de antes), `SavedDataType`

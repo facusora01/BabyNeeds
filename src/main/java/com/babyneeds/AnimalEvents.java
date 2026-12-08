@@ -47,8 +47,8 @@ import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
@@ -103,19 +103,18 @@ public class AnimalEvents {
      * the only one it can ever nurse from.
      */
     @SubscribeEvent
-    static void onBabySpawn(BabyEntitySpawnEvent event) {
-        if (Config.UNINSTALL_MODE.get()) return;
+    static boolean onBabySpawn(BabyEntitySpawnEvent event) {
+        if (Config.UNINSTALL_MODE.get()) return false;
         AgeableMob child = event.getChild();
-        if (child == null || child.level().isClientSide()) return;
-        if (!AnimalState.isSupported(child)) return;
+        if (child == null || child.level().isClientSide()) return false;
+        if (!AnimalState.isSupported(child)) return false;
 
         Animal mother = motherOf(event.getParentA(), event.getParentB());
         // A bred hen does not produce a chick on the spot: she goes broody, and her chicks hatch
         // under her when the clutch is done. Cancelling puts both parents on breeding cooldown.
         if (mother instanceof Chicken hen) {
-            event.setCanceled(true);
             Brooding.start(hen);
-            return;
+            return true;
         }
         AnimalState.initializeNewborn(child, mother);
         AnimalState.applyStageToAge(child, GrowthStage.BABY);
@@ -130,6 +129,7 @@ public class AnimalEvents {
                     Math.max(AnimalState.milk(mother), Config.SUCKLE_AMOUNT.get() * born));
             ModMessages.syncToTracking(mother);
         }
+        return false;
     }
 
     /**
@@ -405,7 +405,7 @@ public class AnimalEvents {
      * the real, thin carcass rather than a fat one. It also means the list we scale holds only the
      * animal's own vanilla loot - extra items other mods add later are theirs and are left alone.
      */
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = Priority.HIGHEST)
     static void onLivingDrops(LivingDropsEvent event) {
         if (Config.UNINSTALL_MODE.get()) return;
         if (!Config.CONDITION_AFFECTS_DROPS.get()) return;
@@ -632,8 +632,14 @@ public class AnimalEvents {
 
     // ------------------------------------------------------------------ player interaction
 
+    /** Cancelled whenever the handler claimed the click: {@link #cancel} marks it SUCCESS. */
     @SubscribeEvent
-    static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+    static boolean onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        handleEntityInteract(event);
+        return event.getCancellationResult() != InteractionResult.PASS;
+    }
+
+    private static void handleEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (Config.UNINSTALL_MODE.get()) return;
         if (!(event.getTarget() instanceof Animal animal) || !AnimalState.isSupported(animal)) return;
 
@@ -776,11 +782,9 @@ public class AnimalEvents {
 
     /** A camel's mouth and hide are made for the desert: cactus spines do not hurt it. */
     @SubscribeEvent
-    static void onCactus(LivingAttackEvent event) {
-        if (Config.UNINSTALL_MODE.get()) return;
-        if (event.getEntity() instanceof Camel && event.getSource().is(DamageTypes.CACTUS)) {
-            event.setCanceled(true);
-        }
+    static boolean onCactus(LivingAttackEvent event) {
+        if (Config.UNINSTALL_MODE.get()) return false;
+        return event.getEntity() instanceof Camel && event.getSource().is(DamageTypes.CACTUS);
     }
 
     /**
@@ -991,7 +995,6 @@ public class AnimalEvents {
     }
 
     private static void cancel(PlayerInteractEvent.EntityInteract event) {
-        event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
 

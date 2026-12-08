@@ -4,7 +4,7 @@ Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoFo
 Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
 cada una sin depender de la memoria de una sesión.
 
-Estado al 2026-12-08: P1 a P4 y 1.21.5 hechas (ramas `port/<versión>`). Sigue 1.21.6+.
+Estado al 2026-12-08: P1 a P4, 1.21.5 y 1.21.8 hechas (ramas `port/<versión>`). Sigue 1.21.10/11.
 
 ## Antes de empezar cualquier fase
 

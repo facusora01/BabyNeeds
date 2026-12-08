@@ -3,7 +3,7 @@ package com.babyneeds;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -29,7 +29,7 @@ public class ModBlocks {
     public static final RegistryObject<Block> GRAZED_DIRT = BLOCKS.register("grazed_dirt",
             () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).setId(BLOCKS.key("grazed_dirt"))));
 
-    public static void register(IEventBus modEventBus) {
-        BLOCKS.register(modEventBus);
+    public static void register(BusGroup modBus) {
+        BLOCKS.register(modBus);
     }
 }

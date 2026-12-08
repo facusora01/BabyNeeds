@@ -3,6 +3,7 @@ package com.babyneeds;
 import java.lang.reflect.Field;
 
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -10,13 +11,13 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.FogParameters;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.FogType;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.fluids.FluidStack;
@@ -130,18 +131,18 @@ public final class MurkyWaterRendering {
         }
 
         @Override
-        public FogParameters modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance,
-                                             float partialTick, FogParameters fog) {
-            FogParameters clean = base.modifyFogRender(camera, mode, renderDistance, partialTick, fog);
+        public void modifyFogRender(Camera camera, FogType type, float renderDistance, FogData fog,
+                                    Vector4f color) {
+            base.modifyFogRender(camera, type, renderDistance, fog, color);
             ClientLevel level = Minecraft.getInstance().level;
             double density = level == null ? 0.0 : murkAtCamera(camera, level);
-            if (density <= 0.0) return clean;
+            if (density <= 0.0) return;
 
             // Silt closes in as it thickens: the edge of a wallow is merely dirty, the middle of one
             // is somewhere a pig can hide.
             float eased = (float) MudDensityCalculator.strength(density, MuddyWater.MURK_SATURATION);
-            return new FogParameters(-1.0f, clean.end() + (MUD_FOG_END - clean.end()) * eased,
-                    clean.shape(), clean.red(), clean.green(), clean.blue(), clean.alpha());
+            fog.environmentalStart = -1.0f;
+            fog.environmentalEnd += (MUD_FOG_END - fog.environmentalEnd) * eased;
         }
 
         /** How muddy the water is right where the camera's eyes are, or 0 if they are not in any. */
