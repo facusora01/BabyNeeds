@@ -38,7 +38,7 @@ public class BabyNeedsClient {
     /** Bolts the mud coating onto the pig renderer rather than replacing it. */
     @SubscribeEvent
     static void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        LivingEntityRenderer<Pig, EntityModel<Pig>> renderer = event.getRenderer(EntityType.PIG);
+        LivingEntityRenderer<Pig, EntityModel<Pig>> renderer = event.getEntityRenderer(EntityType.PIG);
         if (renderer == null) return;
         renderer.addLayer(new MudLayer<>(renderer));
     }

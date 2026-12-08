@@ -3,6 +3,20 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P3, Forge 1.21.1, publicada
+
+**Qué.** Rama `port/1.21.1` desde `port/1.20.6`. Forge 52.1.21. `ResourceLocation` nuevo, carpetas
+de datos en singular, colores ARGB en la lana y el barro, el modificador de escala con
+`ResourceLocation` y la arena `bntest` con `function/`.
+
+**Probado.** Build y tests. Servidor dedicado con el mundo de P2 (respaldo en el scratchpad): sin
+errores, el ternero pasó a destetado mientras tanto (escala 0.85), ovejas teñidas y `jeb_` con
+sus colores, vaca, oveja y cabra echadas, chancho con barro al lado de uno limpio.
+
+**Publicado.** Modrinth, versión `0.1.0+1.21.1` en el mismo proyecto. Tag `v0.1.0+1.21.1`.
+
+**Sigue.** P4 (1.21.4): el cliente pasa a `EntityRenderState`, el salto más grande.
+
 ## 2026-12-08: P2, Forge 1.20.6
 
 **Qué.** Rama `port/1.20.6` desde `port/1.20.4`. Forge 50.2.15, Java 21. Comida por componentes,

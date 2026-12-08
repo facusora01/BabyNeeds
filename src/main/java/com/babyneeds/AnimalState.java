@@ -1,12 +1,13 @@
 package com.babyneeds;
 
+import java.util.UUID;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import java.util.UUID;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -437,7 +438,8 @@ public final class AnimalState {
         applyStageScale(animal, stage);
     }
 
-    private static final UUID STAGE_SCALE_ID = UUID.fromString("5d6f0c2e-6a63-4b8e-9a43-1f0e2b7c9b11");
+    private static final ResourceLocation STAGE_SCALE_ID =
+            ResourceLocation.fromNamespaceAndPath(BabyNeeds.MODID, "stage_scale");
 
     /**
      * Sizes the animal for its stage through vanilla's scale attribute, which moves the model and
@@ -450,7 +452,7 @@ public final class AnimalState {
         if (stage.renderScale() == 1.0f) {
             scale.removeModifier(STAGE_SCALE_ID);
         } else {
-            scale.addOrUpdateTransientModifier(new AttributeModifier(STAGE_SCALE_ID, "babyneeds stage",
+            scale.addOrUpdateTransientModifier(new AttributeModifier(STAGE_SCALE_ID,
                     stage.renderScale() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }

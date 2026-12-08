@@ -13,7 +13,7 @@ import net.minecraftforge.network.SimpleChannel;
 
 public class ModMessages {
     public static final SimpleChannel INSTANCE = ChannelBuilder
-            .named(new ResourceLocation(BabyNeeds.MODID, "messages"))
+            .named(ResourceLocation.fromNamespaceAndPath(BabyNeeds.MODID, "messages"))
             .networkProtocolVersion(1)
             .simpleChannel();
 

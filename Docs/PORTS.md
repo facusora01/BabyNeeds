@@ -4,7 +4,8 @@ Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoFo
 Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
 cada una sin depender de la memoria de una sesión.
 
-Estado al 2026-12-08: P1 y P2 hechas (ramas `port/1.20.4` y `port/1.20.6`). Sigue P3.
+Estado al 2026-12-08: P1, P2 y P3 hechas (ramas `port/1.20.4`, `port/1.20.6` y `port/1.21.1`).
+Sigue P4.
 
 ## Antes de empezar cualquier fase
 
@@ -79,9 +80,12 @@ jar `*_mapped_official_*` en `~/.gradle/caches/forge_gradle/minecraft_user_repo`
 transitorio con UUID fijo; en 1.21 los modificadores pasan a usar `ResourceLocation`). Por RCON,
 `gamemode` a veces no responde: no mandarlo en la misma tanda.
 
-**P3, Forge 1.21.1.** Se publica. `new ResourceLocation(...)` (3 usos) pasa a
-`ResourceLocation.fromNamespaceAndPath` o `ResourceLocation.withDefaultNamespace`. Renombrar las
-carpetas de datos a singular. Revisar `LootCalculator` y la tabla de loot propia.
+**P3, Forge 1.21.1.** Hecha y publicada. `ResourceLocation.fromNamespaceAndPath` y
+`withDefaultNamespace`. Carpetas `loot_table` y `tags/block`. `renderToBuffer` y
+`coloredCutoutModelCopyLayerRender` toman el color como un `int` ARGB. `AttributeModifier` usa un
+`ResourceLocation` en vez de UUID. La arena de pruebas también cambia: `function/` en singular y
+`pack_format` 48; copiarla de nuevo a `run/world-server/datapacks/bntest`. Para mirar un chancho
+con barro sin esperar: `summon pig ... {ForgeData:{BabyNeeds:{Muddiness:1.0d}}}`.
 
 **P4, Forge 1.21.4.** Rehacer el cliente sobre `EntityRenderState`: cada `Posed*Renderer` crea su
 estado, copia ahí la pose, la etapa y el lado de echarse, y el modelo lee solo el estado. Probar

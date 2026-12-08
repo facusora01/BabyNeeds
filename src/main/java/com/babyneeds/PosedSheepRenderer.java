@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.SheepRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.entity.animal.Sheep;
 
@@ -32,7 +33,7 @@ public class PosedSheepRenderer extends SheepRenderer {
 
     /** Vanilla's SheepFurLayer, unchanged but for the model it draws. */
     private static class FurLayer extends RenderLayer<Sheep, SheepModel<Sheep>> {
-        private static final ResourceLocation FUR = new ResourceLocation("textures/entity/sheep/sheep_fur.png");
+        private static final ResourceLocation FUR = ResourceLocation.withDefaultNamespace("textures/entity/sheep/sheep_fur.png");
         private final PosedSheepFurModel model;
 
         FurLayer(RenderLayerParent<Sheep, SheepModel<Sheep>> parent, PosedSheepFurModel model) {
@@ -52,27 +53,22 @@ public class PosedSheepRenderer extends SheepRenderer {
                 model.setupAnim(sheep, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
                 VertexConsumer outline = buffers.getBuffer(RenderType.outline(FUR));
                 model.renderToBuffer(pose, outline, light, LivingEntityRenderer.getOverlayCoords(sheep, 0.0f),
-                        0.0f, 0.0f, 0.0f, 1.0f);
+                        0xFF000000);
                 return;
             }
 
-            float[] color;
+            int color;
             if (sheep.hasCustomName() && "jeb_".equals(sheep.getName().getString())) {
                 int step = sheep.tickCount / 25 + sheep.getId();
                 int colors = DyeColor.values().length;
                 float t = ((float) (sheep.tickCount % 25) + partialTick) / 25.0f;
-                float[] from = Sheep.getColorArray(DyeColor.byId(step % colors));
-                float[] to = Sheep.getColorArray(DyeColor.byId((step + 1) % colors));
-                color = new float[] {
-                        from[0] * (1.0f - t) + to[0] * t,
-                        from[1] * (1.0f - t) + to[1] * t,
-                        from[2] * (1.0f - t) + to[2] * t};
+                color = FastColor.ARGB32.lerp(t, Sheep.getColor(DyeColor.byId(step % colors)),
+                        Sheep.getColor(DyeColor.byId((step + 1) % colors)));
             } else {
-                color = Sheep.getColorArray(sheep.getColor());
+                color = Sheep.getColor(sheep.getColor());
             }
             coloredCutoutModelCopyLayerRender(getParentModel(), model, FUR, pose, buffers, light, sheep,
-                    limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, partialTick,
-                    color[0], color[1], color[2]);
+                    limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, partialTick, color);
         }
     }
 }
