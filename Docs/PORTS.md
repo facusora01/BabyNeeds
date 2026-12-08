@@ -4,8 +4,7 @@ Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoFo
 Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
 cada una sin depender de la memoria de una sesión.
 
-Estado al 2026-12-08: P1, P2 y P3 hechas (ramas `port/1.20.4`, `port/1.20.6` y `port/1.21.1`).
-Sigue P4.
+Estado al 2026-12-08: P1 a P4 hechas (ramas `port/<versión>`). Sigue P5.
 
 ## Antes de empezar cualquier fase
 
@@ -87,10 +86,15 @@ transitorio con UUID fijo; en 1.21 los modificadores pasan a usar `ResourceLocat
 `pack_format` 48; copiarla de nuevo a `run/world-server/datapacks/bntest`. Para mirar un chancho
 con barro sin esperar: `summon pig ... {ForgeData:{BabyNeeds:{Muddiness:1.0d}}}`.
 
-**P4, Forge 1.21.4.** Rehacer el cliente sobre `EntityRenderState`: cada `Posed*Renderer` crea su
-estado, copia ahí la pose, la etapa y el lado de echarse, y el modelo lee solo el estado. Probar
-cada pose con `/babyneeds pose` y el editor de `tools/poses`. En el servidor, `hurtServer` y los
-cambios de creación de entidades.
+**P4, Forge 1.21.4.** Hecha. Se resolvió con mixins y no con renderers propios: el estado de
+render no trae la entidad (`EntityRendererMixin` + `EntityRenderStateMixin` la guardan, se lee con
+`PosedState.entityOf`) y las poses van al final de `setupAnim` (`QuadrupedModelMixin` y los de
+oveja, lana y cabra, que llaman a `ModelPoses`). Desde 1.21.2 cada `setupAnim` resetea las partes,
+así que ya no hace falta devolverlas a su lugar. Los mixins se declaran con `MixinConfigs` en el
+manifiesto y `-mixin.config=babyneeds.mixins.json` en las corridas; `[[mixins]]` en `mods.toml`
+no anda en Forge. El servidor: `setId` en el bloque (si falta: "Block id not set"),
+`DataComponents.CONSUMABLE` para los efectos, `SoundEvents.X.value()`, `displayClientMessage`,
+`create(level, EntitySpawnReason)`, `server.schedule`. `hurt` sigue compilando en 1.21.4.
 
 **P5, Forge 1.21.5 a 1.21.11.** La vaca, el chancho y la gallina tienen variantes cálida y fría con
 modelos propios: cada modelo necesita su pose, y `LegFold` depende de la geometría de las patas.

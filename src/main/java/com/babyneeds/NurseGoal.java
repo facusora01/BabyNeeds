@@ -111,7 +111,7 @@ public class NurseGoal extends Goal {
         AnimalState.refreshLactation(mother);
         AnimalEvents.feedMilk(baby, drawn, AnimalState.stage(baby));
 
-        baby.playSound(SoundEvents.GENERIC_DRINK, 0.6f, 1.5f);
+        baby.playSound(SoundEvents.GENERIC_DRINK.value(), 0.6f, 1.5f);
         if (baby.level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                     baby.getX(), baby.getY(0.6), baby.getZ(), 4, 0.2, 0.2, 0.2, 0.0);

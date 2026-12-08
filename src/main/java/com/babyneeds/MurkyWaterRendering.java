@@ -4,15 +4,15 @@ import java.lang.reflect.Field;
 
 import org.joml.Vector3f;
 
-import com.mojang.blaze3d.shaders.FogShape;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.FogParameters;
 import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -130,24 +130,18 @@ public final class MurkyWaterRendering {
         }
 
         @Override
-        public void modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance,
-                                    float partialTick, float nearDistance, float farDistance,
-                                    FogShape shape) {
+        public FogParameters modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance,
+                                             float partialTick, FogParameters fog) {
+            FogParameters clean = base.modifyFogRender(camera, mode, renderDistance, partialTick, fog);
             ClientLevel level = Minecraft.getInstance().level;
             double density = level == null ? 0.0 : murkAtCamera(camera, level);
-            if (density <= 0.0) {
-                base.modifyFogRender(camera, mode, renderDistance, partialTick, nearDistance,
-                        farDistance, shape);
-                return;
-            }
+            if (density <= 0.0) return clean;
 
             // Silt closes in as it thickens: the edge of a wallow is merely dirty, the middle of one
             // is somewhere a pig can hide.
-            base.modifyFogRender(camera, mode, renderDistance, partialTick, nearDistance,
-                    farDistance, shape);
             float eased = (float) MudDensityCalculator.strength(density, MuddyWater.MURK_SATURATION);
-            RenderSystem.setShaderFogStart(-1.0f);
-            RenderSystem.setShaderFogEnd(farDistance + (MUD_FOG_END - farDistance) * eased);
+            return new FogParameters(-1.0f, clean.end() + (MUD_FOG_END - clean.end()) * eased,
+                    clean.shape(), clean.red(), clean.green(), clean.blue(), clean.alpha());
         }
 
         /** How muddy the water is right where the camera's eyes are, or 0 if they are not in any. */
@@ -220,8 +214,8 @@ public final class MurkyWaterRendering {
         }
 
         @Override
-        public void renderOverlay(Minecraft minecraft, PoseStack poseStack) {
-            base.renderOverlay(minecraft, poseStack);
+        public void renderOverlay(Minecraft minecraft, PoseStack poseStack, MultiBufferSource buffers) {
+            base.renderOverlay(minecraft, poseStack, buffers);
         }
     }
 }

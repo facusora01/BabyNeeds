@@ -32,9 +32,10 @@ import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -859,9 +860,12 @@ public class AnimalEvents {
         FoodProperties food = stack.get(DataComponents.FOOD);
         if (food == null) return;
 
-        for (FoodProperties.PossibleEffect effect : food.effects()) {
-            if (animal.getRandom().nextFloat() >= effect.probability()) continue;
-            animal.addEffect(new MobEffectInstance(effect.effect()));
+        // Since 1.21.2 the effects belong to the consumable, not the food. Applied the way eating
+        // applies them, chances and all.
+        Consumable consumable = stack.get(DataComponents.CONSUMABLE);
+        if (consumable == null) return;
+        for (ConsumeEffect effect : consumable.onConsumeEffects()) {
+            effect.apply(animal.level(), stack, animal);
         }
     }
 
@@ -894,7 +898,7 @@ public class AnimalEvents {
         double amount = Config.SUCKLE_AMOUNT.get();
         feedMilk(animal, amount, stage);
         eatEffects(animal, ParticleTypes.HAPPY_VILLAGER);
-        animal.playSound(SoundEvents.GENERIC_DRINK, 0.8f, 1.4f);
+        animal.playSound(SoundEvents.GENERIC_DRINK.value(), 0.8f, 1.4f);
 
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
@@ -931,7 +935,7 @@ public class AnimalEvents {
             server.sendParticles(particle, animal.getX(), animal.getY(0.6), animal.getZ(),
                     5, 0.3, 0.3, 0.3, 0.0);
         }
-        animal.playSound(SoundEvents.GENERIC_EAT, 0.6f, 1.2f);
+        animal.playSound(SoundEvents.GENERIC_EAT.value(), 0.6f, 1.2f);
     }
 
     static void sendStatus(Player player, Animal animal) {
@@ -951,15 +955,15 @@ public class AnimalEvents {
                 : Component.translatable("babyneeds.status.line_dry",
                         animal.getType().getDescription(), stageName,
                         (int) Math.round(AnimalState.nutrition(animal)));
-        player.sendSystemMessage(line.copy().withStyle(ChatFormatting.AQUA));
+        tell(player, line.copy().withStyle(ChatFormatting.AQUA));
 
         if (AnimalState.isLactating(animal)) {
-            player.sendSystemMessage(Component.translatable("babyneeds.status.lactating")
+            tell(player, Component.translatable("babyneeds.status.lactating")
                     .withStyle(ChatFormatting.GRAY));
             // Who she owes milk to, and whether she is free to go down for them. Without these two
             // numbers a sow standing next to a hungry piglet is unreadable: there is no way to tell
             // a stranger's litter from her own, or a refusal from a mod that has stopped working.
-            player.sendSystemMessage(Component.translatable("babyneeds.status.dependents",
+            tell(player, Component.translatable("babyneeds.status.dependents",
                             AnimalState.dependents(animal),
                             AnimalState.lieCooldown(animal) / 20)
                     .withStyle(ChatFormatting.GRAY));
@@ -967,7 +971,7 @@ public class AnimalEvents {
         if (GrowthCalculator.acceptsMilk(stage, species)) {
             Animal mother = AnimalState.findMother(animal);
             String key = mother != null ? "babyneeds.status.mother" : "babyneeds.status.orphan";
-            player.sendSystemMessage(Component.translatable(key,
+            tell(player, Component.translatable(key,
                             AnimalState.askCooldown(animal) / 20)
                     .withStyle(mother != null ? ChatFormatting.GRAY : ChatFormatting.YELLOW));
         }
@@ -977,13 +981,13 @@ public class AnimalEvents {
             int fed = required <= 0 ? 100
                     : (int) Math.round(100.0 * AnimalState.progress(animal) / required);
 
-            player.sendSystemMessage(Component.translatable("babyneeds.status.growth", Math.min(100, fed))
+            tell(player, Component.translatable("babyneeds.status.growth", Math.min(100, fed))
                     .withStyle(ChatFormatting.GRAY));
         }
     }
 
     private static void message(Player player, String key, ChatFormatting color) {
-        player.sendSystemMessage(Component.translatable(key).withStyle(color));
+        tell(player, Component.translatable(key).withStyle(color));
     }
 
     private static void cancel(PlayerInteractEvent.EntityInteract event) {
@@ -998,5 +1002,9 @@ public class AnimalEvents {
         AnimalState.clear(animal);
         AnimalState.applyStageScale(animal, GrowthStage.ADULT);
         animal.setAge(stage == GrowthStage.ADULT ? 0 : -24000);
+    }
+
+    private static void tell(Player player, Component line) {
+        player.displayClientMessage(line, false);
     }
 }

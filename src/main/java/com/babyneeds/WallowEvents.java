@@ -63,7 +63,7 @@ public class WallowEvents {
         if (!(levelAccessor instanceof ServerLevel level)) return;
 
         MinecraftServer server = level.getServer();
-        server.tell(new TickTask(server.getTickCount() + 1,
+        server.schedule(new TickTask(server.getTickCount() + 1,
                 () -> MuddyWater.updateArea(level, pos, UPDATE_RADIUS)));
     }
 }

@@ -375,10 +375,9 @@ v0.1.0 - first playable version. Known limits:
 
 - Horses and llamas lie down with straight legs that sink into the ground; seen from below (glass,
   slabs) the legs show. Cows, sheep and goats fold theirs.
-- Sitting is posed part by part, which needs the model itself: BabyNeeds registers its own pig
-  renderer (vanilla's, with the model swapped) because the render event fires before `setupAnim`
-  writes the standing pose over anything set from outside. A mod that also replaces the pig renderer
-  will conflict; a saddled pig keeps its saddle in the standing pose, since that is a separate model.
+- Sitting is posed part by part, inside the model: a small mixin poses the parts once vanilla's
+  `setupAnim` is done. A saddled pig keeps its saddle in the standing pose, since that is a
+  separate model.
 - The pig's lying and wallowing are whole-body transforms, which is what they genuinely are.
 - Vanilla grass spread speed is untouched. Rotation pressure comes from trampled ground compacting
   into coarse dirt instead, which needs no mixin. Slowing vanilla regrowth itself would.

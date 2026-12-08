@@ -20,6 +20,8 @@ la cría depende de la madre, la madre del pasto, y el pasto de cuántos animale
 - **El pasto comido es un bloque propio (`grazed_dirt`).** Vanilla elige dónde propagar el pasto
   comparando contra `Blocks.DIRT` por identidad, así que un bloque distinto no se repone solo y
   el campo no parpadea.
-- **Las poses son del modelo, no de la entidad entera.** El chancho usa su propio renderer
-  (`PosedPigRenderer`) porque el evento de render llega antes de que `setupAnim` pise la pose.
-  El servidor solo manda la pose objetivo; el cliente interpola.
+- **Las poses son del modelo, no de la entidad entera.** Desde 1.21.4 se aplican con mixins al
+  final de `setupAnim` (`mixin/`, `ModelPoses`), porque vanilla resetea las partes al principio y
+  pisaría cualquier cosa puesta antes. Otro mixin guarda la entidad en el estado de render, que
+  desde 1.21.2 no la trae. En 1.20.1 era un renderer propio por especie. El servidor solo manda la
+  pose objetivo; el cliente interpola.

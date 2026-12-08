@@ -10,8 +10,9 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.Entity;
 
 /**
  * The mud a pig picks up from rolling in a wallow. Rather than shipping a second skin, this draws
@@ -21,7 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
  * It fades as the pig dries off and washes away in clean water, so the coating is a live readout of
  * what the animal has been doing rather than a permanent skin swap.
  */
-public class MudLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
+public class MudLayer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
 
     private static final ResourceLocation PIG_TEXTURE =
             ResourceLocation.withDefaultNamespace("textures/entity/pig/pig.png");
@@ -32,15 +33,15 @@ public class MudLayer<T extends LivingEntity, M extends EntityModel<T>> extends 
     /** Never fully opaque - some of the animal underneath should always show through. */
     private static final float MAX_ALPHA = 0.85f;
 
-    public MudLayer(RenderLayerParent<T, M> parent) {
+    public MudLayer(RenderLayerParent<S, M> parent) {
         super(parent);
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffer, int packedLight, T entity,
-                       float limbSwing, float limbSwingAmount, float partialTick,
-                       float ageInTicks, float netHeadYaw, float headPitch) {
-        if (entity.isInvisible()) return;
+    public void render(PoseStack pose, MultiBufferSource buffer, int packedLight, S state,
+                       float yRot, float xRot) {
+        Entity entity = PosedState.entityOf(state);
+        if (state.isInvisible || entity == null) return;
 
         ClientStageCache.Entry entry = ClientStageCache.peek(entity.getId());
         if (entry == null) return;
@@ -51,6 +52,6 @@ public class MudLayer<T extends LivingEntity, M extends EntityModel<T>> extends 
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(PIG_TEXTURE));
         int alpha = Math.round(muddiness * MAX_ALPHA * 255.0f);
         getParentModel().renderToBuffer(pose, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                FastColor.ARGB32.color(alpha, RED, GREEN, BLUE));
+                ARGB.color(alpha, RED, GREEN, BLUE));
     }
 }
