@@ -25,7 +25,7 @@ import net.minecraft.world.entity.Entity;
 public class MudLayer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
 
     private static final ResourceLocation PIG_TEXTURE =
-            ResourceLocation.withDefaultNamespace("textures/entity/pig/pig.png");
+            ResourceLocation.withDefaultNamespace("textures/entity/pig/temperate_pig.png");
     /** Wet silt: dark, desaturated brown. */
     private static final int RED = 87;
     private static final int GREEN = 66;
