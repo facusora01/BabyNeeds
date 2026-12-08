@@ -1,6 +1,6 @@
 # BabyNeeds test arena. Run standing on the ground of a flat world.
-gamerule doMobSpawning false
-gamerule doWeatherCycle false
+gamerule spawn_mobs false
+gamerule advance_weather false
 weather clear
 time set 1000
 execute positioned ~-2 ~-5 ~-3 run kill @e[type=!player,dx=74,dy=20,dz=56]

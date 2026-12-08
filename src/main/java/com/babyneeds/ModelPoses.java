@@ -1,7 +1,7 @@
 package com.babyneeds;
 
-import net.minecraft.client.model.CowModel;
-import net.minecraft.client.model.PigModel;
+import net.minecraft.client.model.animal.cow.CowModel;
+import net.minecraft.client.model.animal.pig.PigModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;

@@ -1,21 +1,12 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '6.+'
     id 'idea'
-}
-
-tasks.named('wrapper', Wrapper).configure {
-    distributionType = Wrapper.DistributionType.BIN
+    id 'net.minecraftforge.gradle' version '[7.0.3,8)'
 }
 
 version = mod_version
 group = mod_group_id
-
-repositories {
-    mavenCentral()
-    maven { url 'https://maven.minecraftforge.net' }
-}
 
 base {
     archivesName = mod_id
@@ -23,52 +14,38 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-// Forge 49+ loads the mod as a module, which needs classes and resources in one folder (from the MDK).
-sourceSets.each {
-    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
-    it.output.resourcesDir = dir
-    it.java.destinationDirectory = dir
-}
-
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
 
     runs {
         // Forge finds a mod's mixins in its jar manifest; a dev run has no jar, so it is told here.
         configureEach {
-            arg '-mixin.config=babyneeds.mixins.json'
+            workingDir = layout.projectDirectory.dir('run')
+            args '-mixin.config=babyneeds.mixins.json'
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.console.level', 'debug'
         }
 
-        client {
-            workingDirectory project.file('run')
-            ideaModule "${project.name}.main"
+        register('client') {
             args '--username=Developer'
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                babyneeds {
-                    source sourceSets.main
-                }
-            }
         }
 
-        server {
-            workingDirectory project.file('run')
-            ideaModule "${project.name}.main"
+        register('server') {
             args '--nogui'
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                babyneeds {
-                    source sourceSets.main
-                }
-            }
         }
     }
 }
 
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.5'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.mockito:mockito-core:5.2.0'

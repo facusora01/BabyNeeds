@@ -50,7 +50,7 @@ public class ModCommands {
 
         event.getDispatcher().register(
                 Commands.literal("babyneeds")
-                        .requires(source -> source.hasPermission(2))
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("info").executes(ctx -> info(ctx.getSource())))
                         .then(stage)
                         // Poses happen on their own schedule, which is no way to look at one: this

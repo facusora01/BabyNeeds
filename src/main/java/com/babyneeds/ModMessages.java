@@ -1,6 +1,6 @@
 package com.babyneeds;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
@@ -13,7 +13,7 @@ import net.minecraftforge.network.SimpleChannel;
 
 public class ModMessages {
     public static final SimpleChannel INSTANCE = ChannelBuilder
-            .named(ResourceLocation.fromNamespaceAndPath(BabyNeeds.MODID, "messages"))
+            .named(Identifier.fromNamespaceAndPath(BabyNeeds.MODID, "messages"))
             .networkProtocolVersion(1)
             .simpleChannel();
 

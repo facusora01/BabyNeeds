@@ -31,7 +31,7 @@ Las intermedias se atraviesan para portar de a un salto de API por vez, pero no 
 
 | Fase | Prioridad | Destino | Qué rompe (lo que hay que tocar en este mod) |
 |---|---|---|---|
-| P5 | alta | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
+| P5 | hecha | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
 | P6 | media | Última versión (26.1.x) | Java 25, juego sin ofuscar. Si Forge no la soporta, esta fase va directo en NeoForge y se suma a P7. Se publica. |
 | P7 | baja | NeoForge | Separar el código en `common` + un módulo por loader (plantilla MultiLoader o Architectury). Empezar por 1.21.1 y la última; 1.20.1 en NeoForge probablemente carga el jar de Forge (probarlo antes de portar). |
 | P8 | baja | Fabric | Sobre el mismo `common`. Lo que Forge da y Fabric no: eventos de entidades (mixins o Fabric API), config (`babyneeds-common.toml`, usar Forge Config API Port), red, `getPersistentData` (`AnimalState`, pasa a la Data Attachment API) y el agua turbia (`FluidRenderHandler`). |
@@ -41,6 +41,21 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### P5d: Forge 1.21.11 (rama `port/1.21.11`, no se publica)
+- Forge 61.2.5. ForgeGradle 6 ya no puede armar el entorno ("duplicate entry:
+  mcp/client/Start.class"): el build pasa a ForgeGradle 7 y Gradle 9.3.1, con el `build.gradle`
+  del MDK (corridas con `register`, `minecraft.dependency(...)`, repositorios de FG y
+  `merge-source-sets` en `gradle.properties` en lugar del bloque `sourceSets.each`). Se suma
+  `eventbus-validator` como en el MDK. `pack.mcmeta` en 94.
+- Vanilla reorganizó paquetes: animales en `animal.cow`, `animal.pig`, `animal.chicken`,
+  `animal.equine` (antes `horse`), etc.; modelos en `client.model.animal.*`;
+  `ResourceLocation` pasa a `Identifier`; `RenderType.entityTranslucent` a `RenderTypes`;
+  `Camera.getPosition()` a `position()`; permisos de comandos con
+  `Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)`.
+- Las reglas de juego cambiaron de nombre (`spawn_mobs`, `advance_weather`,
+  `send_command_feedback`): actualizado `tools/bntest`.
+- Probado en el juego con el mundo de 1.21.10: vaca, oveja y cabra echadas, chancho revolcándose.
 
 ### P5c: Forge 1.21.10 (rama `port/1.21.10`, no se publica)
 - Forge 60.1.18. ForgeGradle 6 sigue andando (el MDK trae FG 7 y Gradle 9; no hizo falta).
