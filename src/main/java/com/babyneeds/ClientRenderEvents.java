@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Quaternionf;
 
 import net.minecraft.util.Mth;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraftforge.api.distmarker.Dist;
@@ -12,15 +13,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Draws the four growth stages and the body poses. Vanilla gives us two model sizes (baby and
- * adult); scaling each of them down once more turns that into a four-step ramp, so a calf visibly
- * grows instead of popping from baby to adult.
+ * Draws the body poses and lowers the head. The size of each growth stage is not here: it is the
+ * scale attribute ({@link AnimalState#applyStageScale}), which vanilla applies itself.
  *
  * The poses are built out of transforms rather than model changes, because vanilla has no sitting or
  * lying pose for a farm animal. Two rules keep that from looking like a glitch: everything is eased
  * over about a second rather than switched, and <em>eating never rotates the body</em> - lowering the
  * head is done by driving the animal's own head pitch, which is the difference between an animal
- * grazing and an animal falling over. Hitboxes stay vanilla throughout: this is presentation only.
+ * grazing and an animal falling over. This is presentation only.
  */
 @Mod.EventBusSubscriber(modid = BabyNeeds.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ClientRenderEvents {
@@ -32,22 +32,25 @@ public class ClientRenderEvents {
     private static final double BEDDED_ROLL_HEIGHT = 6.0 / 16.0;
 
     @SubscribeEvent
-    static void onRenderPre(RenderLivingEvent.Pre<?, ?> event) {
-        LivingEntity entity = event.getEntity();
+    static void onRenderPre(RenderLivingEvent.Pre<?, ?, ?> event) {
+        LivingEntityRenderState state = event.getState();
+        if (!(PosedState.entityOf(state) instanceof LivingEntity entity)) return;
         ClientStageCache.Entry entry = ClientStageCache.get(entity.getId());
         if (entry == null) return;
 
-        applyHeadPitch(entity, entry);
+        applyHeadPitch(entity, state, entry);
 
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
 
-        applyBodyPose(pose, entity, entry, event.getPartialTick());
+        // ageInTicks is the tick count plus the partial tick.
+        applyBodyPose(pose, entity, state, entry, state.ageInTicks - entity.tickCount);
     }
 
     @SubscribeEvent
-    static void onRenderPost(RenderLivingEvent.Post<?, ?> event) {
-        if (ClientStageCache.peek(event.getEntity().getId()) == null) return;
+    static void onRenderPost(RenderLivingEvent.Post<?, ?, ?> event) {
+        if (!(PosedState.entityOf(event.getState()) instanceof LivingEntity entity)) return;
+        if (ClientStageCache.peek(entity.getId()) == null) return;
         event.getPoseStack().popPose();
     }
 
@@ -59,17 +62,15 @@ public class ClientRenderEvents {
      *
      * Sheep are left alone: they have a real eating animation in vanilla, and the goal fires it.
      */
-    private static void applyHeadPitch(LivingEntity entity, ClientStageCache.Entry entry) {
+    private static void applyHeadPitch(LivingEntity entity, LivingEntityRenderState state,
+                                       ClientStageCache.Entry entry) {
         if (entity instanceof Sheep) return;
 
         float headDown = entry.headDownProgress();
         if (headDown <= 0.0f && entry.pose() != PigPose.HEAD_DOWN) return;
 
-        float pitch = HEAD_DOWN_ANGLE * headDown;
-        // Both the current and previous pitch, so the renderer's own interpolation has nothing to
-        // fight with: the easing is already in headDown.
-        entity.xRotO = pitch;
-        entity.setXRot(pitch);
+        // Into the snapshot the model reads, already eased: headDown carries the easing.
+        state.xRot = HEAD_DOWN_ANGLE * headDown;
     }
 
     /**
@@ -82,8 +83,8 @@ public class ClientRenderEvents {
      * ponytail: the horse, the llama and the hen still sink with straight legs, which the ground
      * hides; on glass or a slab they show through. Fold them in their models if that matters.
      */
-    private static void applyBedded(PoseStack pose, LivingEntity entity, ClientStageCache.Entry entry,
-                                    float partialTick) {
+    private static void applyBedded(PoseStack pose, LivingEntity entity, LivingEntityRenderState state,
+                                    ClientStageCache.Entry entry) {
         float bed = entry.bedProgress();
         if (bed <= 0.0f) return;
         Species species = AnimalState.speciesOf(entity);
@@ -95,7 +96,7 @@ public class ClientRenderEvents {
         // Tipped onto the flank LegFold threw the hind legs away from, about an axis running the
         // length of the body a little off the ground. Same forward-axis roll as a lying pig.
         float roll = LyingSide.roll(LegFold.BODY_ROLL * bed, entry.poseStart());
-        double radians = Math.toRadians(Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot));
+        double radians = Math.toRadians(state.bodyRot);
         Quaternionf rotation = new Quaternionf().rotateAxis((float) Math.toRadians(roll),
                 -(float) Math.sin(radians), 0.0f, (float) Math.cos(radians));
         double axisHeight = BEDDED_ROLL_HEIGHT * size;
@@ -112,18 +113,17 @@ public class ClientRenderEvents {
      * every pig the same way in world space and any pig not facing due north or south ends up lying
      * diagonally.
      */
-    private static void applyBodyPose(PoseStack pose, LivingEntity entity,
+    private static void applyBodyPose(PoseStack pose, LivingEntity entity, LivingEntityRenderState state,
                                       ClientStageCache.Entry entry, float partialTick) {
         // Sitting is not here: it is posed part by part inside SittingPigModel, because tipping a
         // whole model back is what buried the hind legs and pointed the head at the sky. Only the
         // poses that really are a whole-body roll - lying and wallowing - are transforms.
-        applyBedded(pose, entity, entry, partialTick);
+        applyBedded(pose, entity, state, entry);
 
         float side = entry.sideProgress();
         if (side <= 0.0f) return;
 
-        float bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-        double radians = Math.toRadians(bodyYaw);
+        double radians = Math.toRadians(state.bodyRot);
         float forwardX = -(float) Math.sin(radians);
         float forwardZ = (float) Math.cos(radians);
 

@@ -3,6 +3,27 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P4, Forge 1.21.4
+
+**Qué.** Rama `port/1.21.4` desde `port/1.21.1`. El render cambió entero: los renderers dibujan
+desde un `EntityRenderState` sin la entidad, y vaca, chancho, oveja y cabra tienen modelos de cría
+aparte que el renderer guarda privados. Decidí (sin consultar, es técnico) usar mixins en vez de
+copiar cinco renderers de vanilla: seis mixins chicos, `PosedState` y `ModelPoses`. Se borraron
+los diez `Posed*`. Del lado servidor, una docena de cambios de API (ver PLAN, Hecho, P4).
+
+**Problemas.** "Block id not set" al registrar `grazed_dirt` (falta `setId`). Los mixins no se
+aplicaban con `[[mixins]]` en `mods.toml`: en Forge van en el manifiesto y en los argumentos de las
+corridas. El cliente se caía con `ClassCastException` a `PosedState` hasta eso.
+
+**Probado.** Build y tests. Servidor dedicado con el mundo de P3 (respaldo en el scratchpad):
+crías con su escala, vaca, oveja y cabra echadas, chancho con barro, sentado y acostado, vaca
+escarbando y con la cabeza baja.
+
+**No probado.** Embestida, clueca, agua turbia de cerca y crías de chancho sentadas (el modelo de
+cría es otro y los offsets de la pose están medidos en el adulto).
+
+**Sigue.** P5 (1.21.5 a 1.21.11).
+
 ## 2026-12-08: P3, Forge 1.21.1, publicada
 
 **Qué.** Rama `port/1.21.1` desde `port/1.20.6`. Forge 52.1.21. `ResourceLocation` nuevo, carpetas

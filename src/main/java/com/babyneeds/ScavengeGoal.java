@@ -93,7 +93,7 @@ public class ScavengeGoal extends Goal {
         AnimalEvents.feedNutrition(animal, food);
         AnimalEvents.addGrowth(animal, food, AnimalState.stage(animal));
         AnimalEvents.eatEffects(animal, net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER);
-        animal.playSound(SoundEvents.GENERIC_EAT, 0.7f, 1.1f);
+        animal.playSound(SoundEvents.GENERIC_EAT.value(), 0.7f, 1.1f);
     }
 
     private double nutritionOf(ItemStack stack) {

@@ -68,9 +68,9 @@ final class LegFold {
             leg.xRot = Mth.lerp(bed, leg.xRot, p[0] * DEG);
             leg.yRot = p[1] * DEG * side * bed;
             leg.zRot = p[2] * DEG * side * bed;
-            leg.x = rest.x + p[3] * side * bed;
-            leg.y = rest.y + p[4] * bed;
-            leg.z = rest.z + p[5] * bed;
+            leg.x = rest.x() + p[3] * side * bed;
+            leg.y = rest.y() + p[4] * bed;
+            leg.z = rest.z() + p[5] * bed;
         }
     }
 }

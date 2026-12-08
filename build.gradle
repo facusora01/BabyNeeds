@@ -34,6 +34,11 @@ minecraft {
     mappings channel: mapping_channel, version: mapping_version
 
     runs {
+        // Forge finds a mod's mixins in its jar manifest; a dev run has no jar, so it is told here.
+        configureEach {
+            arg '-mixin.config=babyneeds.mixins.json'
+        }
+
         client {
             workingDirectory project.file('run')
             ideaModule "${project.name}.main"
@@ -101,6 +106,10 @@ publishing {
             url "file://${project.projectDir}/repo"
         }
     }
+}
+
+tasks.named('jar', Jar) {
+    manifest.attributes('MixinConfigs': 'babyneeds.mixins.json')
 }
 
 tasks.withType(JavaCompile).configureEach {

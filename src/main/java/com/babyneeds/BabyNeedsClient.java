@@ -1,9 +1,7 @@
 package com.babyneeds;
 
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.PigRenderer;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Pig;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -21,24 +19,10 @@ public class BabyNeedsClient {
         BabyNeeds.LOGGER.info("BabyNeeds client setup complete.");
     }
 
-    /**
-     * Swaps in the pig renderer whose model can sit. Registered rather than patched: the only thing
-     * that changes is the model, and a sitting pose has to be applied from inside setupAnim because
-     * the render event fires before vanilla writes the standing one.
-     */
-    @SubscribeEvent
-    static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EntityType.PIG, PosedPigRenderer::new);
-        event.registerEntityRenderer(EntityType.COW, PosedCowRenderer::new);
-        event.registerEntityRenderer(EntityType.MOOSHROOM, PosedMooshroomRenderer::new);
-        event.registerEntityRenderer(EntityType.SHEEP, PosedSheepRenderer::new);
-        event.registerEntityRenderer(EntityType.GOAT, PosedGoatRenderer::new);
-    }
-
     /** Bolts the mud coating onto the pig renderer rather than replacing it. */
     @SubscribeEvent
     static void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        LivingEntityRenderer<Pig, EntityModel<Pig>> renderer = event.getEntityRenderer(EntityType.PIG);
+        PigRenderer renderer = event.getEntityRenderer(EntityType.PIG);
         if (renderer == null) return;
         renderer.addLayer(new MudLayer<>(renderer));
     }

@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.babyneeds.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "EntityRenderStateMixin",
+    "EntityRendererMixin",
+    "QuadrupedModelMixin",
+    "SheepModelMixin",
+    "SheepFurModelMixin",
+    "GoatModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

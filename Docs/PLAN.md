@@ -14,7 +14,7 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
-| 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
+| 3 | media | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
 | 13 | baja | Textos del mod en la consola del servidor | Desde 1.20.6 la consola y RCON muestran las claves (`babyneeds.status.line`) en vez del texto. Los jugadores lo ven bien: traduce su cliente. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
@@ -31,8 +31,7 @@ Las intermedias se atraviesan para portar de a un salto de API por vez, pero no 
 
 | Fase | Prioridad | Destino | Qué rompe (lo que hay que tocar en este mod) |
 |---|---|---|---|
-| P4 | alta | Forge 1.21.4 | El salto grande del cliente: los renderers usan `EntityRenderState`, así que hay que rehacer todos los `Posed*Model`/`Posed*Renderer`, `LegFold`, `ClientRenderEvents` y la capa de barro. En el servidor, `hurt` pasa a `hurtServer(ServerLevel, …)` y cambia la creación de entidades. |
-| P5 | media | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
+| P5 | alta | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
 | P6 | media | Última versión (26.1.x) | Java 25, juego sin ofuscar. Si Forge no la soporta, esta fase va directo en NeoForge y se suma a P7. Se publica. |
 | P7 | baja | NeoForge | Separar el código en `common` + un módulo por loader (plantilla MultiLoader o Architectury). Empezar por 1.21.1 y la última; 1.20.1 en NeoForge probablemente carga el jar de Forge (probarlo antes de portar). |
 | P8 | baja | Fabric | Sobre el mismo `common`. Lo que Forge da y Fabric no: eventos de entidades (mixins o Fabric API), config (`babyneeds-common.toml`, usar Forge Config API Port), red, `getPersistentData` (`AnimalState`, pasa a la Data Attachment API) y el agua turbia (`FluidRenderHandler`). |
@@ -42,6 +41,21 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### P4: Forge 1.21.4 (rama `port/1.21.4`, no se publica)
+- Forge 54.1.22, `pack_format` 61. El render pasa a `EntityRenderState`, y 1.21.4 tiene modelos
+  de cría aparte que el renderer no deja cambiar. En vez de copiar cinco renderers de vanilla, el
+  mod suma mixins (los primeros): uno guarda la entidad en el estado de render y otros posan las
+  patas al final de `setupAnim` de `QuadrupedModel`, `SheepModel`, `SheepFurModel` y `GoatModel`.
+  Se borraron los diez `Posed*Model`/`Posed*Renderer`; las poses viven en `ModelPoses` y
+  `LegFold`. Ya no hay conflicto con otro mod que reemplace el renderer del chancho.
+- Los mixins se declaran en el manifiesto (`MixinConfigs`) y con `-mixin.config` en las corridas:
+  Forge no lee `[[mixins]]` de `mods.toml`. Sin refmap: Forge 1.21.4 corre con nombres oficiales.
+- Servidor: `Properties.setId` en el bloque, efectos de comida por `DataComponents.CONSUMABLE`,
+  sonidos como `Holder`, `displayClientMessage`, `isSolidRender()`, `create(level, reason)`,
+  `server.schedule`, niebla del agua turbia con `FogParameters`.
+- Probado en servidor dedicado con el mundo de P3: echarse (vaca, oveja, cabra), chancho con barro,
+  sentado y acostado, vaca escarbando y cabeza baja.
 
 ### P3: Forge 1.21.1 (rama `port/1.21.1`, publicada)
 - Forge 52.1.21, `pack_format` 48. `ResourceLocation.fromNamespaceAndPath` y

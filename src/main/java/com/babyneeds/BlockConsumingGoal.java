@@ -266,7 +266,7 @@ public abstract class BlockConsumingGoal extends Goal {
      * right up to and through a fence.
      */
     private List<BlockPos> standingSpotsFor(BlockPos pos) {
-        BlockPos onTop = animal.level().getBlockState(pos).isSolidRender(animal.level(), pos)
+        BlockPos onTop = animal.level().getBlockState(pos).isSolidRender()
                 ? pos.above() : pos;
 
         List<BlockPos> spots = new ArrayList<>(5);
@@ -295,7 +295,7 @@ public abstract class BlockConsumingGoal extends Goal {
         BlockState state = animal.level().getBlockState(pos);
         // Not a cactus, though it is no full block: standing in one is standing in the spines.
         if (state.is(Blocks.CACTUS)) return false;
-        return state.isAir() || PastureBlocks.isEdible(state) || !state.isSolidRender(animal.level(), pos);
+        return state.isAir() || PastureBlocks.isEdible(state) || !state.isSolidRender();
     }
 
     private List<BlockPos> collectCandidates() {
