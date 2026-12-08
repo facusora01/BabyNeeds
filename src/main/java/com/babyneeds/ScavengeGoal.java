@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 
@@ -96,15 +97,15 @@ public class ScavengeGoal extends Goal {
     }
 
     private double nutritionOf(ItemStack stack) {
-        FoodProperties food = stack.getFoodProperties(animal);
-        int points = food == null ? 1 : food.getNutrition();
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        int points = food == null ? 1 : food.nutrition();
         return points * Config.SCRAP_NUTRITION_PER_POINT.get();
     }
 
     /** The pig takes anything edible; a wolf or a cat only what it would take from a hand. */
     private boolean wouldEat(ItemStack stack) {
         Species species = AnimalState.speciesOf(animal);
-        if (species != null && species.omnivore()) return stack.isEdible();
+        if (species != null && species.omnivore()) return stack.has(DataComponents.FOOD);
         return animal.isFood(stack);
     }
 

@@ -3,9 +3,6 @@ package com.babyneeds;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -169,18 +166,11 @@ public final class ClientStageCache {
 
     public static void accept(StageSyncPayload payload) {
         Entry entry = ENTRIES.get(payload.entityId());
-        GrowthStage before = entry == null ? null : entry.stage();
         if (entry == null) {
             ENTRIES.put(payload.entityId(), new Entry(payload.stage(), payload.pose(),
                     payload.muddiness(), payload.poseStart()));
         } else {
             entry.retarget(payload.stage(), payload.pose(), payload.muddiness(), payload.poseStart());
-        }
-        // See AnimalState: kept so the hitbox catches up once P2 scales it again.
-        if (before != payload.stage()) {
-            ClientLevel level = Minecraft.getInstance().level;
-            Entity entity = level == null ? null : level.getEntity(payload.entityId());
-            if (entity != null) entity.refreshDimensions();
         }
     }
 

@@ -3,6 +3,22 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P2, Forge 1.20.6
+
+**Qué.** Rama `port/1.20.6` desde `port/1.20.4`. Forge 50.2.15, Java 21. Comida por componentes,
+`SavedData` con `HolderLookup.Provider` y el tamaño por etapa con el atributo `scale`
+(transitorio, no se guarda). Se sacó el escalado del render: ahora lo hace vanilla.
+
+**Probado.** Build y tests. Servidor dedicado con el mundo que dejó P1 (respaldo en el scratchpad):
+sin errores de NBT, datos del mod intactos, crías con `scale` 0.62 y adultos 1.0, vaca, oveja y
+cabra echadas, chancho acostado.
+
+**Visto.** La consola y RCON muestran claves en vez de texto (PLAN #13). Avisos de atributos
+`forge:entity_gravity` y `forge:step_height_addition` desconocidos al abrir el mundo viejo: los
+quitó Forge, no son del mod.
+
+**Sigue.** P3 (1.21.1, se publica).
+
 ## 2026-12-08: P1, Forge 1.20.4
 
 **Qué.** Rama `port/1.20.4` desde `main`. Forge 49.2.13 y mappings 1.20.4. Cambió: la red

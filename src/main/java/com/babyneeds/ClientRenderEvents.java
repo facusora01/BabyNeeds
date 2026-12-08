@@ -42,11 +42,6 @@ public class ClientRenderEvents {
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
 
-        float scale = entry.stage().renderScale();
-        if (scale != 1.0f) {
-            pose.scale(scale, scale, scale);
-        }
-
         applyBodyPose(pose, entity, entry, event.getPartialTick());
     }
 

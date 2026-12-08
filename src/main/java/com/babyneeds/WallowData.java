@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -111,7 +112,7 @@ public class WallowData extends SavedData {
 
     // ------------------------------------------------------------------ persistence
 
-    public static WallowData load(CompoundTag tag) {
+    public static WallowData load(CompoundTag tag, HolderLookup.Provider registries) {
         WallowData data = new WallowData();
         ListTag list = tag.getList("Pending", Tag.TAG_COMPOUND);
         Change[] changes = Change.values();
@@ -129,7 +130,7 @@ public class WallowData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         pending.forEach((pos, entry) -> {
             CompoundTag saved = new CompoundTag();

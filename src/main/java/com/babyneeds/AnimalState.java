@@ -1,5 +1,9 @@
 package com.babyneeds;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import java.util.UUID;
 
 import net.minecraft.nbt.CompoundTag;
@@ -128,9 +132,6 @@ public final class AnimalState {
         tag.putInt(STAGE, stage.index());
         tag.putDouble(PROGRESS, 0.0);
         tag.putInt(STAGE_TICKS, 0);
-        // Forge 49 dropped EntityEvent.Size, so the hitbox no longer follows the stage until P2
-        // brings it back through the scale attribute (Docs/PORTS.md).
-        entity.refreshDimensions();
     }
 
     public static double progress(Entity entity) {
@@ -432,6 +433,25 @@ public final class AnimalState {
                     animal.setAge(0);
                 }
             }
+        }
+        applyStageScale(animal, stage);
+    }
+
+    private static final UUID STAGE_SCALE_ID = UUID.fromString("5d6f0c2e-6a63-4b8e-9a43-1f0e2b7c9b11");
+
+    /**
+     * Sizes the animal for its stage through vanilla's scale attribute, which moves the model and
+     * the hitbox together and reaches the client on its own. Transient, so it is never saved: it
+     * is put back each time the animal loads, and a world without the mod has nothing left over.
+     */
+    public static void applyStageScale(LivingEntity animal, GrowthStage stage) {
+        AttributeInstance scale = animal.getAttribute(Attributes.SCALE);
+        if (scale == null) return;
+        if (stage.renderScale() == 1.0f) {
+            scale.removeModifier(STAGE_SCALE_ID);
+        } else {
+            scale.addOrUpdateTransientModifier(new AttributeModifier(STAGE_SCALE_ID, "babyneeds stage",
+                    stage.renderScale() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
 

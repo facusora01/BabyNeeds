@@ -21,7 +21,7 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 // Forge 49+ loads the mod as a module, which needs classes and resources in one folder (from the MDK).
 sourceSets.each {

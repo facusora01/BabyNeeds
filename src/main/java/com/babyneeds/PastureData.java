@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -144,7 +145,7 @@ public class PastureData extends SavedData {
 
     // ------------------------------------------------------------------ persistence
 
-    public static PastureData load(CompoundTag tag) {
+    public static PastureData load(CompoundTag tag, HolderLookup.Provider registries) {
         PastureData data = new PastureData();
         ListTag list = tag.getList("Plots", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
@@ -161,7 +162,7 @@ public class PastureData extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         plots.forEach((pos, plot) -> {
             CompoundTag entry = new CompoundTag();
