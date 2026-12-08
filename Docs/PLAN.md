@@ -32,7 +32,7 @@ Las intermedias se atraviesan para portar de a un salto de API por vez, pero no 
 | Fase | Prioridad | Destino | Qué rompe (lo que hay que tocar en este mod) |
 |---|---|---|---|
 | P5 | hecha | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
-| P6 | media | Última versión (26.1.x) | Java 25, juego sin ofuscar. Si Forge no la soporta, esta fase va directo en NeoForge y se suma a P7. Se publica. |
+| P6 | hecha | Última versión (26.3) | Java 25, juego sin ofuscar. Si Forge no la soporta, esta fase va directo en NeoForge y se suma a P7. Se publica. |
 | P7 | baja | NeoForge | Separar el código en `common` + un módulo por loader (plantilla MultiLoader o Architectury). Empezar por 1.21.1 y la última; 1.20.1 en NeoForge probablemente carga el jar de Forge (probarlo antes de portar). |
 | P8 | baja | Fabric | Sobre el mismo `common`. Lo que Forge da y Fabric no: eventos de entidades (mixins o Fabric API), config (`babyneeds-common.toml`, usar Forge Config API Port), red, `getPersistentData` (`AnimalState`, pasa a la Data Attachment API) y el agua turbia (`FluidRenderHandler`). |
 
@@ -41,6 +41,15 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### P6b: Forge 26.3 (rama `port/26.3`, se publica)
+- Forge 66.1.11, Gradle 9.7.1, `pack.mcmeta` 121, `eventbus-validator` 7.0.6. Se salteó 26.2.
+- API: las constantes de entidades pasan de `EntityType` a `EntityTypes`; `Player.drop` pide un
+  `Prediction`; `PoseStack.mulPose` toma una matriz (`new Matrix4f().rotation(q)`);
+  `knockback` pide la fuente y el daño; `hurtMarked` pasa a `syncVelocity`; `submitModel` sin el
+  último argumento; `renderOverlay` del fluido devuelve un `IRenderCallback`.
+- Probado en el juego con el mundo de 26.1.2: vaca, oveja y cabra echadas, chancho revolcándose.
+- P6 cerrada: 26.3 es la última versión de Forge al 2026-12-08.
 
 ### P6a: Forge 26.1.2 (rama `port/26.1.2`)
 - Forge 64.1.6, Java 25 (CI incluido), ForgeGradle `[7.0.17,8)`, `pack.mcmeta` 101. El juego ya

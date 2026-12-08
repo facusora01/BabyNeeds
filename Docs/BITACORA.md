@@ -3,6 +3,20 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P6b, Forge 26.3
+
+**Qué.** Rama `port/26.3` desde `port/26.1.2`, salteando 26.2. Una docena de cambios de API (ver
+PLAN, Hecho, P6b). Con esto la cadena de ports de Forge llega a la última versión. Facu pidió
+dejar NeoForge y Fabric para más adelante: quedan en PLAN como P7 y P8.
+
+**Probado.** Build y tests. Servidor dedicado con el mundo de 26.1.2: vaca, oveja y cabra echadas,
+chancho revolcándose.
+
+**No probado.** Agua turbia de cerca, embestida, clueca.
+
+**Sigue.** Publicar 26.3 en Modrinth (CurseForge espera que Facu cree el proyecto). Mergear la
+cadena de PRs de ports es decisión de Facu.
+
 ## 2026-12-08: P6a, Forge 26.1.2
 
 **Qué.** Rama `port/26.1.2` desde `port/1.21.11`. Java 25 y juego sin ofuscar. Lo más delicado:

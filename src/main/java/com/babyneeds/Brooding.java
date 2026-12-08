@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -107,7 +107,7 @@ final class Brooding {
         int clutch = BroodCalculator.clutchSize(hen.getRandom().nextDouble(),
                 Config.CLUTCH_MIN.get(), Config.CLUTCH_MAX.get());
         for (int i = 0; i < clutch; i++) {
-            Chicken chick = EntityType.CHICKEN.create(server, EntitySpawnReason.BREEDING);
+            Chicken chick = EntityTypes.CHICKEN.create(server, EntitySpawnReason.BREEDING);
             if (chick == null) continue;
             chick.setBaby(true);
             chick.snapTo(hen.getX(), hen.getY(), hen.getZ(), hen.getRandom().nextFloat() * 360.0f, 0.0f);

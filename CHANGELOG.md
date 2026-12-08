@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0 for Minecraft 26.3 (2026-12-08)
+
+The same 0.1.0, ported to Forge 26.3 (Forge 66, Java 25). Worlds from 1.21.1 and later open with
+their babies, mothers, grazed pasture and wallows: the mod moves its saved data to the new
+per-dimension folders that Minecraft 26.1 uses.
+
 ## 0.1.0 for Minecraft 1.21.1 (2026-12-08)
 
 The same 0.1.0, ported to Forge 1.21.1 (Forge 52). Worlds from 1.20.1 keep their babies, mothers

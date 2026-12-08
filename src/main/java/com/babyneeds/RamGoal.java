@@ -8,6 +8,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.animal.cow.CowSoundVariants;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -281,13 +282,15 @@ public class RamGoal extends Goal {
     }
 
     private void impact() {
-        target.hurt(animal.damageSources().mobAttack(animal),
-                (float) (Config.RAM_DAMAGE.get() * style.damage));
+        DamageSource source = animal.damageSources().mobAttack(animal);
+        float damage = (float) (Config.RAM_DAMAGE.get() * style.damage);
+        target.hurt(source, damage);
 
         // Knockback is measured from her to the target, so it throws them along the line she ran.
-        target.knockback(Config.RAM_KNOCKBACK.get() * style.knockback, -chargeDirection.x, -chargeDirection.z);
+        target.knockback(Config.RAM_KNOCKBACK.get() * style.knockback, -chargeDirection.x, -chargeDirection.z,
+                source, damage);
         target.push(0.0, style.lift, 0.0);
-        target.hurtMarked = true;
+        target.syncVelocity = true;
 
         animal.playSound(style.impactSound, 1.0f, style.impactPitch);
         if (animal.level() instanceof ServerLevel server) {

@@ -15,7 +15,7 @@ jobs:
       - name: Setup JDK
         uses: actions/setup-java@v4
         with:
-          java-version: '25'  # Minecraft 26.1.2. Subirlo en cada fase de port.
+          java-version: '25'  # Minecraft 26.3. Subirlo en cada fase de port.
           distribution: 'temurin'
 
       - name: Setup Gradle

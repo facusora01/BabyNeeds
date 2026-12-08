@@ -1,11 +1,12 @@
 package com.babyneeds;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 import net.minecraft.client.renderer.entity.PigRenderer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
@@ -104,7 +105,7 @@ public class ClientRenderEvents {
                 -(float) Math.sin(radians), 0.0f, (float) Math.cos(radians));
         double axisHeight = BEDDED_ROLL_HEIGHT * size;
         pose.translate(0.0, axisHeight, 0.0);
-        pose.mulPose(rotation);
+        pose.mulPose(new Matrix4f().rotation(rotation));
         pose.translate(0.0, -axisHeight, 0.0);
     }
 
@@ -164,11 +165,11 @@ public class ClientRenderEvents {
                 .rotateAxis((float) Math.toRadians(roll), forwardX, 0.0f, forwardZ);
 
         if (axisHeight == 0.0f) {
-            pose.mulPose(rotation);
+            pose.mulPose(new Matrix4f().rotation(rotation));
             return;
         }
         pose.translate(0.0, axisHeight, 0.0);
-        pose.mulPose(rotation);
+        pose.mulPose(new Matrix4f().rotation(rotation));
         pose.translate(0.0, -axisHeight, 0.0);
     }
 
@@ -178,7 +179,7 @@ public class ClientRenderEvents {
      */
     @SubscribeEvent
     static void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        PigRenderer renderer = event.getEntityRenderer(EntityType.PIG);
+        PigRenderer renderer = event.getEntityRenderer(EntityTypes.PIG);
         if (renderer == null) return;
         renderer.addLayer(new MudLayer<>(renderer));
     }

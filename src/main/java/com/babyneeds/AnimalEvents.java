@@ -36,6 +36,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -847,7 +848,7 @@ public class AnimalEvents {
             boolean bucket = stack.getItem() instanceof MobBucketItem;
             stack.shrink(1);
             if (bucket && !player.getInventory().add(new ItemStack(Items.WATER_BUCKET))) {
-                player.drop(new ItemStack(Items.WATER_BUCKET), false);
+                player.drop(new ItemStack(Items.WATER_BUCKET), false, Prediction.SERVER_ONLY);
             }
         }
     }
@@ -907,7 +908,7 @@ public class AnimalEvents {
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
             if (!player.addItem(new ItemStack(Items.BUCKET))) {
-                player.drop(new ItemStack(Items.BUCKET), false);
+                player.drop(new ItemStack(Items.BUCKET), false, Prediction.SERVER_ONLY);
             }
         }
     }
