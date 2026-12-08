@@ -14,7 +14,6 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
-| 11 | alta | Pose echada de la cabra | Vaca y oveja se vieron bien en el juego. En la prueba del servidor dedicado (2026-12-07) la cabra no se distinguió bien en las capturas: falta que Facu la mire. Se hace antes de P1. |
 | 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
@@ -54,6 +53,8 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   comandos andan y las poses de echarse llegan al cliente.
 
 ### Pose echada e ícono
+- Cabra echada revisada en servidor dedicado (2026-12-08): baja, pliega las patas dentro del pelaje y
+  se inclina al costado, sin patas atravesando el piso. Capturas en `Docs/capturas/`.
 - Vaca, oveja y cabra se echan de costado: delanteras plegadas, traseras hacia un lado, cuerpo
   inclinado 11°. El flanco se sortea por animal. La pose se arma con `tools/poses`.
 - Ícono: `Docs/icon.gif` (256 px, 40 frames, ~720 KB) para la página del mod, y `logo.png` como

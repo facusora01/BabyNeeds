@@ -14,8 +14,12 @@ proyecto y la descripción en inglés para pegar en Modrinth y CurseForge. El ja
 sistema es el 25 y Gradle 8.5 no lo soporta. Se corre con `JAVA_HOME` apuntando al JDK 17 que
 Gradle bajó (anotado en `PORTS.md`).
 
-**Falta.** Que Facu mire la cabra echada (#11) y cree las páginas, suba el jar y ponga el tag
-`v0.1.0` (#12).
+**Cabra (#11), revisada.** Servidor dedicado y cliente, la escena `v_stage` y `v_bed` por RCON y
+capturas con `PrintWindow` desde varios ángulos. La cabra echada baja, pliega las patas dentro del
+pelaje y se inclina al costado como la vaca y la oveja; parada se ve normal. Capturas en
+`Docs/capturas/`. Ojo: el primer `v_bed` dejó la mooshroom parada; un segundo `pose bedded` la echó.
+
+**Falta.** Que Facu cree las páginas, suba el jar y ponga el tag `v0.1.0` (#12).
 
 ## 2026-12-07: antes de los ports
 
