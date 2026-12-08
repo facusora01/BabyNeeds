@@ -3,6 +3,18 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: 0.1.0 publicada en Modrinth
+
+**Qué.** Facu pidió hacerlo todo con las keys. Se mergeó el PR #6, tag `v0.1.0` sobre `main`, y por
+API de Modrinth: proyecto `babyneeds` (`nmT4jpB9`) con descripción, ícono `logo.png` (el gif pasa
+el límite de tamaño) y las dos capturas de la cabra; versión 0.1.0 (Forge 1.20.1, cliente y
+servidor) y enviado a revisión. Modrinth pidió el entorno por la API v3 antes de aceptarlo.
+
+**CurseForge, trabado.** No se puede crear un proyecto por API y `CF_PROJECT_ID` es el de Mob Level.
+Falta que Facu cree el proyecto en la web.
+
+**Qué decidió Facu.** Empezar los ports hacia adelante en Forge. NeoForge y Fabric, más adelante.
+
 ## 2026-12-08: preparar la 0.1.0
 
 **Qué.** Se mergeó el PR #5 (licencia y limpieza). En la rama `chore/release-0.1.0`: fecha de la

@@ -13,7 +13,7 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
+| 12 | alta | Publicar la 0.1.0 en CurseForge | En Modrinth ya está (2026-12-08, en revisión). CurseForge no deja crear proyectos por API: Facu crea el proyecto BabyNeeds en la web y pasa su ID; después se sube el jar con `CURSEFORGE_TOKEN`. Ojo: `CF_PROJECT_ID` del entorno es el de Mob Level, no usarlo. |
 | 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
@@ -24,6 +24,9 @@ Facu decidió (2026-12-05): primero subir la versión de Minecraft **solo en For
 después portar a NeoForge y Fabric. Cómo hacer cada fase, y qué archivos toca: [PORTS.md](PORTS.md).
 Cada fase sale de la anterior en su propia rama
 (`port/<versión>`); `main` sigue siendo 1.20.1 hasta que se decida otra cosa.
+
+NeoForge y Fabric quedan para el futuro (Facu, 2026-12-08): no se empiezan hasta terminar las
+versiones de Forge.
 
 Versiones que se publican: 1.20.1 (actual), 1.21.1 (la que más usan los modpacks) y la más nueva.
 Las intermedias se atraviesan para portar de a un salto de API por vez, pero no se publican.
