@@ -4,7 +4,7 @@ Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoFo
 Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
 cada una sin depender de la memoria de una sesión.
 
-Estado al 2026-12-08: P1 hecha (rama `port/1.20.4`). Sigue P2.
+Estado al 2026-12-08: P1 y P2 hechas (ramas `port/1.20.4` y `port/1.20.6`). Sigue P3.
 
 ## Antes de empezar cualquier fase
 
@@ -17,7 +17,8 @@ Estado al 2026-12-08: P1 hecha (rama `port/1.20.4`). Sigue P2.
 2. Partir de la rama de la fase anterior (P1 parte de `main`): `git switch -c port/<versión>`.
 3. Tener instalado el JDK de la versión destino: 17 hasta 1.20.4, 21 desde 1.20.6 y 25 desde 26.1.
    El `java` del sistema es el 25 y Gradle 8.5 no corre con él: hasta P1, usar
-   `JAVA_HOME=~/.gradle/jdks/eclipse_adoptium-17-amd64-windows/jdk-17.0.20.1+1`.
+   `JAVA_HOME=~/.gradle/jdks/eclipse_adoptium-17-amd64-windows/jdk-17.0.20.1+1`. Desde P2, el
+   JDK 21: `JAVA_HOME=~/.gradle/jdks/eclipse_adoptium-21-amd64-windows.2`.
 4. Leer el primer error de compilación, no el último. Los demás suelen venir de ese.
 5. Guardar una copia de un mundo de la fase anterior con crías, madres y pasto comido, para
    abrirlo después con la versión nueva.
@@ -72,8 +73,11 @@ Forge sacó `EntityEvent.Size` (desde 1.20.2) y no hay evento que lo reemplace: 
 etapa vuelve en P2 con el atributo `scale`. Para ver APIs sin documentación: `javap -cp` sobre el
 jar `*_mapped_official_*` en `~/.gradle/caches/forge_gradle/minecraft_user_repo`.
 
-**P2, Forge 1.20.6.** Java 21. El mod no guarda datos en ítems, así que los componentes de ítem
-no deberían afectarlo. Revisar `defineSynchedData` si algún renderer o modelo lo toca.
+**P2, Forge 1.20.6.** Hecha. Java 21. La comida se lee del componente `DataComponents.FOOD`
+(`stack.isEdible()` y `getFoodProperties` ya no están). `SavedData` carga y guarda con un
+`HolderLookup.Provider`. El hitbox por etapa vuelve con el atributo `scale` (modificador
+transitorio con UUID fijo; en 1.21 los modificadores pasan a usar `ResourceLocation`). Por RCON,
+`gamemode` a veces no responde: no mandarlo en la misma tanda.
 
 **P3, Forge 1.21.1.** Se publica. `new ResourceLocation(...)` (3 usos) pasa a
 `ResourceLocation.fromNamespaceAndPath` o `ResourceLocation.withDefaultNamespace`. Renombrar las

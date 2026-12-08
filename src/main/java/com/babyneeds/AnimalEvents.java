@@ -1,6 +1,5 @@
 package com.babyneeds;
 
-import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -34,6 +33,7 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -674,7 +674,7 @@ public class AnimalEvents {
             return;
         }
 
-        if (animal.isFood(stack) || (isOmnivore(animal) && stack.isEdible())) {
+        if (animal.isFood(stack) || (isOmnivore(animal) && stack.has(DataComponents.FOOD))) {
             handleFeeding(event, player, animal, stack, stage);
         }
     }
@@ -698,7 +698,7 @@ public class AnimalEvents {
                                 AnimalState.speciesOf(animal)))
                 || (stack.is(Items.BUCKET) && (animal instanceof Cow || animal instanceof Goat))
                 || (stack.is(Items.SHEARS) && Config.RESTRICT_PRODUCE_TO_ADULTS.get())
-                || animal.isFood(stack) || (isOmnivore(animal) && stack.isEdible());
+                || animal.isFood(stack) || (isOmnivore(animal) && stack.has(DataComponents.FOOD));
         if (governed) {
             cancel(event);
         }
@@ -849,20 +849,19 @@ public class AnimalEvents {
 
     /** Worth what it is worth to a player, so bread beats a potato and a rotten scrap barely counts. */
     private static double nutritionOf(ItemStack stack, Animal animal) {
-        FoodProperties food = stack.getFoodProperties(animal);
-        int points = food == null ? 1 : food.getNutrition();
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        int points = food == null ? 1 : food.nutrition();
         return points * Config.FEED_NUTRITION_PER_POINT.get();
     }
 
     /** A golden apple is a golden apple, whoever eats it. */
     private static void applyFoodEffects(Animal animal, ItemStack stack) {
-        FoodProperties food = stack.getFoodProperties(animal);
+        FoodProperties food = stack.get(DataComponents.FOOD);
         if (food == null) return;
 
-        for (Pair<MobEffectInstance, Float> effect : food.getEffects()) {
-            if (effect.getFirst() == null) continue;
-            if (animal.getRandom().nextFloat() >= effect.getSecond()) continue;
-            animal.addEffect(new MobEffectInstance(effect.getFirst()));
+        for (FoodProperties.PossibleEffect effect : food.effects()) {
+            if (animal.getRandom().nextFloat() >= effect.probability()) continue;
+            animal.addEffect(new MobEffectInstance(effect.effect()));
         }
     }
 
@@ -997,6 +996,7 @@ public class AnimalEvents {
         if (!AnimalState.isInitialized(animal)) return;
         GrowthStage stage = AnimalState.stage(animal);
         AnimalState.clear(animal);
+        AnimalState.applyStageScale(animal, GrowthStage.ADULT);
         animal.setAge(stage == GrowthStage.ADULT ? 0 : -24000);
     }
 }

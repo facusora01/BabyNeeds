@@ -15,6 +15,7 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
 | 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
+| 13 | baja | Textos del mod en la consola del servidor | Desde 1.20.6 la consola y RCON muestran las claves (`babyneeds.status.line`) en vez del texto. Los jugadores lo ven bien: traduce su cliente. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
@@ -30,8 +31,7 @@ Las intermedias se atraviesan para portar de a un salto de API por vez, pero no 
 
 | Fase | Prioridad | Destino | Qué rompe (lo que hay que tocar en este mod) |
 |---|---|---|---|
-| P2 | alta | Forge 1.20.6 (Forge 50) | Java 21. El hitbox vuelve a seguir la etapa con el atributo `scale` (Forge ya no tiene `EntityEvent.Size`); sacar el escalado de render que lo duplique. El mod no guarda datos en ítems, así que los componentes de ítem no lo tocan. Revisar datos sincronizados de entidades. |
-| P3 | media | Forge 1.21.1 (Forge 52) | `new ResourceLocation(...)` pasa a `ResourceLocation.fromNamespaceAndPath`. Carpetas de datos en singular (`loot_table`, `tags/block`). Se publica. |
+| P3 | alta | Forge 1.21.1 (Forge 52) | `new ResourceLocation(...)` pasa a `ResourceLocation.fromNamespaceAndPath`. Carpetas de datos en singular (`loot_table`, `tags/block`). Se publica. |
 | P4 | media | Forge 1.21.4 | El salto grande del cliente: los renderers usan `EntityRenderState`, así que hay que rehacer todos los `Posed*Model`/`Posed*Renderer`, `LegFold`, `ClientRenderEvents` y la capa de barro. En el servidor, `hurt` pasa a `hurtServer(ServerLevel, …)` y cambia la creación de entidades. |
 | P5 | media | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
 | P6 | media | Última versión (26.1.x) | Java 25, juego sin ofuscar. Si Forge no la soporta, esta fase va directo en NeoForge y se suma a P7. Se publica. |
@@ -43,6 +43,14 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### P2: Forge 1.20.6 (rama `port/1.20.6`, no se publica)
+- Forge 50.2.15, Java 21, `pack_format` 41. Comida por componentes (`DataComponents.FOOD`,
+  `FoodProperties.nutrition()` y `effects()`), `SavedData` con `HolderLookup.Provider`.
+- El tamaño por etapa pasa al atributo vanilla `scale` con un modificador transitorio
+  (`AnimalState.applyStageScale`): mueve modelo y hitbox juntos, viaja solo al cliente y no se
+  guarda, así que sacar el mod no deja nada. Se sacó el escalado del render.
+- Probado en servidor dedicado con el mundo de P1: datos intactos, crías con escala 0.62, poses bien.
 
 ### P1: Forge 1.20.4 (rama `port/1.20.4`, no se publica)
 - Forge 49.2.13. Red con `ChannelBuilder` y `CustomPayloadEvent`, `SavedData.Factory`,
