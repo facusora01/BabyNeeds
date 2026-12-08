@@ -176,7 +176,7 @@ public final class ClientStageCache {
         } else {
             entry.retarget(payload.stage(), payload.pose(), payload.muddiness(), payload.poseStart());
         }
-        // The hitbox follows the stage (see StageSize), so a new stage means new dimensions here too.
+        // See AnimalState: kept so the hitbox catches up once P2 scales it again.
         if (before != payload.stage()) {
             ClientLevel level = Minecraft.getInstance().level;
             Entity entity = level == null ? null : level.getEntity(payload.entityId());

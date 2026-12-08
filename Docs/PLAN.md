@@ -30,8 +30,7 @@ Las intermedias se atraviesan para portar de a un salto de API por vez, pero no 
 
 | Fase | Prioridad | Destino | Qué rompe (lo que hay que tocar en este mod) |
 |---|---|---|---|
-| P1 | media | Forge 1.20.4 (Forge 49) | Red de Forge (`ModMessages`, `SimpleChannel` pasa a `ChannelBuilder`), `SavedData.Factory` (`PastureData`, `WallowData`). Java 17. |
-| P2 | media | Forge 1.20.6 (Forge 50) | Java 21. El mod no guarda datos en ítems, así que los componentes de ítem no lo tocan. Revisar datos sincronizados de entidades. |
+| P2 | alta | Forge 1.20.6 (Forge 50) | Java 21. El hitbox vuelve a seguir la etapa con el atributo `scale` (Forge ya no tiene `EntityEvent.Size`); sacar el escalado de render que lo duplique. El mod no guarda datos en ítems, así que los componentes de ítem no lo tocan. Revisar datos sincronizados de entidades. |
 | P3 | media | Forge 1.21.1 (Forge 52) | `new ResourceLocation(...)` pasa a `ResourceLocation.fromNamespaceAndPath`. Carpetas de datos en singular (`loot_table`, `tags/block`). Se publica. |
 | P4 | media | Forge 1.21.4 | El salto grande del cliente: los renderers usan `EntityRenderState`, así que hay que rehacer todos los `Posed*Model`/`Posed*Renderer`, `LegFold`, `ClientRenderEvents` y la capa de barro. En el servidor, `hurt` pasa a `hurtServer(ServerLevel, …)` y cambia la creación de entidades. |
 | P5 | media | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
@@ -44,6 +43,15 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### P1: Forge 1.20.4 (rama `port/1.20.4`, no se publica)
+- Forge 49.2.13. Red con `ChannelBuilder` y `CustomPayloadEvent`, `SavedData.Factory`,
+  `Blocks.SHORT_GRASS`, `Properties.ofFullCopy`, `pack_format` 26, y clases y recursos en la misma
+  carpeta de salida (lo pide Forge 49, viene del MDK).
+- Forge sacó `EntityEvent.Size`: se borró `StageSize` y en esta versión el hitbox no sigue la
+  etapa. Vuelve en P2.
+- Probado en servidor dedicado con el mundo de 1.20.1: crías, madres con leche y nutrición
+  intactas, sin errores de NBT; echarse, pararse, sentarse y revolcarse llegan al cliente.
 
 ### Antes de los ports
 - Licencia LGPL-3.0 (`COPYING.LESSER` y `COPYING`), decisión de Facu. Se borró `TEMPLATE_LICENSE.txt`,

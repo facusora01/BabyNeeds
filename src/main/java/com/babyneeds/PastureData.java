@@ -45,7 +45,7 @@ public class PastureData extends SavedData {
     private final Map<Long, Plot> plots = new HashMap<>();
 
     public static PastureData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(PastureData::load, PastureData::new, FILE_ID);
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(PastureData::new, PastureData::load, null), FILE_ID);
     }
 
     /** The turf just came off this block: the recovery clock starts now. */

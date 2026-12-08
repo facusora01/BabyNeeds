@@ -27,7 +27,7 @@ public class ModBlocks {
      * ordinary dirt and vanilla is welcome to it.
      */
     public static final RegistryObject<Block> GRAZED_DIRT = BLOCKS.register("grazed_dirt",
-            () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIRT)));
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT)));
 
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);

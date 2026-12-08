@@ -128,7 +128,8 @@ public final class AnimalState {
         tag.putInt(STAGE, stage.index());
         tag.putDouble(PROGRESS, 0.0);
         tag.putInt(STAGE_TICKS, 0);
-        // The hitbox follows the stage (StageSize).
+        // Forge 49 dropped EntityEvent.Size, so the hitbox no longer follows the stage until P2
+        // brings it back through the scale attribute (Docs/PORTS.md).
         entity.refreshDimensions();
     }
 

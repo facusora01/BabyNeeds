@@ -58,7 +58,7 @@ public class WallowData extends SavedData {
     private final Map<Long, Pending> pending = new HashMap<>();
 
     public static WallowData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(WallowData::load, WallowData::new, FILE_ID);
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(WallowData::new, WallowData::load, null), FILE_ID);
     }
 
     /**

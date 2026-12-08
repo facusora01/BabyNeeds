@@ -12,7 +12,7 @@ public final class PastureBlocks {
     }
 
     public static boolean isEdible(BlockState state) {
-        return state.is(Blocks.GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
+        return state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
                 || state.is(Blocks.GRASS_BLOCK);
     }
 
