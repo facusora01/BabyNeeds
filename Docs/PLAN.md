@@ -42,6 +42,17 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### P5b: Forge 1.21.8 (rama `port/1.21.8`, no se publica)
+- Forge 58.1.26, `pack_format` 81. 1.21.6 y 1.21.7 solo tienen builds tempranos de Forge y se
+  saltean. Forge pasa a EventBus 7: `SubscribeEvent` y `Priority` cambian de paquete, el bus del
+  mod es un `BusGroup` (`getModBusGroup()`, `Evento.getBus(grupo).addListener`) y cancelar es
+  devolver `true` desde el listener (`onBabySpawn`, `onCactus`, `onEntityInteract`). Los eventos
+  ya no se heredan: los ticks se escuchan en `TickEvent.*.Post`.
+- La niebla del agua turbia pasa a `modifyFogRender(..., FogData, Vector4f)`, que se modifica en
+  el lugar. `serverLevel()` pasa a `level()`.
+- Probado en el juego con el mundo de 1.21.5: vacas, ovejas y cabras echadas, chancho
+  revolcándose. No probado: la niebla del agua turbia de cerca.
+
 ### P5a: Forge 1.21.5 (rama `port/1.21.5`, no se publica)
 - Forge 55.1.18, `pack_format` 71. `CompoundTag` devuelve `Optional`: se usan `getIntOr`,
   `getCompoundOrEmpty`, `getListOrEmpty` y los UUID con `UUIDUtil.CODEC` (mismo formato en disco).

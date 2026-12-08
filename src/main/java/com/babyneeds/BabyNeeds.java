@@ -7,7 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -20,7 +20,7 @@ public class BabyNeeds {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public BabyNeeds() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+        BusGroup modBus = FMLJavaModLoadingContext.get().getModBusGroup();
 
         try {
             ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -28,10 +28,10 @@ public class BabyNeeds {
             LOGGER.error("Failed to register config", e);
         }
 
-        ModBlocks.register(modEventBus);
+        ModBlocks.register(modBus);
 
-        modEventBus.addListener(this::onCommonSetup);
-        modEventBus.addListener(this::onAttributeModify);
+        FMLCommonSetupEvent.getBus(modBus).addListener(this::onCommonSetup);
+        EntityAttributeModificationEvent.getBus(modBus).addListener(this::onAttributeModify);
     }
 
     /**

@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
@@ -41,15 +41,14 @@ public class WallowEvents {
 
     /** Keeps a wallow the player is standing over moving along while they watch it. */
     @SubscribeEvent
-    static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    static void onServerTick(TickEvent.ServerTickEvent.Post event) {
         if (!Config.MUDDY_WATER.get()) return;
 
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % SWEEP_INTERVAL != 0) return;
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            MuddyWater.updateArea(player.serverLevel(), player.blockPosition(), UPDATE_RADIUS);
+            MuddyWater.updateArea(player.level(), player.blockPosition(), UPDATE_RADIUS);
         }
     }
 
