@@ -35,7 +35,7 @@ public final class PastureRegrowth {
 
     @SubscribeEvent
     static void onLevelTick(TickEvent.LevelTickEvent.Post event) {
-        if (!(event.level instanceof ServerLevel level)) return;
+        if (!(event.level() instanceof ServerLevel level)) return;
         // Not gated on pasture.degradation: that switch is about compacting into coarse dirt. With it
         // off, grazed ground still has to come back, or every bite would leave bare dirt for good.
         if (level.getGameTime() % SWEEP_TICKS != 0) return;

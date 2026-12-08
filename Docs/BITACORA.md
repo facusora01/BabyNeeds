@@ -3,6 +3,24 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P5c, Forge 1.21.10
+
+**Qué.** Rama `port/1.21.10` desde `port/1.21.8`. Render por nodos (`submit` en vez de `render`
+en la capa de barro), `AddLayers` fuera del bus del mod, ticks como interfaces y `pack.mcmeta`
+con `min_format`/`max_format`. Seguí con ForgeGradle 6 aunque el MDK trae el 7.
+
+**Problemas.** El cliente no cargaba: "BusGroup requires all events on it to inherit from
+IModBusEvent" por `AddLayers`. Además el barro apuntaba a `pig/pig.png`, que no existe desde
+1.21.5 (ahora `temperate_pig.png`); las ramas 1.21.5 y 1.21.8 tienen ese error, no se publican.
+
+**Probado.** Build y tests. Servidor dedicado con el mundo de 1.21.8: vaca, oveja y cabra echadas,
+chancho revolcándose y cría con barro. Para ver la escena de `v_bed` desde RCON:
+`tp Developer 65 -57 74 facing 65 -60 82`.
+
+**No probado.** Agua turbia de cerca, embestida, clueca.
+
+**Sigue.** 1.21.11, después 26.x (P6).
+
 ## 2026-12-08: P5b, Forge 1.21.8
 
 **Qué.** Rama `port/1.21.8` desde `port/1.21.5`. Salteé 1.21.6 y 1.21.7: Forge solo tiene builds

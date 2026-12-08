@@ -1,1 +1,7 @@
-{"pack": {"pack_format": 81, "description": "BabyNeeds test arena"}}
+{
+  "pack": {
+    "description": "BabyNeeds test arena",
+    "min_format": 88,
+    "max_format": 88
+  }
+}

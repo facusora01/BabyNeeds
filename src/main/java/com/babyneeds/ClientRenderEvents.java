@@ -3,7 +3,10 @@ package com.babyneeds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Quaternionf;
 
+import net.minecraft.client.renderer.entity.PigRenderer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.sheep.Sheep;
@@ -167,5 +170,16 @@ public class ClientRenderEvents {
         pose.translate(0.0, axisHeight, 0.0);
         pose.mulPose(rotation);
         pose.translate(0.0, -axisHeight, 0.0);
+    }
+
+    /**
+     * Bolts the mud coating onto the pig renderer rather than replacing it. Since 1.21.10 this event
+     * is fired on the game bus, not the mod bus.
+     */
+    @SubscribeEvent
+    static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        PigRenderer renderer = event.getEntityRenderer(EntityType.PIG);
+        if (renderer == null) return;
+        renderer.addLayer(new MudLayer<>(renderer));
     }
 }

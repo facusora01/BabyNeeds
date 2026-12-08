@@ -42,6 +42,18 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### P5c: Forge 1.21.10 (rama `port/1.21.10`, no se publica)
+- Forge 60.1.18. ForgeGradle 6 sigue andando (el MDK trae FG 7 y Gradle 9; no hizo falta).
+  `pack.mcmeta` pasa a `min_format`/`max_format` 88.
+- Render por nodos: `RenderLayer.render` pasa a `submit(..., SubmitNodeCollector, ...)` y el
+  barro se dibuja con `submitModel`. Los mixins de pose no cambiaron.
+- `EntityRenderersEvent.AddLayers` ya no va por el bus del mod: pasó a `ClientRenderEvents`.
+  Los ticks son interfaces (`event.level()`, `event.server()`).
+- La textura del chancho es `pig/temperate_pig.png` desde 1.21.5: el barro de las ramas
+  `port/1.21.5` y `port/1.21.8` apuntaba a una que ya no existe. Arreglado acá.
+- Probado en el juego con el mundo de 1.21.8: vaca, oveja y cabra echadas, chancho revolcándose,
+  cría embarrada.
+
 ### P5b: Forge 1.21.8 (rama `port/1.21.8`, no se publica)
 - Forge 58.1.26, `pack_format` 81. 1.21.6 y 1.21.7 solo tienen builds tempranos de Forge y se
   saltean. Forge pasa a EventBus 7: `SubscribeEvent` y `Priority` cambian de paquete, el bus del
