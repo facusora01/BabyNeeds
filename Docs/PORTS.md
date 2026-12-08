@@ -4,15 +4,16 @@ Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoFo
 Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
 cada una sin depender de la memoria de una sesión.
 
-Estado al 2026-12-07: nada empezado. Antes de P1 se publica la 0.1.0 y se mira la cabra echada
-(PLAN #12 y #11).
+Estado al 2026-12-08: P1 hecha (rama `port/1.20.4`). Sigue P2.
 
 ## Antes de empezar cualquier fase
 
 1. Confirmar qué versiones soporta cada loader hoy. Lo que se sabía al armar esto:
    - Última versión de Minecraft: 26.1.x, con Java 25. NeoForge y Fabric la soportan.
-   - Forge: 1.20.1, 1.20.6, 1.21.1 y 1.21.3 a 1.21.10, según una tabla de terceros. No está
-     confirmado que llegue a 26.1. Revisar <https://files.minecraftforge.net>.
+   - Forge (maven, 2026-12-08): 1.20.4-49.2.13, 1.20.6-50.2.15, 1.21.1-52.1.21, 1.21.4-54.1.22,
+     1.21.5-55.1.18, 1.21.8-58.1.26, 1.21.10-60.1.18, 1.21.11-61.2.5, 26.1.2-64.1.6 y hasta
+     26.3-66.1.11. Forge sí llega a la última. Lista: `maven-metadata.xml` en
+     <https://maven.minecraftforge.net/net/minecraftforge/forge/>.
 2. Partir de la rama de la fase anterior (P1 parte de `main`): `git switch -c port/<versión>`.
 3. Tener instalado el JDK de la versión destino: 17 hasta 1.20.4, 21 desde 1.20.6 y 25 desde 26.1.
    El `java` del sistema es el 25 y Gradle 8.5 no corre con él: hasta P1, usar
@@ -63,8 +64,13 @@ y sus tests. En P7 son lo primero que va al módulo común.
 
 ## Notas por fase
 
-**P1, Forge 1.20.4.** Red: pasar `ModMessages` al `ChannelBuilder` nuevo de Forge. `SavedData`
-se carga con `SavedData.Factory`.
+**P1, Forge 1.20.4.** Hecha. Red: `ChannelBuilder.named(...).networkProtocolVersion(1).simpleChannel()`,
+`messageBuilder(...).encoder/decoder/consumerMainThread(...).add()` y `send(msg, target)`.
+`SavedData.Factory(constructor, load, null)`. `Blocks.GRASS` pasa a `SHORT_GRASS`. En `build.gradle`,
+el bloque `sourceSets.each` del MDK: sin él el servidor dice "has mods that were not found".
+Forge sacó `EntityEvent.Size` (desde 1.20.2) y no hay evento que lo reemplace: el hitbox por
+etapa vuelve en P2 con el atributo `scale`. Para ver APIs sin documentación: `javap -cp` sobre el
+jar `*_mapped_official_*` en `~/.gradle/caches/forge_gradle/minecraft_user_repo`.
 
 **P2, Forge 1.20.6.** Java 21. El mod no guarda datos en ítems, así que los componentes de ítem
 no deberían afectarlo. Revisar `defineSynchedData` si algún renderer o modelo lo toca.

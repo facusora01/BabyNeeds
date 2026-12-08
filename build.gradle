@@ -23,6 +23,13 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
+// Forge 49+ loads the mod as a module, which needs classes and resources in one folder (from the MDK).
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
 

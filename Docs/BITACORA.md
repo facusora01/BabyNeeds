@@ -3,6 +3,24 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P1, Forge 1.20.4
+
+**Qué.** Rama `port/1.20.4` desde `main`. Forge 49.2.13 y mappings 1.20.4. Cambió: la red
+(`ModMessages` con `ChannelBuilder`), `SavedData.Factory` en `PastureData` y `WallowData`,
+`Blocks.SHORT_GRASS`, `Properties.ofFullCopy`, `pack_format` 26, el CI a "1.20.4" y el bloque
+`sourceSets.each` del MDK en `build.gradle`. Se borró `StageSize`: Forge sacó `EntityEvent.Size`.
+
+**Probado.** Build y tests pasan. Servidor dedicado sobre una copia de `world-server` de 1.20.1
+(respaldo en el scratchpad de la sesión): carga sin errores de NBT, las crías siguen crías, las
+madres conservan la leche y la nutrición sigue corriendo. En el cliente: vaca, oveja y cabra se echan
+y se paran, el chancho se sienta y se revuelca. La mooshroom otra vez quedó parada en el primer
+`v_bed`, igual que en 1.20.1.
+
+**No probado.** Embestida, clueca, agua turbia de cerca y el hitbox (no sigue la etapa en esta
+versión, a propósito).
+
+**Sigue.** P2 (1.20.6, Java 21): hitbox con el atributo `scale`.
+
 ## 2026-12-08: preparar la 0.1.0
 
 **Qué.** Se mergeó el PR #5 (licencia y limpieza). En la rama `chore/release-0.1.0`: fecha de la
