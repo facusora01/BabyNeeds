@@ -153,7 +153,7 @@ public final class Motherhood {
         }
         away = away.normalize().scale(Config.REJECTION_KNOCKBACK.get());
         baby.push(away.x, 0.35, away.z);
-        baby.hurtMarked = true;
+        baby.syncVelocity = true;
 
         foster.playSound(RamGoal.impactSound(foster), 0.9f, 1.2f);
     }

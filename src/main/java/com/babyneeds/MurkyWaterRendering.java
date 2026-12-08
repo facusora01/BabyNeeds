@@ -12,7 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraftforge.client.IRenderCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.color.block.BlockTintSource;
@@ -198,8 +199,8 @@ public final class MurkyWaterRendering {
         }
 
         @Override
-        public void renderOverlay(Minecraft minecraft, PoseStack poseStack, MultiBufferSource buffers) {
-            base.renderOverlay(minecraft, poseStack, buffers);
+        public IRenderCallback renderOverlay(Minecraft minecraft, PlayerRenderState player) {
+            return base.renderOverlay(minecraft, player);
         }
     }
 

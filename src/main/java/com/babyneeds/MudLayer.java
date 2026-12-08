@@ -50,6 +50,6 @@ public class MudLayer<S extends LivingEntityRenderState, M extends EntityModel<?
 
         int alpha = Math.round(muddiness * MAX_ALPHA * 255.0f);
         collector.submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(PIG_TEXTURE),
-                packedLight, OverlayTexture.NO_OVERLAY, ARGB.color(alpha, RED, GREEN, BLUE), null);
+                packedLight, OverlayTexture.NO_OVERLAY, ARGB.color(alpha, RED, GREEN, BLUE));
     }
 }
