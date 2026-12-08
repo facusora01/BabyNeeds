@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patas al echarse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: banco de trabajo, preciso y tranquilo.
+   IDEA: la hoja de un modelador de bloques, con el animal en el centro y los números al lado.
+   PICTURE: la vaca o la oveja en 3D, con los mismos cubos y pivotes que el modelo vanilla.
+   COLOUR and TYPE: pasto y tierra para el suelo, cobalto para lo editable; Space Grotesk + Inter.
+   LAYOUT: visor grande a la izquierda y panel de patas a la derecha; en un celular, uno arriba del otro. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#0f1210);--panel:light-dark(#ffffff,#181c19);--ink:light-dark(#141814,#e8ece6);--mute:light-dark(#5d665d,#9aa49a);--line:light-dark(#dfe3dc,#2a302b);--acc:light-dark(#1240e0,#7b9bff);--sky:light-dark(#cfe3f7,#1b2433)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:600 30px/1.1 "Space Grotesk",sans-serif;margin:0 0 4px;text-wrap:balance}
+header{padding:20px max(3vw,16px) 12px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 max(3vw,16px) 24px}
+.view{position:relative;min-height:460px;background:var(--sky);border-radius:10px;overflow:hidden;touch-action:none}
+.view canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab}
+.hud{position:absolute;left:12px;bottom:10px;right:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hud label{background:color-mix(in srgb,var(--panel) 85%,transparent);padding:6px 10px;border-radius:8px;display:flex;gap:8px;align-items:center}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tabs button{flex:1;padding:0 6px}
+.sl{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.4em;gap:8px;align-items:center}
+.sl span{color:var(--mute);font-size:13px}
+.sl input[type=number]{width:100%;font:inherit;font-size:14px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
+input[type=range]{width:100%;accent-color:var(--acc)}
+h2{font:600 15px "Space Grotesk",sans-serif;margin:4px 0 0}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12.5px;margin:0;max-height:180px;overflow:auto;white-space:pre-wrap}
+textarea{width:100%;font:13px ui-monospace,monospace;min-height:70px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
+small{color:var(--mute)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.view{min-height:360px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Patas al echarse</h1>
+  <p>Mismos cubos y pivotes que el modelo vanilla de 1.20.1. Elegí una pata, girala y movela, y bajá el cuerpo hasta que apoye. Arrastrá el visor para girar la cámara y usá la rueda para acercarte. Cuando quede bien, copiá el JSON y pegámelo.</p>
+</header>
+<main>
+  <div class="view" id="view">
+    <div class="hud">
+      <label>Animal <select id="species"><option value="cow">Vaca</option><option value="sheep">Oveja</option></select></label>
+      <label>Echada <input type="range" id="prog" min="0" max="1" step="0.01" value="1" style="width:120px"></label>
+      <label><input type="checkbox" id="glass"> Suelo de vidrio</label>
+    </div>
+  </div>
+  <aside>
+    <div class="row tabs" id="legs"></div>
+    <label class="row"><input type="checkbox" id="mirror"> Copiar a la pata del otro lado (espejo)</label>
+    <div id="sliders"></div>
+    <h2>Cuerpo</h2>
+    <div id="bodysl"></div>
+    <small>Inclinar y correr: positivo hacia su izquierda. El cuerpo gira sobre un eje a 6 px del suelo, a lo largo del lomo.</small>
+    <div class="row">
+      <button id="pCur">Pose actual del mod</button>
+      <button id="pStand">Parada</button>
+      <button id="undo">Deshacer</button>
+    </div>
+    <h2>Resultado</h2>
+    <pre id="out"></pre>
+    <div class="row"><button class="pri" id="copy">Copiar JSON</button><small id="copied"></small></div>
+    <details><summary>Pegar un JSON</summary><textarea id="paste" placeholder="Pegá acá un JSON copiado antes"></textarea><button id="load">Cargar</button></details>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const LEGS=[["rf","Del. der."],["lf","Del. izq."],["rh","Tras. der."],["lh","Tras. izq."]];
+const PAIR={rf:"lf",lf:"rf",rh:"lh",lh:"rh"};
+const FIELDS=[["x","Giro X (°)",-180,180,1],["y","Giro Y (°)",-180,180,1],["z","Giro Z (°)",-180,180,1],["dx","Mover X (px)",-8,8,0.5],["dy","Mover Y (px)",-8,8,0.5],["dz","Mover Z (px)",-8,8,0.5]];
+// Geometría vanilla 1.20.1 (CowModel, SheepModel/QuadrupedModel): [x,y,z,w,h,d] y pivote.
+const MODELS={
+  cow:{color:0x4a3222,spot:0xe8e4dc,legX:4,front:-6,hind:7,sink:10,
+    head:{p:[0,4,-8],boxes:[[-4,-4,-6,8,8,6],[-5,-5,-4,1,3,1],[4,-5,-4,1,3,1]]},
+    body:{p:[0,5,2],boxes:[[-6,-10,-7,12,18,10],[-2,2,-8,4,6,1]]}},
+  sheep:{color:0xd9d6cc,spot:0x3b322b,legX:3,front:-5,hind:7,sink:10,
+    head:{p:[0,6,-8],boxes:[[-3,-4,-6,6,6,8]]},
+    body:{p:[0,5,2],boxes:[[-4,-10,-7,8,16,6]]}}};
+const D=Math.PI/180,SPLAY=0.35/D;
+const blank=()=>({x:0,y:0,z:0,dx:0,dy:0,dz:0});
+const BODY=[["sink","Hundir (px)",0,16,0.5],["roll","Inclinar (°)",-60,60,1],["shift","Correr (px)",-8,8,0.5],["headZ","Cabeza Z (°)",-60,60,1],["headX","Cabeza X (°)",-60,60,1]];
+const AXIS=6;
+const current=()=>({sink:10,roll:0,shift:0,headZ:0,headX:0,legs:{rf:{...blank(),x:90},lf:{...blank(),x:90},rh:{...blank(),x:-90,y:SPLAY},lh:{...blank(),x:-90,y:-SPLAY}}});
+const standing=()=>({sink:0,roll:0,shift:0,headZ:0,headX:0,legs:{rf:blank(),lf:blank(),rh:blank(),lh:blank()}});
+let state={species:"cow",...current(),...(load()||{})},sel="rf",hist=[];
+function load(){try{return JSON.parse(localStorage.getItem("bn-pose"))}catch(e){return null}}
+function save(){try{localStorage.setItem("bn-pose",JSON.stringify(state))}catch(e){}}
+const $=id=>document.getElementById(id);
+
+// --- escena ---
+const view=$("view"),renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(renderer.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,0.1,500);
+scene.add(new THREE.HemisphereLight(0xffffff,0x556644,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(20,40,15);scene.add(sun);
+const groundMat=new THREE.MeshLambertMaterial({color:0x6a9a3c,transparent:true,opacity:1});
+const ground=new THREE.Mesh(new THREE.BoxGeometry(64,16,64),groundMat);ground.position.y=-8;scene.add(ground);
+const grid=new THREE.GridHelper(64,4,0x3d5f22,0x3d5f22);grid.position.y=0.02;scene.add(grid);
+// El renderer de Minecraft dibuja el modelo con scale(-1,-1,1) y lo sube 24 px: el suelo queda en y=24 del modelo.
+// lift: hunde y corre; rollG: inclina sobre un eje a AXIS px del suelo; root: el modelo.
+const lift=new THREE.Group(),rollG=new THREE.Group(),root=new THREE.Group();
+root.scale.set(-1,-1,1);root.position.y=24-AXIS;scene.add(lift);lift.add(rollG);rollG.add(root);
+let parts={},headG;
+function boxMesh(b,color){
+  const [x,y,z,w,h,d]=b,g=new THREE.BoxGeometry(w,h,d);g.translate(x+w/2,y+h/2,z+d/2);
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color}));
+  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.35})));
+  return m}
+function build(){
+  root.clear();parts={};const M=MODELS[state.species];
+  const head=new THREE.Group();head.position.set(...M.head.p);M.head.boxes.forEach((b,i)=>head.add(boxMesh(b,i?M.spot:M.color)));root.add(head);headG=head;
+  const body=new THREE.Group();body.position.set(...M.body.p);body.rotation.x=Math.PI/2;M.body.boxes.forEach((b,i)=>body.add(boxMesh(b,i?0xf0a0a0:M.color)));root.add(body);
+  for(const [k] of LEGS){const g=new THREE.Group();g.add(boxMesh([-2,0,-2,4,12,4],M.spot));g.rotation.order="ZYX";root.add(g);parts[k]=g}}
+function pose(){
+  const M=MODELS[state.species],t=+$("prog").value;
+  const base={rf:[-M.legX,12,M.front],lf:[M.legX,12,M.front],rh:[-M.legX,12,M.hind],lh:[M.legX,12,M.hind]};
+  for(const [k] of LEGS){const L=state.legs[k],g=parts[k],b=base[k];
+    g.position.set(b[0]+L.dx*t,b[1]+L.dy*t,b[2]+L.dz*t);g.rotation.set(L.x*D*t,L.y*D*t,L.z*D*t);
+    g.children[0].material.color.set(k===sel?0x1240e0:M.spot)}
+  lift.position.set(-state.shift*t,AXIS-state.sink*t,0);rollG.rotation.z=state.roll*D*t;
+  headG.rotation.set(state.headX*D*t,0,state.headZ*D*t);
+  groundMat.opacity=$("glass").checked?.25:1;groundMat.depthWrite=!$("glass").checked}
+// cámara orbital mínima
+let yaw=-0.9,pitch=0.25,dist=70,drag=null;
+const c=renderer.domElement;
+c.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
+c.addEventListener("pointermove",e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.008;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]});
+c.addEventListener("pointerup",()=>drag=null);
+c.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(25,Math.min(160,dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
+function frame(){
+  const w=view.clientWidth,h=view.clientHeight;
+  if(c.width!==Math.round(w*renderer.getPixelRatio())||c.height!==Math.round(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,10+Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);
+  cam.lookAt(0,8,0);renderer.render(scene,cam);requestAnimationFrame(frame)}
+
+// --- panel ---
+function tabs(){$("legs").innerHTML=LEGS.map(([k,n])=>`<button data-k="${k}" class="${k===sel?"on":""}">${n}</button>`).join("")}
+function sliders(){
+  const L=state.legs[sel];
+  $("sliders").innerHTML=FIELDS.map(([f,n,a,b,s])=>`<div class="sl"><span>${n}</span><input type="range" data-f="${f}" min="${a}" max="${b}" step="${s}" value="${L[f]}"><input type="number" data-f="${f}" step="${s}" value="${+L[f].toFixed(2)}"></div>`).join("");
+  $("bodysl").innerHTML=BODY.map(([f,n,a,b,s])=>`<div class="sl"><span>${n}</span><input type="range" data-b="${f}" min="${a}" max="${b}" step="${s}" value="${state[f]}"><input type="number" data-b="${f}" step="${s}" value="${state[f]}"></div>`).join("")}
+function out(){
+  const r=v=>+v.toFixed(2),o={species:state.species,sink_px:r(state.sink),roll:r(state.roll),shift_px:r(state.shift),headX:r(state.headX),headZ:r(state.headZ),legs:{}};
+  for(const [k] of LEGS){const L=state.legs[k];o.legs[k]={xRot:r(L.x),yRot:r(L.y),zRot:r(L.z),dx:r(L.dx),dy:r(L.dy),dz:r(L.dz)}}
+  $("out").textContent=JSON.stringify(o,null,1).replace(/\n\s+(?=[-\d"}][^{]*[,}\n])/g," ");return o}
+function push(){hist.push(JSON.stringify(state));if(hist.length>100)hist.shift()}
+function set(f,v){
+  v=+v;if(Number.isNaN(v))return;state.legs[sel][f]=v;
+  if($("mirror").checked){const m=PAIR[sel];state.legs[m][f]=(f==="y"||f==="z"||f==="dx")?-v:v}
+  refresh(false)}
+function refresh(full=true){if(full){tabs();sliders()}else{for(const el of $("sliders").querySelectorAll("input"))if(el!==document.activeElement)el.value=state.legs[sel][el.dataset.f]}pose();out();save()}
+$("legs").addEventListener("click",e=>{const k=e.target.dataset.k;if(k){sel=k;refresh()}});
+$("sliders").addEventListener("pointerdown",push);
+$("sliders").addEventListener("input",e=>{if(e.target.dataset.f)set(e.target.dataset.f,e.target.value)});
+$("sliders").addEventListener("change",e=>{if(e.target.type==="number"){push();set(e.target.dataset.f,e.target.value)}});
+const bset=(f,v)=>{v=+v;if(Number.isNaN(v))return;state[f]=v;for(const el of $("bodysl").querySelectorAll(`[data-b="${f}"]`))if(el!==document.activeElement)el.value=v;pose();out();save()};
+$("bodysl").addEventListener("pointerdown",push);
+$("bodysl").addEventListener("input",e=>{if(e.target.dataset.b&&e.target.type==="range")bset(e.target.dataset.b,e.target.value)});
+$("bodysl").addEventListener("change",e=>{if(e.target.dataset.b&&e.target.type==="number"){push();bset(e.target.dataset.b,e.target.value)}});
+$("species").addEventListener("change",e=>{state.species=e.target.value;build();refresh()});
+$("prog").addEventListener("input",pose);$("glass").addEventListener("change",pose);
+$("pCur").onclick=()=>{push();Object.assign(state,current(),{sink:MODELS[state.species].sink});refresh()};
+$("pStand").onclick=()=>{push();Object.assign(state,standing());refresh()};
+$("undo").onclick=()=>{const h=hist.pop();if(h){state=JSON.parse(h);$("species").value=state.species;build();refresh()}};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(out()));$("copied").textContent="Copiado"}catch(e){$("copied").textContent="No se pudo: seleccioná el texto de arriba"}};
+$("load").onclick=()=>{try{const o=JSON.parse($("paste").value);push();state.species=o.species in MODELS?o.species:"cow";state.sink=+o.sink_px||0;state.roll=+o.roll||0;state.shift=+o.shift_px||0;state.headX=+o.headX||0;state.headZ=+o.headZ||0;
+  for(const [k] of LEGS){const L=o.legs[k];state.legs[k]={x:+L.xRot,y:+L.yRot,z:+L.zRot,dx:+L.dx,dy:+L.dy,dz:+L.dz}}
+  $("species").value=state.species;build();refresh()}catch(e){$("paste").value="No es un JSON de esta página"}};
+$("species").value=state.species;build();refresh();frame();
+}
+</script>
+</body>
+</html>

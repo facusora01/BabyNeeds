@@ -25,7 +25,7 @@ public class PosedCowModel<T extends Cow> extends CowModel<T> {
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                           float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        LegFold.apply(rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg, LegFold.progress(entity));
+        LegFold.apply(entity, head, rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg);
 
         ClientStageCache.Entry entry = ClientStageCache.peek(entity.getId());
         if (entry == null) return;
