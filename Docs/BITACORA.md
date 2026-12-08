@@ -3,6 +3,20 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: preparar la 0.1.0
+
+**Qué.** Se mergeó el PR #5 (licencia y limpieza). En la rama `chore/release-0.1.0`: fecha de la
+0.1.0 en `CHANGELOG.md` y `Docs/PUBLICAR.md` con los pasos para subir una versión, los datos del
+proyecto y la descripción en inglés para pegar en Modrinth y CurseForge. El jar
+`build/libs/babyneeds-0.1.0.jar` compila con JDK 17.
+
+**Problema.** `./gradlew` falla con `Unsupported class file major version 69`: el `java` del
+sistema es el 25 y Gradle 8.5 no lo soporta. Se corre con `JAVA_HOME` apuntando al JDK 17 que
+Gradle bajó (anotado en `PORTS.md`).
+
+**Falta.** Que Facu mire la cabra echada (#11) y cree las páginas, suba el jar y ponga el tag
+`v0.1.0` (#12).
+
 ## 2026-12-07: antes de los ports
 
 **Qué.** Revisión de lo que faltaba antes de empezar P1. Se mergearon los PRs #2 (pose de costado e
