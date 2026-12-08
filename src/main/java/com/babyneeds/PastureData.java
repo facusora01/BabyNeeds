@@ -6,12 +6,12 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
  * Per-level memory of bare ground: when the turf came off a block, and how much the herd has stood
@@ -45,8 +45,12 @@ public class PastureData extends SavedData {
 
     private final Map<Long, Plot> plots = new HashMap<>();
 
+    // Stored as the same compound it always was, so worlds saved before 1.21.5 load unchanged.
+    private static final SavedDataType<PastureData> TYPE = new SavedDataType<>(FILE_ID, PastureData::new,
+            CompoundTag.CODEC.xmap(PastureData::load, PastureData::save), null);
+
     public static PastureData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(PastureData::new, PastureData::load, null), FILE_ID);
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     /** The turf just came off this block: the recovery clock starts now. */
@@ -145,24 +149,24 @@ public class PastureData extends SavedData {
 
     // ------------------------------------------------------------------ persistence
 
-    public static PastureData load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static PastureData load(CompoundTag tag) {
         PastureData data = new PastureData();
-        ListTag list = tag.getList("Plots", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("Plots");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
+            CompoundTag entry = list.getCompoundOrEmpty(i);
             Plot plot = new Plot(
-                    entry.getLong("Since"),
-                    entry.getInt("Tramples"),
-                    entry.getLong("Touched"));
-            plot.roots = entry.getInt("Roots");
-            plot.lastRooted = entry.getLong("Rooted");
-            data.plots.put(entry.getLong("Pos"), plot);
+                    entry.getLongOr("Since", 0L),
+                    entry.getIntOr("Tramples", 0),
+                    entry.getLongOr("Touched", 0L));
+            plot.roots = entry.getIntOr("Roots", 0);
+            plot.lastRooted = entry.getLongOr("Rooted", 0L);
+            data.plots.put(entry.getLongOr("Pos", 0L), plot);
         }
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    private CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
         ListTag list = new ListTag();
         plots.forEach((pos, plot) -> {
             CompoundTag entry = new CompoundTag();

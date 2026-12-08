@@ -28,7 +28,7 @@ import net.minecraft.world.item.MobBucketItem;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraft.world.entity.animal.horse.Llama;
-import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.AbstractCow;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -168,7 +168,7 @@ public class AnimalEvents {
             AgeableMob piglet = mother.getBreedOffspring(server, partner);
             if (piglet == null) continue;
             piglet.setBaby(true);
-            piglet.moveTo(mother.getX(), mother.getY(), mother.getZ(), mother.getYRot(), 0.0f);
+            piglet.snapTo(mother.getX(), mother.getY(), mother.getZ(), mother.getYRot(), 0.0f);
             AnimalState.initializeNewborn(piglet, mother);
             AnimalState.applyStageToAge(piglet, GrowthStage.BABY);
             server.addFreshEntity(piglet);
@@ -474,7 +474,7 @@ public class AnimalEvents {
 
         if (restingSpot == null) return;
         if (animal.position().distanceToSqr(restingSpot) > 0.02) {
-            animal.moveTo(restingSpot.x, restingSpot.y, restingSpot.z,
+            animal.snapTo(restingSpot.x, restingSpot.y, restingSpot.z,
                     animal.getYRot(), animal.getXRot());
         }
     }
@@ -662,7 +662,7 @@ public class AnimalEvents {
             return;
         }
 
-        if (stack.is(Items.BUCKET) && (animal instanceof Cow || animal instanceof Goat)) {
+        if (stack.is(Items.BUCKET) && (animal instanceof AbstractCow || animal instanceof Goat)) {
             if (!handleMilking(player, animal, stage)) {
                 cancel(event);
             }
@@ -697,7 +697,7 @@ public class AnimalEvents {
                 || (stack.is(Items.MILK_BUCKET) && Config.ALLOW_BOTTLE_FEEDING.get()
                         && GrowthCalculator.acceptsBottle(AnimalState.stage(animal),
                                 AnimalState.speciesOf(animal)))
-                || (stack.is(Items.BUCKET) && (animal instanceof Cow || animal instanceof Goat))
+                || (stack.is(Items.BUCKET) && (animal instanceof AbstractCow || animal instanceof Goat))
                 || (stack.is(Items.SHEARS) && Config.RESTRICT_PRODUCE_TO_ADULTS.get())
                 || animal.isFood(stack) || (isOmnivore(animal) && stack.has(DataComponents.FOOD));
         if (governed) {

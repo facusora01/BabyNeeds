@@ -109,7 +109,7 @@ final class Brooding {
             Chicken chick = EntityType.CHICKEN.create(server, EntitySpawnReason.BREEDING);
             if (chick == null) continue;
             chick.setBaby(true);
-            chick.moveTo(hen.getX(), hen.getY(), hen.getZ(), hen.getRandom().nextFloat() * 360.0f, 0.0f);
+            chick.snapTo(hen.getX(), hen.getY(), hen.getZ(), hen.getRandom().nextFloat() * 360.0f, 0.0f);
             AnimalState.initializeNewborn(chick, hen);
             AnimalState.applyStageToAge(chick, GrowthStage.BABY);
             server.addFreshEntity(chick);

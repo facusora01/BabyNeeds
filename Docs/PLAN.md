@@ -42,6 +42,15 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### P5a: Forge 1.21.5 (rama `port/1.21.5`, no se publica)
+- Forge 55.1.18, `pack_format` 71. `CompoundTag` devuelve `Optional`: se usan `getIntOr`,
+  `getCompoundOrEmpty`, `getListOrEmpty` y los UUID con `UUIDUtil.CODEC` (mismo formato en disco).
+  `SavedData` pasa a `SavedDataType` con `CompoundTag.CODEC.xmap(load, save)`, así el archivo
+  queda igual que antes. `Sheep` y `Wolf` cambian de paquete, `moveTo` de entidad pasa a `snapTo`
+  y la mooshroom ya no extiende `Cow`: se compara con `AbstractCow`.
+- Vacas y chanchos cálidos y fríos: sus modelos extienden `CowModel` y `PigModel`, así que los
+  mixins ya los cubren. Probado en el juego: se echan, se sientan y se acuestan.
+
 ### P4: Forge 1.21.4 (rama `port/1.21.4`, no se publica)
 - Forge 54.1.22, `pack_format` 61. El render pasa a `EntityRenderState`, y 1.21.4 tiene modelos
   de cría aparte que el renderer no deja cambiar. En vez de copiar cinco renderers de vanilla, el

@@ -3,6 +3,17 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P5a, Forge 1.21.5
+
+**Qué.** Rama `port/1.21.5`. NBT con `Optional` (defaults iguales a los de antes), `SavedDataType`
+con el mismo formato en disco, paquetes nuevos de `Sheep` y `Wolf`, `snapTo` y `AbstractCow`
+para que la mooshroom siga contando como vaca (también para el balde).
+
+**Probado.** Servidor dedicado con el mundo de P4: datos y escala intactos, pasto y barro
+registrados. Cliente: vacas cálida y fría echadas con las patas plegadas, chanchos cálido y frío
+sentados y acostados. Al abrir el mundo, Forge loguea "Failed to parse saved data for
+capabilities": es de Forge, no del mod.
+
 ## 2026-12-08: P4, Forge 1.21.4
 
 **Qué.** Rama `port/1.21.4` desde `port/1.21.1`. El render cambió entero: los renderers dibujan

@@ -6,6 +6,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +17,7 @@ import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.Rabbit;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.Turtle;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -24,9 +25,9 @@ import net.minecraft.world.entity.animal.horse.Llama;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.animal.horse.ZombieHorse;
-import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.AbstractCow;
 import net.minecraft.world.entity.animal.Pig;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.core.BlockPos;
 
@@ -77,8 +78,8 @@ public final class AnimalState {
     // ------------------------------------------------------------------ species
 
     public static Species speciesOf(Entity entity) {
-        // MushroomCow extends Cow, so it is covered by the Cow branch.
-        if (entity instanceof Cow) return Species.COW;
+        // Cows and mooshrooms both extend AbstractCow.
+        if (entity instanceof AbstractCow) return Species.COW;
         if (entity instanceof Sheep) return Species.SHEEP;
         if (entity instanceof Pig) return Species.PIG;
         if (entity instanceof Goat) return Species.GOAT;
@@ -108,14 +109,14 @@ public final class AnimalState {
 
     private static CompoundTag data(Entity entity) {
         CompoundTag root = entity.getPersistentData();
-        if (!root.contains(ROOT, CompoundTag.TAG_COMPOUND)) {
+        if (!root.contains(ROOT)) {
             root.put(ROOT, new CompoundTag());
         }
-        return root.getCompound(ROOT);
+        return root.getCompoundOrEmpty(ROOT);
     }
 
     public static boolean isInitialized(Entity entity) {
-        return entity.getPersistentData().getCompound(ROOT).getBoolean(INITIALIZED);
+        return entity.getPersistentData().getCompoundOrEmpty(ROOT).getBooleanOr(INITIALIZED, false);
     }
 
     public static void clear(Entity entity) {
@@ -125,7 +126,7 @@ public final class AnimalState {
     // ------------------------------------------------------------------ stage
 
     public static GrowthStage stage(Entity entity) {
-        return GrowthStage.byIndex(data(entity).getInt(STAGE));
+        return GrowthStage.byIndex(data(entity).getIntOr(STAGE, 0));
     }
 
     public static void setStage(Entity entity, GrowthStage stage) {
@@ -136,7 +137,7 @@ public final class AnimalState {
     }
 
     public static double progress(Entity entity) {
-        return data(entity).getDouble(PROGRESS);
+        return data(entity).getDoubleOr(PROGRESS, 0.0);
     }
 
     public static void setProgress(Entity entity, double progress) {
@@ -144,18 +145,18 @@ public final class AnimalState {
     }
 
     public static int stageTicks(Entity entity) {
-        return data(entity).getInt(STAGE_TICKS);
+        return data(entity).getIntOr(STAGE_TICKS, 0);
     }
 
     public static void addStageTicks(Entity entity, int ticks) {
         CompoundTag tag = data(entity);
-        tag.putInt(STAGE_TICKS, tag.getInt(STAGE_TICKS) + ticks);
+        tag.putInt(STAGE_TICKS, tag.getIntOr(STAGE_TICKS, 0) + ticks);
     }
 
     // ------------------------------------------------------------------ nutrition
 
     public static double nutrition(Entity entity) {
-        return data(entity).getDouble(NUTRITION);
+        return data(entity).getDoubleOr(NUTRITION, 0.0);
     }
 
     public static void setNutrition(Entity entity, double nutrition) {
@@ -163,7 +164,7 @@ public final class AnimalState {
     }
 
     public static int starvingTicks(Entity entity) {
-        return data(entity).getInt(STARVE_TICKS);
+        return data(entity).getIntOr(STARVE_TICKS, 0);
     }
 
     public static void setStarvingTicks(Entity entity, int ticks) {
@@ -173,7 +174,7 @@ public final class AnimalState {
     // ------------------------------------------------------------------ milk
 
     public static double milk(Entity entity) {
-        return data(entity).getDouble(MILK);
+        return data(entity).getDoubleOr(MILK, 0.0);
     }
 
     public static void setMilk(Entity entity, double milk) {
@@ -181,7 +182,7 @@ public final class AnimalState {
     }
 
     public static int lactationTicks(Entity entity) {
-        return data(entity).getInt(LACTATION_TICKS);
+        return data(entity).getIntOr(LACTATION_TICKS, 0);
     }
 
     public static void setLactationTicks(Entity entity, int ticks) {
@@ -199,7 +200,7 @@ public final class AnimalState {
 
     /** Babies currently nursing from this mother; drives both her yield and how milk is shared. */
     public static int dependents(Entity entity) {
-        return data(entity).getInt(DEPENDENTS);
+        return data(entity).getIntOr(DEPENDENTS, 0);
     }
 
     public static void setDependents(Entity entity, int count) {
@@ -207,7 +208,7 @@ public final class AnimalState {
     }
 
     public static int nurseCooldown(Entity entity) {
-        return data(entity).getInt(NURSE_COOLDOWN);
+        return data(entity).getIntOr(NURSE_COOLDOWN, 0);
     }
 
     public static void setNurseCooldown(Entity entity, int ticks) {
@@ -218,11 +219,11 @@ public final class AnimalState {
 
     public static UUID mother(Entity entity) {
         CompoundTag tag = data(entity);
-        return tag.hasUUID(MOTHER) ? tag.getUUID(MOTHER) : null;
+        return tag.read(MOTHER, UUIDUtil.CODEC).orElse(null);
     }
 
     public static void setMother(Entity entity, UUID mother) {
-        data(entity).putUUID(MOTHER, mother);
+        data(entity).store(MOTHER, UUIDUtil.CODEC, mother);
     }
 
     /** Resolves the baby's own mother, and only her - a calf never nurses from a stranger. */
@@ -239,7 +240,7 @@ public final class AnimalState {
 
     /** What the animal is doing with its body. The client eases into whatever this says. */
     public static PigPose pose(Entity entity) {
-        return PigPose.byIndex(data(entity).getInt(POSE));
+        return PigPose.byIndex(data(entity).getIntOr(POSE, 0));
     }
 
     public static void setPose(Entity entity, PigPose pose) {
@@ -248,7 +249,7 @@ public final class AnimalState {
 
     /** 0 clean, 1 caked. Earned by rolling in a wallow, lost by drying off and by washing. */
     public static double muddiness(Entity entity) {
-        return data(entity).getDouble(MUDDINESS);
+        return data(entity).getDoubleOr(MUDDINESS, 0.0);
     }
 
     public static void setMuddiness(Entity entity, double muddiness) {
@@ -257,7 +258,7 @@ public final class AnimalState {
 
     /** Coarse copy of what the client was last told, so a coating syncs in steps, not every tick. */
     public static int syncedMuddiness(Entity entity) {
-        return data(entity).getInt(MUD_SYNCED);
+        return data(entity).getIntOr(MUD_SYNCED, 0);
     }
 
     public static void setSyncedMuddiness(Entity entity, int tenths) {
@@ -266,7 +267,7 @@ public final class AnimalState {
 
     /** Ticks left before an orphan may ask another adult to take it on. */
     public static int adoptionCooldown(Entity entity) {
-        return data(entity).getInt(ADOPTION_COOLDOWN);
+        return data(entity).getIntOr(ADOPTION_COOLDOWN, 0);
     }
 
     public static void setAdoptionCooldown(Entity entity, int ticks) {
@@ -276,11 +277,11 @@ public final class AnimalState {
     /** The adult that most recently refused this baby, so it does not pester the same one. */
     public static UUID rejectedBy(Entity entity) {
         CompoundTag tag = data(entity);
-        return tag.hasUUID(REJECTED_BY) ? tag.getUUID(REJECTED_BY) : null;
+        return tag.read(REJECTED_BY, UUIDUtil.CODEC).orElse(null);
     }
 
     public static void setRejectedBy(Entity entity, UUID adult) {
-        data(entity).putUUID(REJECTED_BY, adult);
+        data(entity).store(REJECTED_BY, UUIDUtil.CODEC, adult);
     }
 
     public static void clearRejectedBy(Entity entity) {
@@ -289,7 +290,7 @@ public final class AnimalState {
 
     /** Ticks the head stays lowered. One timer for grazing, rooting and the dip of a headbutt. */
     public static int headDownTicks(Entity entity) {
-        return data(entity).getInt(HEAD_DOWN_TICKS);
+        return data(entity).getIntOr(HEAD_DOWN_TICKS, 0);
     }
 
     public static void setHeadDownTicks(Entity entity, int ticks) {
@@ -304,7 +305,7 @@ public final class AnimalState {
      */
     /** Ticks a broody hen still has to sit before her clutch hatches; zero when she is not. */
     public static int broodTicks(Entity entity) {
-        return data(entity).getInt(BROOD_TICKS);
+        return data(entity).getIntOr(BROOD_TICKS, 0);
     }
 
     public static void setBroodTicks(Entity entity, int ticks) {
@@ -312,7 +313,7 @@ public final class AnimalState {
     }
 
     public static int poseTicks(Entity entity) {
-        return data(entity).getInt(POSE_TICKS);
+        return data(entity).getIntOr(POSE_TICKS, 0);
     }
 
     public static void setPoseTicks(Entity entity, int ticks) {
@@ -325,7 +326,7 @@ public final class AnimalState {
      * once, and the client's animation and the server's movement stay in step by construction.
      */
     public static long poseStart(Entity entity) {
-        return data(entity).getLong(POSE_START);
+        return data(entity).getLongOr(POSE_START, 0L);
     }
 
     public static void setPoseStart(Entity entity, long gameTime) {
@@ -335,7 +336,7 @@ public final class AnimalState {
     /** Ticks a mother stays angry at whoever hurt her baby. */
     /** Whether it is still too scared of being hit to come for food, by game time. */
     public static boolean isAfraid(Entity entity) {
-        return entity.level().getGameTime() < data(entity).getLong(AFRAID_UNTIL);
+        return entity.level().getGameTime() < data(entity).getLongOr(AFRAID_UNTIL, 0L);
     }
 
     public static void frighten(Entity entity, int ticks) {
@@ -343,7 +344,7 @@ public final class AnimalState {
     }
 
     public static int defendTicks(Entity entity) {
-        return data(entity).getInt(DEFEND_TICKS);
+        return data(entity).getIntOr(DEFEND_TICKS, 0);
     }
 
     public static void setDefendTicks(Entity entity, int ticks) {
@@ -351,7 +352,7 @@ public final class AnimalState {
     }
 
     public static int lieCooldown(Entity entity) {
-        return data(entity).getInt(LIE_COOLDOWN);
+        return data(entity).getIntOr(LIE_COOLDOWN, 0);
     }
 
     public static void setLieCooldown(Entity entity, int ticks) {
@@ -364,7 +365,7 @@ public final class AnimalState {
      * seconds so the goal that actually lies her down has time to pick it up.
      */
     public static int lieRequest(Entity entity) {
-        return data(entity).getInt(LIE_REQUEST);
+        return data(entity).getIntOr(LIE_REQUEST, 0);
     }
 
     public static void setLieRequest(Entity entity, int ticks) {
@@ -373,7 +374,7 @@ public final class AnimalState {
 
     /** How long a piglet has to wait before asking again, whatever the answer was. */
     public static int askCooldown(Entity entity) {
-        return data(entity).getInt(ASK_COOLDOWN);
+        return data(entity).getIntOr(ASK_COOLDOWN, 0);
     }
 
     public static void setAskCooldown(Entity entity, int ticks) {
