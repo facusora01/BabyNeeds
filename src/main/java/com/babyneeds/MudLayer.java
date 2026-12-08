@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -23,11 +24,11 @@ import net.minecraft.world.entity.LivingEntity;
 public class MudLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
 
     private static final ResourceLocation PIG_TEXTURE =
-            new ResourceLocation("textures/entity/pig/pig.png");
+            ResourceLocation.withDefaultNamespace("textures/entity/pig/pig.png");
     /** Wet silt: dark, desaturated brown. */
-    private static final float RED = 0.34f;
-    private static final float GREEN = 0.26f;
-    private static final float BLUE = 0.15f;
+    private static final int RED = 87;
+    private static final int GREEN = 66;
+    private static final int BLUE = 38;
     /** Never fully opaque - some of the animal underneath should always show through. */
     private static final float MAX_ALPHA = 0.85f;
 
@@ -48,7 +49,8 @@ public class MudLayer<T extends LivingEntity, M extends EntityModel<T>> extends 
         if (muddiness <= 0.02f) return;
 
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(PIG_TEXTURE));
+        int alpha = Math.round(muddiness * MAX_ALPHA * 255.0f);
         getParentModel().renderToBuffer(pose, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                RED, GREEN, BLUE, muddiness * MAX_ALPHA);
+                FastColor.ARGB32.color(alpha, RED, GREEN, BLUE));
     }
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0 for Minecraft 1.21.1 (2026-12-08)
+
+The same 0.1.0, ported to Forge 1.21.1 (Forge 52). Worlds from 1.20.1 keep their babies, mothers
+and grazed pasture. A baby's hitbox and size now come from vanilla's scale attribute.
+
 ## 0.1.0 (2026-12-08)
 
 First version, for Minecraft Forge 1.20.1. Licensed under the LGPL-3.0.

@@ -31,8 +31,7 @@ Las intermedias se atraviesan para portar de a un salto de API por vez, pero no 
 
 | Fase | Prioridad | Destino | Qué rompe (lo que hay que tocar en este mod) |
 |---|---|---|---|
-| P3 | alta | Forge 1.21.1 (Forge 52) | `new ResourceLocation(...)` pasa a `ResourceLocation.fromNamespaceAndPath`. Carpetas de datos en singular (`loot_table`, `tags/block`). Se publica. |
-| P4 | media | Forge 1.21.4 | El salto grande del cliente: los renderers usan `EntityRenderState`, así que hay que rehacer todos los `Posed*Model`/`Posed*Renderer`, `LegFold`, `ClientRenderEvents` y la capa de barro. En el servidor, `hurt` pasa a `hurtServer(ServerLevel, …)` y cambia la creación de entidades. |
+| P4 | alta | Forge 1.21.4 | El salto grande del cliente: los renderers usan `EntityRenderState`, así que hay que rehacer todos los `Posed*Model`/`Posed*Renderer`, `LegFold`, `ClientRenderEvents` y la capa de barro. En el servidor, `hurt` pasa a `hurtServer(ServerLevel, …)` y cambia la creación de entidades. |
 | P5 | media | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
 | P6 | media | Última versión (26.1.x) | Java 25, juego sin ofuscar. Si Forge no la soporta, esta fase va directo en NeoForge y se suma a P7. Se publica. |
 | P7 | baja | NeoForge | Separar el código en `common` + un módulo por loader (plantilla MultiLoader o Architectury). Empezar por 1.21.1 y la última; 1.20.1 en NeoForge probablemente carga el jar de Forge (probarlo antes de portar). |
@@ -43,6 +42,16 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### P3: Forge 1.21.1 (rama `port/1.21.1`, publicada)
+- Forge 52.1.21, `pack_format` 48. `ResourceLocation.fromNamespaceAndPath` y
+  `withDefaultNamespace`; carpetas `loot_table` y `tags/block`; colores de modelo como un `int`
+  ARGB (`FastColor.ARGB32`) en la lana y el barro; `Sheep.getColor`; modificador de `scale` con
+  `ResourceLocation`; `AddLayers.getEntityRenderer`.
+- La arena `tools/bntest` pasa a `function/` y `pack_format` 48 en esta rama.
+- Probado en servidor dedicado con el mundo de P2: datos intactos (el ternero siguió creciendo),
+  lana teñida y `jeb_`, poses, capa de barro.
+- Publicada en Modrinth como `0.1.0+1.21.1`. Tag `v0.1.0+1.21.1`.
 
 ### P2: Forge 1.20.6 (rama `port/1.20.6`, no se publica)
 - Forge 50.2.15, Java 21, `pack_format` 41. Comida por componentes (`DataComponents.FOOD`,
