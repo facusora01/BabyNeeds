@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-08)
 
 First version, for Minecraft Forge 1.20.1. Licensed under the LGPL-3.0.
 
