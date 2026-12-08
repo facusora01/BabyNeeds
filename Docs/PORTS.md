@@ -4,7 +4,7 @@ Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoFo
 Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
 cada una sin depender de la memoria de una sesión.
 
-Estado al 2026-12-08: P1 a P4 hechas (ramas `port/<versión>`). Sigue P5.
+Estado al 2026-12-08: P1 a P4 y 1.21.5 hechas (ramas `port/<versión>`). Sigue 1.21.6+.
 
 ## Antes de empezar cualquier fase
 
@@ -96,7 +96,8 @@ no anda en Forge. El servidor: `setId` en el bloque (si falta: "Block id not set
 `DataComponents.CONSUMABLE` para los efectos, `SoundEvents.X.value()`, `displayClientMessage`,
 `create(level, EntitySpawnReason)`, `server.schedule`. `hurt` sigue compilando en 1.21.4.
 
-**P5, Forge 1.21.5 a 1.21.11.** La vaca, el chancho y la gallina tienen variantes cálida y fría con
+**P5, Forge 1.21.5 a 1.21.11.** 1.21.5 hecha: ver PLAN, Hecho, P5a. Ojo con reemplazos en bloque:
+`moveTo` también es el método de la navegación, que no cambió. La vaca, el chancho y la gallina tienen variantes cálida y fría con
 modelos propios: cada modelo necesita su pose, y `LegFold` depende de la geometría de las patas.
 `CompoundTag.getX` devuelve `Optional`. Desde 1.21.6 el guardado de entidades usa
 `ValueInput`/`ValueOutput`. En 1.21.9 el render pasa a nodos de envío. Ver hasta qué versión

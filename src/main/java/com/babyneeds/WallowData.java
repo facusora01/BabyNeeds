@@ -6,12 +6,12 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
  * Per-level memory of changes that are part-way through happening: water silting up, silt settling
@@ -58,8 +58,12 @@ public class WallowData extends SavedData {
 
     private final Map<Long, Pending> pending = new HashMap<>();
 
+    // Stored as the same compound it always was, so worlds saved before 1.21.5 load unchanged.
+    private static final SavedDataType<WallowData> TYPE = new SavedDataType<>(FILE_ID, WallowData::new,
+            CompoundTag.CODEC.xmap(WallowData::load, WallowData::save), null);
+
     public static WallowData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(WallowData::new, WallowData::load, null), FILE_ID);
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     /**
@@ -112,25 +116,25 @@ public class WallowData extends SavedData {
 
     // ------------------------------------------------------------------ persistence
 
-    public static WallowData load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static WallowData load(CompoundTag tag) {
         WallowData data = new WallowData();
-        ListTag list = tag.getList("Pending", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("Pending");
         Change[] changes = Change.values();
 
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
-            int ordinal = entry.getInt("Change");
+            CompoundTag entry = list.getCompoundOrEmpty(i);
+            int ordinal = entry.getIntOr("Change", 0);
             if (ordinal < 0 || ordinal >= changes.length) continue;
 
-            Pending value = new Pending(entry.getLong("Since"), changes[ordinal]);
-            value.lastSeen = entry.getLong("Seen");
-            data.pending.put(entry.getLong("Pos"), value);
+            Pending value = new Pending(entry.getLongOr("Since", 0L), changes[ordinal]);
+            value.lastSeen = entry.getLongOr("Seen", 0L);
+            data.pending.put(entry.getLongOr("Pos", 0L), value);
         }
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    private CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
         ListTag list = new ListTag();
         pending.forEach((pos, entry) -> {
             CompoundTag saved = new CompoundTag();
