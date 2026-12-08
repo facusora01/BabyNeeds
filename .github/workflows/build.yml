@@ -12,10 +12,10 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Setup JDK 17
+      - name: Setup JDK
         uses: actions/setup-java@v4
         with:
-          java-version: '21'  # Minecraft 1.21.11. Subirlo en cada fase de port.
+          java-version: '25'  # Minecraft 26.1.2. Subirlo en cada fase de port.
           distribution: 'temurin'
 
       - name: Setup Gradle

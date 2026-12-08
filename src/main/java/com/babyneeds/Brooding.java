@@ -4,6 +4,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.chicken.Chicken;
@@ -65,7 +66,7 @@ final class Brooding {
         if (AnimalState.broodTicks(hen) > 0) return;
         AnimalState.setBroodTicks(hen, Config.BROOD_TICKS.get());
         settle(hen);
-        hen.playSound(SoundEvents.CHICKEN_AMBIENT, 1.0f, 0.6f);
+        hen.playSound(SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value(), 1.0f, 0.6f);
     }
 
     private static void sit(Chicken hen, int left) {
@@ -84,7 +85,7 @@ final class Brooding {
         }
         // The low, contented churr of a sitting hen, now and again.
         if (hen.getRandom().nextInt(8) == 0) {
-            hen.playSound(SoundEvents.CHICKEN_AMBIENT, 0.6f, 0.5f);
+            hen.playSound(SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value(), 0.6f, 0.5f);
         }
     }
 
@@ -115,7 +116,7 @@ final class Brooding {
             server.addFreshEntity(chick);
         }
 
-        server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.EGG)),
+        server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.EGG),
                 hen.getX(), hen.getY(0.2), hen.getZ(), 10, 0.2, 0.05, 0.2, 0.05);
         hen.playSound(SoundEvents.TURTLE_EGG_HATCH, 1.0f, 1.4f);
     }

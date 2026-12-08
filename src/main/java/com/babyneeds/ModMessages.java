@@ -4,7 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.NetworkDirection;
@@ -26,7 +26,7 @@ public class ModMessages {
     }
 
     private static void handleStageSync(StageSyncPayload payload, CustomPayloadEvent.Context context) {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientStageCache.accept(payload));
+        if (FMLEnvironment.dist == Dist.CLIENT) ClientStageCache.accept(payload);
         context.setPacketHandled(true);
     }
 

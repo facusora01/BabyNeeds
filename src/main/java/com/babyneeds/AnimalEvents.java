@@ -634,12 +634,12 @@ public class AnimalEvents {
 
     /** Cancelled whenever the handler claimed the click: {@link #cancel} marks it SUCCESS. */
     @SubscribeEvent
-    static boolean onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+    static boolean onEntityInteract(PlayerInteractEvent.EntityInteractSpecific event) {
         handleEntityInteract(event);
         return event.getCancellationResult() != InteractionResult.PASS;
     }
 
-    private static void handleEntityInteract(PlayerInteractEvent.EntityInteract event) {
+    private static void handleEntityInteract(PlayerInteractEvent.EntityInteractSpecific event) {
         if (Config.UNINSTALL_MODE.get()) return;
         if (!(event.getTarget() instanceof Animal animal) || !AnimalState.isSupported(animal)) return;
 
@@ -697,7 +697,7 @@ public class AnimalEvents {
      * interaction packet has already been sent by the time this fires, so the server still gets its
      * say and its answer is the only one that counts.
      */
-    private static void handleClientPrediction(PlayerInteractEvent.EntityInteract event,
+    private static void handleClientPrediction(PlayerInteractEvent.EntityInteractSpecific event,
                                                Animal animal, Player player, ItemStack stack) {
         boolean governed = (Config.SHOW_STATUS_ON_SNEAK.get() && player.isShiftKeyDown() && stack.isEmpty())
                 || (stack.is(Items.MILK_BUCKET) && Config.ALLOW_BOTTLE_FEEDING.get()
@@ -712,7 +712,7 @@ public class AnimalEvents {
     }
 
     /** Hand feeding: a rescue for a hungry animal, never a shortcut past a stage. */
-    private static void handleFeeding(PlayerInteractEvent.EntityInteract event, Player player,
+    private static void handleFeeding(PlayerInteractEvent.EntityInteractSpecific event, Player player,
                                       Animal animal, ItemStack stack, GrowthStage stage) {
         boolean breedingItem = animal.isFood(stack);
 
@@ -994,7 +994,7 @@ public class AnimalEvents {
         tell(player, Component.translatable(key).withStyle(color));
     }
 
-    private static void cancel(PlayerInteractEvent.EntityInteract event) {
+    private static void cancel(PlayerInteractEvent.EntityInteractSpecific event) {
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
@@ -1008,6 +1008,6 @@ public class AnimalEvents {
     }
 
     private static void tell(Player player, Component line) {
-        player.displayClientMessage(line, false);
+        player.sendSystemMessage(line);
     }
 }

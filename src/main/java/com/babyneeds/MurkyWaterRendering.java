@@ -15,7 +15,10 @@ import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.FogType;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -98,17 +101,12 @@ public final class MurkyWaterRendering {
 
         // -------------------------------------------------------------- what this actually changes
 
+        /** Same water model, with its tint answered from how much mud is around. */
         @Override
-        public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
-            double density = MuddyWater.mudDensity(getter, pos);
-            if (density <= 0.0) return base.getTintColor(state, getter, pos);
-
-            // Blended against the biome's own water colour rather than a generic blue, so the shift
-            // into brown starts from exactly the colour of the water beside it and the pool shades
-            // from its banks inwards.
-            int clean = BiomeColors.getAverageWaterColor(getter, pos);
-            double strength = MudDensityCalculator.strength(density, MuddyWater.MURK_SATURATION);
-            return MudDensityCalculator.blend(clean, MUD_TINT, strength);
+        public FluidModel getModel(FluidState state, BlockAndTintGetter getter, BlockPos pos, FluidModel model) {
+            FluidModel clean = base.getModel(state, getter, pos, model);
+            return new FluidModel(clean.layer(), clean.stillMaterial(), clean.flowingMaterial(),
+                    clean.overlayMaterial(), new MuddyTint(clean.tintSource()));
         }
 
         @Override
@@ -170,21 +168,6 @@ public final class MurkyWaterRendering {
         }
 
         @Override
-        public Identifier getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
-            return base.getStillTexture(state, getter, pos);
-        }
-
-        @Override
-        public Identifier getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
-            return base.getFlowingTexture(state, getter, pos);
-        }
-
-        @Override
-        public Identifier getOverlayTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
-            return base.getOverlayTexture(state, getter, pos);
-        }
-
-        @Override
         public Identifier getStillTexture(FluidStack stack) {
             return base.getStillTexture(stack);
         }
@@ -217,6 +200,28 @@ public final class MurkyWaterRendering {
         @Override
         public void renderOverlay(Minecraft minecraft, PoseStack poseStack, MultiBufferSource buffers) {
             base.renderOverlay(minecraft, poseStack, buffers);
+        }
+    }
+
+    /**
+     * Vanilla's water tint, shifted towards mud. Blended against the biome's own water colour rather
+     * than a generic blue, so the shift into brown starts from exactly the colour of the water beside
+     * it and the pool shades from its banks inwards.
+     */
+    private record MuddyTint(BlockTintSource base) implements BlockTintSource {
+        @Override
+        public int color(BlockState state) {
+            return base.color(state);
+        }
+
+        @Override
+        public int colorInWorld(BlockState state, BlockAndTintGetter getter, BlockPos pos) {
+            double density = MuddyWater.mudDensity(getter, pos);
+            if (density <= 0.0) return base.colorInWorld(state, getter, pos);
+
+            int clean = BiomeColors.getAverageWaterColor(getter, pos);
+            double strength = MudDensityCalculator.strength(density, MuddyWater.MURK_SATURATION);
+            return MudDensityCalculator.blend(clean, MUD_TINT, strength);
         }
     }
 }
