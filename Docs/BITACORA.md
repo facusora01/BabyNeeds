@@ -3,6 +3,22 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: publicado en CurseForge
+
+**Qué.** Facu pidió publicar. Creé el proyecto en CurseForge desde la web con su cuenta: id
+**1862386** (la variable `CF_PROJECT_ID` del entorno es de Mob Level, no de BabyNeeds). Clase Mods,
+categoría World Gen > Mobs y Technology > Farming, licencia LGPLv3, distribución a terceros
+permitida, ícono `Docs/icon.gif` y la descripción de `PUBLICAR.md` con las versiones actualizadas.
+Subí por API tres archivos release, Forge, cliente y servidor: 0.1.0 para 1.20.1 (el mismo jar que
+Modrinth), 1.21.1 y 26.3 (ids 10151626, 10151627 y 10151628).
+
+**Estado.** CurseForge y Modrinth tienen el proyecto en revisión de moderadores; no es visible
+hasta que lo aprueben. Justo después de subir, la página de archivos todavía no los listaba
+(los procesa antes de mostrarlos).
+
+**Sigue.** Esperar la aprobación. Para las próximas versiones, subir con
+`https://minecraft.curseforge.com/api/projects/1862386/upload-file`.
+
 ## 2026-12-08: P6b, Forge 26.3
 
 **Qué.** Rama `port/26.3` desde `port/26.1.2`, salteando 26.2. Una docena de cambios de API (ver
