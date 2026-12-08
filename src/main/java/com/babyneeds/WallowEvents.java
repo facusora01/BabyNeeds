@@ -44,7 +44,7 @@ public class WallowEvents {
     static void onServerTick(TickEvent.ServerTickEvent.Post event) {
         if (!Config.MUDDY_WATER.get()) return;
 
-        MinecraftServer server = event.getServer();
+        MinecraftServer server = event.server();
         if (server.getTickCount() % SWEEP_INTERVAL != 0) return;
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
