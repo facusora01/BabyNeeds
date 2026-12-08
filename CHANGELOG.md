@@ -2,7 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
-First version, for Minecraft Forge 1.20.1.
+First version, for Minecraft Forge 1.20.1. Licensed under the LGPL-3.0.
 
 - Babies grow through four stages by eating, not on a timer.
 - Mothers make milk only when they are well fed, and babies nurse from their own mother.

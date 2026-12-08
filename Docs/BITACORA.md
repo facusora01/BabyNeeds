@@ -3,6 +3,36 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-07: antes de los ports
+
+**Qué.** Revisión de lo que faltaba antes de empezar P1. Se mergearon los PRs #2 (pose de costado e
+ícono) y #4 (plan de ports): el #3 tenía como base `fix/pose-echada` y se mergeó ahí, así que sus
+commits llegaron a `main` por el #4. En la rama `chore/pre-release`:
+- Licencia LGPL-3.0: `COPYING.LESSER` y `COPYING` con los textos de gnu.org, `mod_license` en
+  `gradle.properties` y una sección en el README. Fuera `TEMPLATE_LICENSE.txt`, que era el MIT de la
+  plantilla de NeoForged.
+- Fuera el `accesstransformer.cfg` vacío y su línea en `build.gradle`.
+- El CI compila con JDK 17 en vez de 21. Se sube en cada fase de port.
+- README raíz: tres límites viejos corregidos (el hitbox ya sigue la etapa, caballo, llama y conejo
+  ya están en el sistema, y vaca, oveja y cabra pliegan las patas).
+
+**Qué decidió Facu.** Publicar la 0.1.0 antes de P1, en Modrinth y CurseForge (#12). Licencia
+LGPL-3.0. Mirar la cabra echada ahora (#11) y dejar las patas de caballo y llama (#3) para después
+de P4, para no portarlas dos veces. Cada fase tiene que abrir un mundo de la fase anterior sin perder
+datos: quedó como paso fijo en `PORTS.md`. Aceptar el EULA para probar en servidor dedicado.
+
+**Probado en servidor dedicado.** `./gradlew runServer` con un mundo llano y la arena `bntest`;
+cliente aparte en `runs/client` que entra solo con `--quickPlayMultiplayer`. El servidor arranca sin
+errores del mod, el cliente entra, `bntest:go` y los comandos `/babyneeds` andan por RCON, y la vaca
+y la oveja se ven echadas de costado en el cliente: la pose viaja por la red. Por `localhost` el
+login se colgaba, porque entraba por IPv6 (`::1`). Con `127.0.0.1` anda. Cómo repetirlo:
+`PORTS.md`, "Probar en servidor dedicado".
+
+**Lo que no se vio.** La cabra echada no se distinguió bien en las capturas. Queda en el #11 para
+que la mire Facu.
+
+**Seguir por.** #11 (cabra) y #12 (publicar la 0.1.0). Después, P1.
+
 ## 2026-12-05: plan de ports
 
 **Qué.** Se armaron las fases para llevar el mod a las versiones nuevas (sección "Ports" del PLAN,

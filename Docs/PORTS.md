@@ -4,7 +4,8 @@ Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoFo
 Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
 cada una sin depender de la memoria de una sesión.
 
-Estado al 2026-12-05: nada empezado. Facu decidió hacerlo más adelante, primero en Forge.
+Estado al 2026-12-07: nada empezado. Antes de P1 se publica la 0.1.0 y se mira la cabra echada
+(PLAN #12 y #11).
 
 ## Antes de empezar cualquier fase
 
@@ -15,6 +16,8 @@ Estado al 2026-12-05: nada empezado. Facu decidió hacerlo más adelante, primer
 2. Partir de la rama de la fase anterior (P1 parte de `main`): `git switch -c port/<versión>`.
 3. Tener instalado el JDK de la versión destino: 17 hasta 1.20.4, 21 desde 1.20.6 y 25 desde 26.1.
 4. Leer el primer error de compilación, no el último. Los demás suelen venir de ese.
+5. Guardar una copia de un mundo de la fase anterior con crías, madres y pasto comido, para
+   abrirlo después con la versión nueva.
 
 ## Cómo se hace una fase
 
@@ -23,14 +26,18 @@ Estado al 2026-12-05: nada empezado. Facu decidió hacerlo más adelante, primer
    valores del MDK de esa versión, que trae los rangos correctos.
 2. Si el MDK trae otro `build.gradle` o una versión de ForgeGradle distinta, copiar su
    estructura y volver a poner lo propio del mod (las corridas `run` y el `--quickPlay`, si se usa).
-3. `./gradlew build` y arreglar hasta que compile. Las clases puras (`*Calculator`, `PigPose`,
+3. Subir el JDK del CI (`.github/workflows/build.yml`) al de la versión destino.
+4. `./gradlew build` y arreglar hasta que compile. Las clases puras (`*Calculator`, `PigPose`,
    `PawStroke`, `LegFold`) casi no deberían romperse, y sus tests tienen que pasar sin tocarlos.
-4. Datos en `src/main/resources`: subir `pack_format` en `pack.mcmeta` y renombrar carpetas si la
+5. Datos en `src/main/resources`: subir `pack_format` en `pack.mcmeta` y renombrar carpetas si la
    versión lo pide (ver P3).
-5. Probar en el juego con la arena `tools/bntest` (ver su README): crías que maman, pastoreo,
+6. Probar en el juego con la arena `tools/bntest` (ver su README): crías que maman, pastoreo,
    embestida, echarse, chancho en el barro, agua turbia y clueca. Anotar en la bitácora qué se vio
    y qué no.
-6. Actualizar PLAN, BITACORA y CHANGELOG en el mismo commit, y abrir el PR.
+7. Abrir el mundo guardado de la fase anterior: las crías siguen en su etapa con su madre, el
+   pasto comido sigue registrado y no hay errores de NBT en el log.
+8. Probar en servidor dedicado (`./gradlew runServer` y un cliente que entre). Ver abajo cómo.
+9. Actualizar PLAN, BITACORA y CHANGELOG en el mismo commit, y abrir el PR.
 
 ## Partes del código que dependen de la versión
 
@@ -48,7 +55,6 @@ Inventario hecho sobre la 1.20.1. Cuando una fase cambie algo de esto, actualiza
 | Config | `Config` | `ForgeConfigSpec`. NeoForge tiene `ModConfigSpec`; en Fabric, Forge Config API Port. |
 | Metadatos | `src/main/templates/META-INF/mods.toml` | NeoForge usa `neoforge.mods.toml`; Fabric, `fabric.mod.json`. |
 | Recursos | `data/babyneeds/loot_tables`, `data/minecraft/tags` | En 1.21 las carpetas pasan a singular: `loot_table`, `tags/block`, `tags/item`, `tags/entity_type`. |
-| Access transformer | `META-INF/accesstransformer.cfg` | Está vacío. Se puede borrar antes de portar. |
 
 Lo que no depende de la versión: las clases `*Calculator`, `GrowthStage`, `PigPose`, `PawStroke`
 y sus tests. En P7 son lo primero que va al módulo común.
@@ -86,6 +92,18 @@ cuando se empiece, comparando cuál sigue mantenida.
 
 **P8, Fabric.** Sobre el mismo `common`. Ver en la tabla de arriba qué falta en Fabric: eventos,
 datos del animal, red, config y agua turbia.
+
+## Probar en servidor dedicado
+
+`run/` ya tiene `eula.txt` y `server.properties` (offline, mundo llano `world-server` con `bntest`,
+RCON en el puerto 25575 con clave `bntest`). Nada de eso está en git.
+
+- El cliente y el servidor no pueden compartir `run/`, porque los dos escriben `logs/latest.log`.
+  Para la prueba, en `build.gradle` se pone el cliente en `runs/client` con
+  `'--quickPlayMultiplayer', '127.0.0.1:25565'`, sin commitearlo.
+- Usar `127.0.0.1`, no `localhost`: por IPv6 (`::1`) el login se cuelga y el servidor corta a los 30 s.
+- Los comandos se mandan por RCON (un script de 20 líneas en Python alcanza), y las capturas de la
+  ventana se sacan con `PrintWindow`, sin traerla al frente.
 
 ## Al publicar
 
