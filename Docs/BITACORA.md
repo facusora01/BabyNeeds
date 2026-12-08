@@ -14,8 +14,12 @@ chancho revolcándose.
 
 **No probado.** Agua turbia de cerca, embestida, clueca.
 
-**Sigue.** Publicar 26.3 en Modrinth (CurseForge espera que Facu cree el proyecto). Mergear la
-cadena de PRs de ports es decisión de Facu.
+**Publicado.** Modrinth, proyecto `nmT4jpB9` (sigue en revisión): versión `0.1.0+26.3`
+(id `HJZoo821`), `client_and_server`, con el jar de esta rama. Ya hay 1.20.1, 1.21.1 y 26.3.
+Minecraft ya tiene 26.4, pero Forge todavía no: cuando salga, es un port más.
+
+**Sigue.** CurseForge espera que Facu cree el proyecto. Mergear la cadena de PRs de ports es
+decisión de Facu.
 
 ## 2026-12-08: P6a, Forge 26.1.2
 
