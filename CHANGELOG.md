@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-08)
+
+Fixes the mud coat on pigs, which did not show on Minecraft 1.21.10 and later: a pig that rolled
+in a wallow now looks muddy again, and the coat follows its own skin (warm and cold pigs, piglets).
+
 ## 0.1.0 for Minecraft 1.21.1 (2026-12-08)
 
 The same 0.1.0, ported to Forge 1.21.1 (Forge 52). Worlds from 1.20.1 keep their babies, mothers

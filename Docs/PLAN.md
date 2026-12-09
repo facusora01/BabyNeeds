@@ -57,6 +57,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   `FluidModel` con un `BlockTintSource` propio (`MuddyTint`).
 - Probado en el juego con el mundo de 1.21.11: vaca, oveja y cabra echadas, chancho revolcándose.
   No probado: agua turbia de cerca, embestida, clueca, y que el pasto migrado se vea comido.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
 ### P5d: Forge 1.21.11 (rama `port/1.21.11`, no se publica)
 - Forge 61.2.5. ForgeGradle 6 ya no puede armar el entorno ("duplicate entry:
