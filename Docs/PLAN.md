@@ -50,6 +50,10 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   último argumento; `renderOverlay` del fluido devuelve un `IRenderCallback`.
 - Probado en el juego con el mundo de 26.1.2: vaca, oveja y cabra echadas, chancho revolcándose.
 - P6 cerrada: 26.3 es la última versión de Forge al 2026-12-08.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho (variante y, desde
+  26.1, cría).
 
 ### P6a: Forge 26.1.2 (rama `port/26.1.2`)
 - Forge 64.1.6, Java 25 (CI incluido), ForgeGradle `[7.0.17,8)`, `pack.mcmeta` 101. El juego ya
