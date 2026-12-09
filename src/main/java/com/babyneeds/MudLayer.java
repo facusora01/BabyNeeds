@@ -5,10 +5,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;
@@ -23,8 +22,6 @@ import net.minecraft.world.entity.Entity;
  */
 public class MudLayer<S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
 
-    private static final ResourceLocation PIG_TEXTURE =
-            ResourceLocation.withDefaultNamespace("textures/entity/pig/temperate_pig.png");
     /** Wet silt: dark, desaturated brown. */
     private static final int RED = 87;
     private static final int GREEN = 66;
@@ -32,8 +29,16 @@ public class MudLayer<S extends LivingEntityRenderState, M extends EntityModel<?
     /** Never fully opaque - some of the animal underneath should always show through. */
     private static final float MAX_ALPHA = 0.85f;
 
-    public MudLayer(RenderLayerParent<S, M> parent) {
-        super(parent);
+    /**
+     * The renderer this layer sits on. The wash is drawn with the animal's own texture, asked of the
+     * renderer each frame: pigs have one per variant and, since 26.1, another for babies, laid out
+     * differently, so any fixed texture is wrong for some of them.
+     */
+    private final LivingEntityRenderer<?, S, M> renderer;
+
+    public MudLayer(LivingEntityRenderer<?, S, M> renderer) {
+        super(renderer);
+        this.renderer = renderer;
     }
 
     @Override
@@ -49,7 +54,10 @@ public class MudLayer<S extends LivingEntityRenderState, M extends EntityModel<?
         if (muddiness <= 0.02f) return;
 
         int alpha = Math.round(muddiness * MAX_ALPHA * 255.0f);
-        collector.submitModel(getParentModel(), state, pose, RenderType.entityTranslucent(PIG_TEXTURE),
-                packedLight, OverlayTexture.NO_OVERLAY, ARGB.color(alpha, RED, GREEN, BLUE), null);
+        // Since 1.21.10 the short submitModel takes the outline colour, not a tint: the wash needs
+        // the long form. order(1) draws it after the body, as vanilla's slime outer layer does.
+        collector.order(1).submitModel(getParentModel(), state, pose,
+                RenderType.entityTranslucent(renderer.getTextureLocation(state)),
+                packedLight, OverlayTexture.NO_OVERLAY, ARGB.color(alpha, RED, GREEN, BLUE), null, 0, null);
     }
 }

@@ -53,6 +53,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   `port/1.21.5` y `port/1.21.8` apuntaba a una que ya no existe. Arreglado acá.
 - Probado en el juego con el mundo de 1.21.8: vaca, oveja y cabra echadas, chancho revolcándose,
   cría embarrada.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
 ### P5b: Forge 1.21.8 (rama `port/1.21.8`, no se publica)
 - Forge 58.1.26, `pack_format` 81. 1.21.6 y 1.21.7 solo tienen builds tempranos de Forge y se
