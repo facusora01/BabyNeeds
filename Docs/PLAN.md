@@ -42,6 +42,25 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### P6a: Forge 26.1.2 (rama `port/26.1.2`)
+- Forge 64.1.6, Java 25 (CI incluido), ForgeGradle `[7.0.17,8)`, `pack.mcmeta` 101. El juego ya
+  no está ofuscado: se borran `mapping_channel`/`mapping_version` y la línea `mappings`.
+- Datos guardados: 26.1 los guarda en `dimensions/<ns>/<dimensión>/data/<ns>/<id>.dat` y vanilla
+  no mueve los de los mods. `PastureData` y `WallowData` usan ids `babyneeds:pasture` y
+  `babyneeds:wallow`, y `LegacyDataFiles` mueve `babyneeds_pasture.dat` y `babyneeds_wallow.dat`
+  de su lugar viejo al cargar cada nivel (solo si el nuevo no existe). Probado: se movieron los
+  de las tres dimensiones con su contenido.
+- API: `EntityInteract` ya no existe (queda `EntityInteractSpecific`); `DistExecutor` se reemplaza
+  por `FMLEnvironment.dist`; `EntityAttributeModificationEvent.BUS`; `displayClientMessage` pasa a
+  `sendSystemMessage`; sonidos de vaca, chancho y gallina por variante (`*_SOUNDS.get(CLASSIC)`);
+  `ItemParticleOption` con `Item`. El tinte del agua turbia pasa por `getModel`, que devuelve un
+  `FluidModel` con un `BlockTintSource` propio (`MuddyTint`).
+- Probado en el juego con el mundo de 1.21.11: vaca, oveja y cabra echadas, chancho revolcándose.
+  No probado: agua turbia de cerca, embestida, clueca, y que el pasto migrado se vea comido.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
+
 ### P5d: Forge 1.21.11 (rama `port/1.21.11`, no se publica)
 - Forge 61.2.5. ForgeGradle 6 ya no puede armar el entorno ("duplicate entry:
   mcp/client/Start.class"): el build pasa a ForgeGradle 7 y Gradle 9.3.1, con el `build.gradle`

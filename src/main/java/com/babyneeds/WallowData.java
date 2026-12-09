@@ -1,5 +1,6 @@
 package com.babyneeds;
 
+import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -59,7 +60,7 @@ public class WallowData extends SavedData {
     private final Map<Long, Pending> pending = new HashMap<>();
 
     // Stored as the same compound it always was, so worlds saved before 1.21.5 load unchanged.
-    private static final SavedDataType<WallowData> TYPE = new SavedDataType<>(FILE_ID, WallowData::new,
+    private static final SavedDataType<WallowData> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(BabyNeeds.MODID, "wallow"), WallowData::new,
             CompoundTag.CODEC.xmap(WallowData::load, WallowData::save), null);
 
     public static WallowData get(ServerLevel level) {

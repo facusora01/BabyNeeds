@@ -3,6 +3,21 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: P6a, Forge 26.1.2
+
+**Qué.** Rama `port/26.1.2` desde `port/1.21.11`. Java 25 y juego sin ofuscar. Lo más delicado:
+26.1 cambia dónde se guardan los datos de cada dimensión y vanilla no mueve los de los mods. En
+la primera prueba el pasto y los revolcaderos arrancaban vacíos. Agregué `LegacyDataFiles`, que
+mueve los archivos viejos al cargar cada nivel; probado con un mundo restaurado de 1.21.11. El
+resto, cambios de API (ver PLAN, Hecho, P6a).
+
+**Probado.** Build y tests. Servidor dedicado con el mundo de 1.21.11: archivos migrados en
+overworld, nether y end; vaca, oveja y cabra echadas, chancho revolcándose.
+
+**No probado.** Agua turbia de cerca (el tinte cambió de API), embestida, clueca.
+
+**Sigue.** 26.3 y publicar la última en Modrinth.
+
 ## 2026-12-08: P5d, Forge 1.21.11
 
 **Qué.** Rama `port/1.21.11` desde `port/1.21.10`. ForgeGradle 6 no arma el entorno de 1.21.11

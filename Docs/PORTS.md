@@ -4,7 +4,7 @@ Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoFo
 Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
 cada una sin depender de la memoria de una sesión.
 
-Estado al 2026-12-08: P1 a P5 hechas, hasta 1.21.11 (ramas `port/<versión>`). Sigue P6 (26.x). Desde 1.21.11 el
+Estado al 2026-12-08: P1 a P5 y 26.1.2 hechas (ramas `port/<versión>`). Sigue 26.3, la última de Forge. Desde 1.21.11 el
 build usa ForgeGradle 7 y Gradle 9: para versiones nuevas, partir del `build.gradle` del MDK.
 
 ## Antes de empezar cualquier fase

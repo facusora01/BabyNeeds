@@ -31,7 +31,7 @@ public class BabyNeeds {
         ModBlocks.register(modBus);
 
         FMLCommonSetupEvent.getBus(modBus).addListener(this::onCommonSetup);
-        EntityAttributeModificationEvent.getBus(modBus).addListener(this::onAttributeModify);
+        EntityAttributeModificationEvent.BUS.addListener(this::onAttributeModify);
     }
 
     /**

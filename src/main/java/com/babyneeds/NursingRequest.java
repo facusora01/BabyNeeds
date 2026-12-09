@@ -3,6 +3,7 @@ package com.babyneeds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.animal.pig.PigSoundVariants;
 import net.minecraft.world.entity.animal.Animal;
 
 /**
@@ -67,7 +68,7 @@ public final class NursingRequest {
      */
     private static void nudge(Animal baby, Animal mother) {
         baby.getLookControl().setLookAt(mother, 30.0f, 30.0f);
-        baby.playSound(SoundEvents.PIG_AMBIENT, 0.5f, 1.6f);
+        baby.playSound(SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value(), 0.5f, 1.6f);
 
         if (baby.level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.SMOKE,

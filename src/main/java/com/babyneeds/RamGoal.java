@@ -8,6 +8,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.animal.cow.CowSoundVariants;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
@@ -57,7 +58,7 @@ public class RamGoal extends Goal {
                          double lift, double damage) {
     }
 
-    private static final Style COW = new Style(false, false, true, SoundEvents.COW_AMBIENT, 0.55f,
+    private static final Style COW = new Style(false, false, true, SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC).ambientSound().value(), 0.55f,
             SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.7f, 1.0, 0.45, 0.15, 1.5);
     private static final Style GOAT = new Style(true, true, false, SoundEvents.GOAT_PREPARE_RAM, 0.8f,
             SoundEvents.GOAT_RAM_IMPACT, 0.9f, 1.5, 1.25, 0.42, 1.25);

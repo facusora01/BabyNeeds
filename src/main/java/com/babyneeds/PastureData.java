@@ -1,5 +1,6 @@
 package com.babyneeds;
 
+import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -46,7 +47,7 @@ public class PastureData extends SavedData {
     private final Map<Long, Plot> plots = new HashMap<>();
 
     // Stored as the same compound it always was, so worlds saved before 1.21.5 load unchanged.
-    private static final SavedDataType<PastureData> TYPE = new SavedDataType<>(FILE_ID, PastureData::new,
+    private static final SavedDataType<PastureData> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(BabyNeeds.MODID, "pasture"), PastureData::new,
             CompoundTag.CODEC.xmap(PastureData::load, PastureData::save), null);
 
     public static PastureData get(ServerLevel level) {
