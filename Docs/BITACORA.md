@@ -3,6 +3,32 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-08: todas las versiones publicadas, galería en inglés y barro arreglado (0.1.1)
+
+**Qué.** Facu vio dos cosas: la galería de Modrinth tenía capturas de prueba en castellano
+("cabra parada", "cabra echada") y faltaban versiones (solo 1.20.1, 1.21.1 y 26.3).
+- Borré esas dos capturas y subí tres en inglés, sacadas en 26.3 con un datapack de escenas
+  (`run/world-server/datapacks/shots`, fuera del repo): manada echada con crías (destacada),
+  chanchos embarrados junto al revolcadero y un corral sobrepastoreado.
+- Subí la 0.1.0 de las ocho versiones intermedias a Modrinth y CurseForge: 1.20.4, 1.20.6,
+  1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 y 26.1.2. Ids de Modrinth: `uQzrq0NK`, `frmqTaJi`,
+  `VIIVk05W`, `6OAoQrcS`, `Zuvj3wge`, `k5tuHo8M`, `w8jBBlsh`, `mpnqsi0E`; CurseForge 10151725 a
+  10151732 y 10151734.
+- Al sacar la captura del barro apareció un bug: desde 1.21.10 el barro no se veía, solo un
+  contorno marrón. La forma corta de `submitModel` toma el color del contorno, no un tinte. Ahora
+  usa la forma larga, se dibuja después del cuerpo (`order(1)`) y con la textura que el renderer da
+  a cada chancho (variantes desde 1.21.5, cría propia desde 26.1). Commits: 690dff8 (1.21.10),
+  890b31e (1.21.11), 2a7f53b (26.1.2), e7e5b09 y c3c0d9b (26.3). Las ramas 1.21.5 y 1.21.8 ya
+  tenían la textura arreglada (762877c, bcd3c3f) y usan `render`, que no tiene el problema.
+- Publiqué la 0.1.1 para esas cuatro versiones. Modrinth: `uK4BqopK` (1.21.10), `iJ3KRbDI`
+  (1.21.11), `bQMtKveI` (26.1.2), `jFtoWBPD` (26.3). CurseForge: 10152012, 10152014, 10152017,
+  10152018. Las 0.1.0 de esas versiones siguen subidas; la 0.1.1 es la más nueva.
+
+**Probado.** Barro visible en 26.3 y en 1.21.10, con distintos niveles de barro y en crías.
+1.21.11 y 26.1.2 compilan y comparten el código con esas dos; no los abrí en el juego.
+
+**Sigue.** Galería de CurseForge (PLAN #14). Esperar la aprobación de los moderadores.
+
 ## 2026-12-08: publicado en CurseForge
 
 **Qué.** Facu pidió publicar. Creé el proyecto en CurseForge desde la web con su cuenta: id

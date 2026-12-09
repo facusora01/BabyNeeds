@@ -13,7 +13,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
+| 12 | alta | Aprobación de la publicación | Todo subido a Modrinth (`nmT4jpB9`) y CurseForge (1862386), las 11 versiones de Forge; los dos esperan a los moderadores. Falta poner los tags `v0.1.0` y `v0.1.1` cuando Facu mergee. |
+| 14 | baja | Galería de CurseForge | Modrinth tiene tres capturas en inglés (manada echada, chanchos con barro, pastura comida); CurseForge no tiene ninguna. Se suben desde la web (Media). Las capturas salen del datapack `shots` del mundo de prueba de 26.3. |
 | 3 | media | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
 | 13 | baja | Textos del mod en la consola del servidor | Desde 1.20.6 la consola y RCON muestran las claves (`babyneeds.status.line`) en vez del texto. Los jugadores lo ven bien: traduce su cliente. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
