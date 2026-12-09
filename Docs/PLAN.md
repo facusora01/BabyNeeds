@@ -56,6 +56,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Las reglas de juego cambiaron de nombre (`spawn_mobs`, `advance_weather`,
   `send_command_feedback`): actualizado `tools/bntest`.
 - Probado en el juego con el mundo de 1.21.10: vaca, oveja y cabra echadas, chancho revolcándose.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
 ### P5c: Forge 1.21.10 (rama `port/1.21.10`, no se publica)
 - Forge 60.1.18. ForgeGradle 6 sigue andando (el MDK trae FG 7 y Gradle 9; no hizo falta).
