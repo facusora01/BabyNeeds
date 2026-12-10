@@ -86,5 +86,12 @@ wolf, cat, axolotl and turtle.
 - A mod that also replaces the pig renderer will conflict with the pig poses.
 - Ports to newer versions, NeoForge and Fabric are planned.
 
+## Found a bug?
+
+BabyNeeds is still young, and your reports are what make it better. If you find a bug, a crash, a
+mod conflict, or something that just feels off, please report it: open an issue on
+[GitHub](https://github.com/facusora01/BabyNeeds/issues) or leave a comment here. Tell us your
+Minecraft version, the BabyNeeds version and what happened. Ideas and suggestions are welcome too.
+
 Licensed under the LGPL-3.0. You can include it in modpacks.
 ```

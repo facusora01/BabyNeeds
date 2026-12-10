@@ -3,6 +3,20 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-10: comentarios en CurseForge y aviso de bugs en la descripción
+
+**Qué.** Facu pidió activar los comentarios en CurseForge: estaban apagados. Tildé "Allow
+Comments" en General. Después pidió avisar en la descripción que reporten los bugs: agregué a la
+descripción de CurseForge una sección "Found a bug?" que
+pide reportar bugs, cuelgues y conflictos en los issues de GitHub o en los comentarios, con la
+versión de Minecraft y de BabyNeeds. La misma sección quedó en la descripción de
+[PUBLICAR.md](PUBLICAR.md).
+
+**Probado.** El tilde de comentarios sigue puesto después de recargar; CurseForge confirmó el
+guardado de la descripción. No miré la página pública.
+
+**Sigue.** La descripción de Modrinth no tiene la sección todavía.
+
 ## 2026-12-08: todas las versiones publicadas, galería en inglés y barro arreglado (0.1.1)
 
 **Qué.** Facu vio dos cosas: la galería de Modrinth tenía capturas de prueba en castellano
