@@ -107,8 +107,8 @@ public enum Species {
      * folds its 12-unit legs flat under it ({@link LegFold}), four units thick, so it sinks the other
      * 10 and rests on them, plus one more for the tip onto its flank; a goat's folded legs vanish
      * into its body and it sinks the 4 that showed below its coat; a hen's 5 units of leg simply
-     * go. Zero for an animal that does not rest that way. Halved for a baby, whose vanilla model
-     * draws the body at half size.
+     * go. Zero for an animal that does not rest that way. For an adult: see
+     * {@link #beddedDepth(boolean)} for a baby.
      */
     public double beddedDepth() {
         return switch (this) {
@@ -122,6 +122,22 @@ public enum Species {
             // The pig sits and lies on its flank; a rabbit's model already crouches; the camel, the
             // wolf and the cat lie down by vanilla's own means; the axolotl and the turtle do not.
             case PIG, RABBIT, CAMEL, WOLF, CAT, AXOLOTL, TURTLE -> 0.0;
+        };
+    }
+
+    /**
+     * {@link #beddedDepth()} for an adult or a baby. Most babies are their parent at half size, so
+     * half the depth; the foal and the young llama are not. A foal stands on legs far longer for its
+     * body, its belly about nine units (with the horse renderer's 1.1 scale) off the ground; a young
+     * llama's are short, its belly three units up. Sunk by those, each rests its belly on the ground
+     * with its folded legs out of sight beneath, as the adults do.
+     */
+    public double beddedDepth(boolean baby) {
+        if (!baby) return beddedDepth();
+        return switch (this) {
+            case HORSE -> 9.0 / 16.0;
+            case LLAMA -> 3.0 / 16.0;
+            default -> beddedDepth() / 2.0;
         };
     }
 
