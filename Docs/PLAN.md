@@ -51,9 +51,12 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   dibuja con opacidad igual a la suciedad; un chancho de otro mod recibe el tinte de antes.
 - Solo dos formas de embarrarse: revolcarse sobre barro o meterse en agua embarrada (densidad de
   barro al menos un cuarto de `MURK_SATURATION`, el agua que ya se ve turbia).
-- Revolcón en el lugar: gira sobre el centro del cuerpo (flanco, lomo, el otro flanco) y el eje
-  sube y baja para apoyar la cara de abajo (`WallowRoll.axisHeight`). Se sacó el desplazamiento de
-  costado y las opciones `wallowRollRadius` y `wallowRollHeight`; `wallowRollAngle` pasa a 180.
+- Revolcón como un rolo: gira sobre el centro del cuerpo media vuelta para cada lado (flanco,
+  lomo, el otro flanco), el eje sube y baja para apoyar la cara de abajo
+  (`WallowRoll.axisHeight`) y el cuerpo avanza hacia el lado al que gira sin patinar
+  (`WallowRoll.travel`). El avance es solo del dibujo, con la misma fórmula que el giro; la
+  entidad queda quieta. El ángulo queda fijo en 180°: se sacaron `wallowRollAngle`,
+  `wallowRollRadius` y `wallowRollHeight`.
 - En agua donde vanilla lo haría nadar, la pose termina (`HoldPoseGoal.mustSwim`): antes la
   bandera JUMP del goal no dejaba flotar al chancho y se ahogaba.
 - Pisadas de barro (`MudPrints`, solo cliente): 5 s después de salir del barro o del agua, una

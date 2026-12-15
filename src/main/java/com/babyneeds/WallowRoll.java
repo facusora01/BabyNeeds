@@ -22,12 +22,22 @@ public final class WallowRoll {
     }
 
     /**
-     * The roll itself, in radians. A swing rather than a spin: it rolls one way, comes back through
-     * upright, and rolls the other, so a wallowing animal works the whole hollow without wandering
-     * off across the field.
+     * The roll itself, in radians: a swing of half a turn each way, so it goes over one flank onto
+     * its back, comes back through upright and does the same over the other flank. Every side of
+     * it gets into the mud. Fixed rather than configurable: a config file written by an older
+     * version kept a smaller angle, and the pig never reached its back.
      */
-    public static double angle(double phase, double amplitudeDegrees) {
-        return Math.toRadians(amplitudeDegrees) * Mth.sin((float) phase);
+    public static double angle(double phase) {
+        return Math.PI * Mth.sin((float) phase);
+    }
+
+    /**
+     * How far the body has rolled sideways for that much turning: a body rolling on the ground
+     * without slipping covers its radius for every radian, like a rolling pin. The sign follows
+     * the angle, so it travels towards the side it is turning onto.
+     */
+    public static double travel(double angleRadians, double radius) {
+        return angleRadians * radius;
     }
 
     /**

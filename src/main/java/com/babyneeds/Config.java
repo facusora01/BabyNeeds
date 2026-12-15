@@ -505,13 +505,6 @@ public class Config {
                     "whole animation still costs exactly one packet.")
             .defineInRange("animation.lieSeconds", 1.75, 0.1, 10.0);
 
-    public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_ANGLE = BUILDER
-            .comment("How far a wallowing animal rolls to each side, in degrees. It turns on the spot",
-                    "about the middle of its body, resting on whichever face is down. 180 takes it",
-                    "over one flank onto its back and back again, then over the other flank: every",
-                    "side of it touches the mud. 90 only rocks it from flank to flank.")
-            .defineInRange("animation.wallowRollAngle", 180.0, 0.0, 360.0);
-
     public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_SPEED = BUILDER
             .comment("How fast it rolls, in radians per second of the swing from one side to the",
                     "other. Slower than a rock, because it is covering a lot more turn.")

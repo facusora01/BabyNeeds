@@ -36,7 +36,13 @@ IA normal saliendo solo del barro: las pisadas se probaron moviéndolo con `tp`.
   `run/config` puse 180 a mano.
 - Revolcándose en agua se ahogaba: `HoldPoseGoal` tiene la bandera JUMP y no dejaba correr el goal
   de flotar. Ahora la pose termina donde vanilla lo haría nadar, y no empieza a revolcarse ahí.
-Probado: posición fija durante el revolcón (cuadros con `PrintWindow`); en el estanque la pose
+Segunda vuelta: Facu pidió que ruede como un rolo y llegue al lomo. No llegaba porque el cliente
+lee su propio `babyneeds-common.toml` (`runs/client/config`), que tenía 90°: el default nuevo no
+pisa un archivo viejo, y a un jugador que actualiza le pasaría lo mismo. El ángulo queda fijo en
+180° en el código. El avance hacia el lado del giro es solo del dibujo (`WallowRoll.travel`, un
+radio por radián), así no se desfasa del giro como cuando lo movía el servidor. Probado con cuadros:
+panza arriba al llegar a cada extremo, avance de ~1,2 bloques para cada lado.
+Probado: posición fija de la entidad durante el revolcón (cuadros con `PrintWindow`); en el estanque la pose
 vuelve a parado en menos de 1 s y el chancho flota. Test nuevo: `WallowRollTest`.
 
 **Sigue.** Que Facu mire el PR. Después, llevar el barro a las otras versiones (PLAN #15).

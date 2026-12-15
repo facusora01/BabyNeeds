@@ -142,7 +142,8 @@ public class ClientRenderEvents {
             // every client shows the same pig on the same side at the same moment.
             double phase = WallowRoll.phase(entity.level().getGameTime(), partialTick,
                     entry.poseStart(), Config.WALLOW_ROLL_SPEED.get());
-            roll = (float) Math.toDegrees(WallowRoll.angle(phase, Config.WALLOW_ROLL_ANGLE.get())) * side;
+            double angle = WallowRoll.angle(phase) * side;
+            roll = (float) Math.toDegrees(angle);
 
             // It turns on the spot about the middle of its body, and the axis rides up and down so
             // the face that is down - flank, back, other flank - always rests on the mud. The body
@@ -151,9 +152,16 @@ public class ClientRenderEvents {
             float halfWidth = (state.isBaby ? 3.5f : 5.0f) / 16.0f;
             float up = (state.isBaby ? 3.0f : 4.0f) / 16.0f;
             float down = (state.isBaby ? 5.0f : 10.0f) / 16.0f;
-            double lift = WallowRoll.axisHeight(Math.toRadians(roll), halfWidth, up, down) - down;
+            double lift = WallowRoll.axisHeight(angle, halfWidth, up, down) - down;
             axisHeight = down * scale;
-            pose.translate(0.0, lift * scale - Config.WALLOW_SINK.get().floatValue() * side, 0.0);
+            // Like a rolling pin, the body travels towards the side it turns onto, by its radius
+            // per radian, so it rolls over the mud instead of spinning in place. Only the picture
+            // moves: it is the same function as the turn, so the two can never drift apart, which
+            // is what made a pig moved on the server look dragged across the ground.
+            double radius = (halfWidth + (up + down) / 2.0) / 2.0;
+            double travel = WallowRoll.travel(angle, radius) * scale;
+            pose.translate(-forwardZ * travel, lift * scale - Config.WALLOW_SINK.get().floatValue() * side,
+                    forwardX * travel);
         } else {
             // Lying down is not rolling: a sow settling onto her flank really does pivot about the
             // ground she is lying on, and the lift is what keeps her flank from sinking through it.
