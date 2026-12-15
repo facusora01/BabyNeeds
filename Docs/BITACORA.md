@@ -3,6 +3,50 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: miedo de la cabra en 1.21.4 (#17)
+
+**Qué.** `feat/miedo-1.21.4` desde `port/1.21.4` con `port/1.21.1` mergeado. Compila sin cambios: `Brain`, `MemoryModuleType.HURT_BY` y `TEMPTATION_COOLDOWN_TICKS` siguen iguales. **Probado:** solo `./gradlew build`, en verde; no se probó en el juego (sí en 1.21.1, con el mismo `AnimalPanic`).
+
+## 2026-12-15: miedo de la cabra en 1.21.1 (#17)
+
+**Qué.** `feat/miedo-1.21.1` desde `port/1.21.1` con `port/1.20.6` mergeado. Compila sin cambios. Desde 1.21.1 `AnimalPanic` arranca si el daño de `HURT_BY` está en el tag `panic_causes`, que incluye el ataque del jugador. **Probado** en juego, servidor dedicado + cliente, con tres cabras y trigo en la mano: sin golpe se acercan; golpeada una, las tres huyen y ninguna se queda junto al trigo (una pasó cerca del jugador y siguió de largo). `./gradlew build` en verde.
+
+## 2026-12-15: miedo de la cabra en 1.20.6 (#17)
+
+**Qué.** `feat/miedo-1.20.6` desde `port/1.20.6` con `port/1.20.4` mergeado. Compila sin cambios; `AnimalPanic` todavía arranca con `getLastHurtByMob`, igual que en 1.20.1. **Probado:** solo `./gradlew build`, en verde; no se probó en el juego.
+
+## 2026-12-15: miedo de la cabra en 1.20.4 (#17)
+
+**Qué.** `feat/miedo-1.20.4` desde `port/1.20.4` con `main` mergeado. Compila sin cambios: el brain de la cabra (`AnimalPanic` con `HURT_BY`, `FollowTemptation` con `TEMPTATION_COOLDOWN_TICKS`) es el mismo que en 1.20.1. **Probado:** solo `./gradlew build`, en verde; no se probó en el juego.
+
+## 2026-12-15: miedo de la cabra y el camello (#9, 1.20.1)
+
+**Qué.** Golpear una cabra o un camello ahora asusta a la manada, como a las demás especies. La
+cabra y el camello usan brain vanilla, no goals: a los testigos se les pone la memoria `HURT_BY`
+(arranca su `AnimalPanic`) y, mientras dura el miedo, `TEMPTATION_COOLDOWN_TICKS` se renueva una
+vez por segundo desde el tick de sistemas.
+
+**Primer intento.** El cooldown se ponía una sola vez, en el golpe: la víctima volvía al trigo a
+los 6 segundos, porque `FollowTemptation.stop` lo baja a 100 ticks cuando el pánico corta la
+tentación. Por eso ahora se renueva cada segundo.
+
+**Probado** en 1.20.1, servidor dedicado + cliente, con tres cabras y el jugador con trigo en la
+mano. Sin golpe, las tres se acercan al trigo. Golpeada una por el jugador (`/damage ... by`), las
+tres huyen y ninguna vuelve en 30 segundos. El camello no se probó. `./gradlew build` en verde. **Sigue:** llevarlo a las
+demás versiones (#17).
+
+## 2026-12-15: patas plegadas en todas las versiones (#16)
+
+**Qué.** Las patas plegadas de caballo, burro, mula, llama y gallina, con el arreglo de los dedos de
+la gallina, llegaron rama por rama a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10,
+1.21.11, 26.1.2 y 26.3 (PRs #31 a #46). Hasta 1.21.1 con los renderers propios de 1.20.1; desde
+1.21.4 con mixins en `setupAnim` (`ModelPoses`). En 1.21.11 los modelos se mudaron a
+`client.model.animal.*`. Desde 26.1 las crías tienen modelo propio: el potrillo pliega las patas a
+la mitad como el adulto y la cría de llama se hunde 9/16 de bloque con las patas 2 unidades bajo
+el pivote. 26.3 recibió por primera vez la cadena de ports entera. **Probado** en juego en cada
+versión, servidor dedicado + cliente, piso de vidrio. **Sigue:** #12 (publicar, depende de Facu),
+#9 (miedo de la cabra) y al final #6 (especies).
+
 ## 2026-12-15: la gallina echada ya no muestra los dedos de frente
 
 **Qué.** Mirada de frente, a la gallina echada le asomaban los dedos amarillos bajo la pechuga (se
