@@ -4,7 +4,7 @@ Cómo llevar BabyNeeds de Forge 1.20.1 a las versiones nuevas y después a NeoFo
 Las fases y su estado están en [PLAN.md](PLAN.md), sección "Ports". Este archivo dice cómo hacer
 cada una sin depender de la memoria de una sesión.
 
-Estado al 2026-12-08: P1 a P6 hechas, hasta 26.3, la última de Forge (ramas `port/<versión>`). Siguen NeoForge (P7)
+Estado al 2026-12-08: P1 a P6 hechas, hasta 26.3, la última de Forge (ramas `<versión>`). Siguen NeoForge (P7)
 y Fabric (P8), a futuro. Desde 1.21.11 el
 build usa ForgeGradle 7 y Gradle 9: para versiones nuevas, partir del `build.gradle` del MDK.
 
@@ -16,7 +16,7 @@ build usa ForgeGradle 7 y Gradle 9: para versiones nuevas, partir del `build.gra
      1.21.5-55.1.18, 1.21.8-58.1.26, 1.21.10-60.1.18, 1.21.11-61.2.5, 26.1.2-64.1.6 y hasta
      26.3-66.1.11. Forge sí llega a la última. Lista: `maven-metadata.xml` en
      <https://maven.minecraftforge.net/net/minecraftforge/forge/>.
-2. Partir de la rama de la fase anterior (P1 parte de `main`): `git switch -c port/<versión>`.
+2. Partir de la rama de la fase anterior (P1 parte de `1.20.1`): `git switch -c <versión>`.
 3. Tener instalado el JDK de la versión destino: 17 hasta 1.20.4, 21 desde 1.20.6 y 25 desde 26.1.
    El `java` del sistema es el 25 y Gradle 8.5 no corre con él: hasta P1, usar
    `JAVA_HOME=~/.gradle/jdks/eclipse_adoptium-17-amd64-windows/jdk-17.0.20.1+1`. Desde P2, el
