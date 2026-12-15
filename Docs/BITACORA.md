@@ -3,6 +3,33 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: barro con textura (Codixel), agua embarrada y pisadas
+
+**Qué.** Facu pidió que el chancho embarrado se vea embarrado de verdad, usando la skill Codixel
+(https://github.com/mankidev/codixel). La instalé en `~/.claude/skills/codixel` y borré la copia
+vieja de `Projects/codixel` (mismo contenido). En la rama `feat/barro-textura`, desde `port/26.3`:
+- Seis capas de barro, una por textura vanilla de 26.3, generadas por `tools/mud/mud.js`. La
+  primera versión eran manchas parejas por todo el cuerpo; Facu pidió barro más húmedo, más abajo y
+  con relieve. La segunda calcula la altura de cada píxel con las cajas de `PigModel`,
+  `ColdPigModel` y `BabyPigModel`: barro en patas, panza y hocico, salpicaduras en el lomo, borde de
+  arriba con luz y de abajo con sombra.
+- `MudLayer` dibuja la capa de cada chancho con opacidad igual a la suciedad.
+- Facu decidió que solo hay dos formas de embarrarse: revolcarse sobre barro o meterse en agua
+  embarrada. Antes el agua embarrada solo no lo lavaba; ahora lo embarra (en ~4 s).
+- Pisadas de barro durante 5 s después de salir, que se borran solas (`MudPrints`, partículas del
+  cliente con la textura del bloque de barro, sin red).
+
+**Probado en el juego** (servidor dedicado + cliente, RCON y `PrintWindow`): las seis capas sobre
+los chanchos (`Docs/capturas/barro-textura.png`); un chancho limpio en el agua turbia del borde se
+embarra y uno en el pasto no; en el centro del estanque de `shots:mud` el agua está limpia (el
+barro queda a más de 3 bloques) y no embarra. Pisadas alternadas al salir
+(`Docs/capturas/pisadas-barro.png`), desaparecidas a los 15 s.
+
+**No probado.** El brillo de humedad casi no aparece (pocos píxeles). Chancho revolcándose con la
+IA normal saliendo solo del barro: las pisadas se probaron moviéndolo con `tp`.
+
+**Sigue.** Que Facu mire el PR. Después, llevar el barro a las otras versiones (PLAN #15).
+
 ## 2026-12-10: comentarios en CurseForge y aviso de bugs en la descripción
 
 **Qué.** Facu pidió activar los comentarios en CurseForge: estaban apagados. Tildé "Allow

@@ -20,6 +20,12 @@ la cría depende de la madre, la madre del pasto, y el pasto de cuántos animale
 - **El pasto comido es un bloque propio (`grazed_dirt`).** Vanilla elige dónde propagar el pasto
   comparando contra `Blocks.DIRT` por identidad, así que un bloque distinto no se repone solo y
   el campo no parpadea.
+- **El barro del chancho es una textura por modelo, no un tinte.** Cada textura vanilla del
+  chancho (templado, cálido, frío y sus crías) tiene su capa de barro en
+  `textures/entity/pig_mud/`, generada por `tools/mud/mud.js` con la skill Codixel a partir de las
+  cajas de los modelos de 26.3, para que el barro caiga abajo (patas, panza, hocico) y salpique el
+  lomo. Un chancho de otro mod, sin capa propia, recibe el tinte marrón de antes. Las pisadas son
+  partículas del cliente: no mandan paquetes.
 - **Las poses son del modelo, no de la entidad entera.** Desde 1.21.4 se aplican con mixins al
   final de `setupAnim` (`mixin/`, `ModelPoses`), porque vanilla resetea las partes al principio y
   pisaría cualquier cosa puesta antes. Otro mixin guarda la entidad en el estado de render, que

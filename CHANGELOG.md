@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Muddy pigs now wear real mud: wet splotches with a little relief, caked on the legs, belly and
+  snout and only splashed on the back, drawn for each pig variant and for piglets.
+- Getting into muddy water now coats a pig too. Rolling in mud and muddy water are the only two
+  ways to get muddy.
+- A muddy pig leaves hoofprints for five seconds after leaving the mud or the water. They fade
+  away after about fifteen seconds.
+
 ## 0.1.1 (2026-12-08)
 
 Fixes the mud coat on pigs, which did not show on Minecraft 1.21.10 and later: a pig that rolled
