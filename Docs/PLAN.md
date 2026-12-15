@@ -14,9 +14,7 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 en CurseForge | En Modrinth ya está (2026-12-08, en revisión). CurseForge no deja crear proyectos por API: Facu crea el proyecto BabyNeeds en la web y pasa su ID; después se sube el jar con `CURSEFORGE_TOKEN`. Ojo: `CF_PROJECT_ID` del entorno es el de Mob Level, no usarlo. |
-| 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
-| 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
 ### Ports a otras versiones y loaders
 
@@ -47,6 +45,61 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Miedo de la cabra y el camello (#9, 1.20.1, 2026-12-15)
+- La cabra y el camello piensan con brain vanilla, no con goals, así que el miedo se escribe en sus
+  memorias. Un testigo recibe `HURT_BY` con el golpe y su `AnimalPanic` lo hace huir; mientras dure
+  el miedo, cada segundo se renueva `TEMPTATION_COOLDOWN_TICKS` (`Motherhood.keepBrainWary`),
+  porque vanilla lo baja a cinco segundos cada vez que termina una tentación.
+- Probado en servidor dedicado y cliente con tres cabras y trigo en la mano: sin golpe se acercan;
+  golpeada una, huyen las tres y ninguna vuelve al trigo en 30 segundos. El camello usa las mismas
+  memorias pero no se probó en el juego.
+- Portado a todas las versiones (#17, PRs #49 a #58). Probado en el juego en 1.20.1, 1.21.1 y
+  26.3; en las demás solo `./gradlew build`.
+- Límite conocido: si el sensor de daño corre antes que el pánico, el testigo no huye (1 de cada
+  20, más o menos). Igual queda sin seguir la comida.
+
+### Patas plegadas en todas las versiones (#16, 2026-12-15)
+- Portado a 1.20.4, 1.20.6 y 1.21.1 con los renderers propios de 1.20.1, y desde 1.21.4 con mixins
+  al final de `setupAnim` en `AbstractEquineModel`, `LlamaModel` y `ChickenModel` (`ModelPoses`),
+  así la armadura del caballo y la manta de la llama se pliegan con el modelo. PRs #31 a #46.
+- Desde 26.1 las crías tienen modelo propio con las patas a su largo real: el potrillo pliega como
+  el adulto y la cría de llama se hunde 9/16 de bloque.
+- Probado en cada versión en servidor dedicado y cliente sobre piso de vidrio; el detalle por
+  versión está en la bitácora de cada rama.
+
+### Patas plegadas de caballo, llama y gallina (#3, 1.20.1, 2026-12-15)
+- `LegFold.tuck` pliega una pata bajo la panza: la gira 90 grados, mueve el pivote y la acorta a la
+  mitad (dos huesos doblados). Renderers propios para gallina, llama, caballo, burro y mula; la
+  armadura del caballo y la manta de la llama usan el mismo modelo plegado.
+- Gallina: patas hacia adelante, apenas bajo la panza y medio píxel detrás del pecho: no se ven de
+  frente ni de costado, solo desde abajo a través de vidrio.
+- Llama: echada como un camélido (kush), manos atrás y patas adelante bajo el cuerpo; de costado no
+  se ven, desde abajo sí.
+- Caballo, burro y mula: el cuerpo descansa sobre las patas plegadas, que asoman bajo el vientre como
+  en un caballo echado de verdad. El potrillo y la cría de llama se hunden con su propia medida
+  (`Species.beddedDepth(boolean)`): el potrillo tiene patas mucho más largas para su cuerpo y la
+  cría de llama más cortas que la mitad del adulto.
+- Probado en servidor dedicado y cliente sobre un piso de vidrio, adultos y crías, de costado, de
+  frente, a ras del vidrio y desde abajo.
+
+### Barro con textura en todas las versiones (#15, 2026-12-15)
+- Portado a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 y 26.1.2 (PRs #20 a
+  #28), cada uno probado en servidor dedicado y cliente. Lo que cambió en cada versión está en la
+  bitácora.
+
+### Barro con textura y pisadas (1.20.1, rama `feat/barro-1.20.1`)
+Lo mismo que se hizo en 26.3 (ver más abajo), portado a 1.20.1:
+- Capa `textures/entity/pig_mud/pig.png` hecha con la skill Codixel (`tools/mud/mud.js`) desde el
+  `pig.png` de 1.20.1: manchas húmedas con relieve en patas, panza y hocico, salpicaduras en el
+  lomo. `MudLayer` la dibuja con opacidad igual a la suciedad, también en las crías (mismo modelo a
+  la mitad de tamaño).
+- Solo dos formas de embarrarse: revolcarse sobre barro o meterse en agua embarrada.
+- Revolcón como un rolo hasta el lomo, suave y sin enterrarse (`WallowRoll`); la distancia a la
+  superficie del barro se divide por la escala de la etapa, que en 1.20.1 ya está en la pila.
+- En agua honda la pose termina y el chancho nada (`HoldPoseGoal.mustSwim`).
+- Un revolcón forzado con `/babyneeds pose wallowing` también embarra.
+- Pisadas de barro (`MudPrints`), con `TextureSheetParticle` en vez del `SingleQuadParticle` de 26.3.
 
 ### Antes de los ports
 - Licencia LGPL-3.0 (`COPYING.LESSER` y `COPYING`), decisión de Facu. Se borró `TEMPLATE_LICENSE.txt`,

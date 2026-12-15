@@ -3,6 +3,112 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: miedo de la cabra en todas las versiones (#17)
+
+**Qué.** El miedo de manada de cabras y camellos llegó rama por rama de 1.20.4 a 26.3 (PRs #49 a
+#58). Un solo cambio de código: en 1.21.5 y después, `AnimalState.afraidTicks` lee `getLongOr`,
+porque `CompoundTag.getLong` devuelve `Optional`. Desde 1.21.1 `AnimalPanic` arranca si el daño
+de `HURT_BY` está en el tag `panic_causes`, que incluye el ataque del jugador. **Probado** en juego
+en 1.21.1 y 26.3 (servidor dedicado + cliente, tres cabras y trigo en mano); en las demás, solo
+`./gradlew build`. **Sigue:** #12 (publicar, depende de Facu) y al final #6 (especies nuevas).
+
+## 2026-12-15: miedo de la cabra y el camello (#9, 1.20.1)
+
+**Qué.** Golpear una cabra o un camello ahora asusta a la manada, como a las demás especies. La
+cabra y el camello usan brain vanilla, no goals: a los testigos se les pone la memoria `HURT_BY`
+(arranca su `AnimalPanic`) y, mientras dura el miedo, `TEMPTATION_COOLDOWN_TICKS` se renueva una
+vez por segundo desde el tick de sistemas.
+
+**Primer intento.** El cooldown se ponía una sola vez, en el golpe: la víctima volvía al trigo a
+los 6 segundos, porque `FollowTemptation.stop` lo baja a 100 ticks cuando el pánico corta la
+tentación. Por eso ahora se renueva cada segundo.
+
+**Probado** en 1.20.1, servidor dedicado + cliente, con tres cabras y el jugador con trigo en la
+mano. Sin golpe, las tres se acercan al trigo. Golpeada una por el jugador (`/damage ... by`), las
+tres huyen y ninguna vuelve en 30 segundos. El camello no se probó. `./gradlew build` en verde. **Sigue:** llevarlo a las
+demás versiones (#17).
+
+## 2026-12-15: patas plegadas en todas las versiones (#16)
+
+**Qué.** Las patas plegadas de caballo, burro, mula, llama y gallina, con el arreglo de los dedos de
+la gallina, llegaron rama por rama a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10,
+1.21.11, 26.1.2 y 26.3 (PRs #31 a #46). Hasta 1.21.1 con los renderers propios de 1.20.1; desde
+1.21.4 con mixins en `setupAnim` (`ModelPoses`). En 1.21.11 los modelos se mudaron a
+`client.model.animal.*`. Desde 26.1 las crías tienen modelo propio: el potrillo pliega las patas a
+la mitad como el adulto y la cría de llama se hunde 9/16 de bloque con las patas 2 unidades bajo
+el pivote. 26.3 recibió por primera vez la cadena de ports entera. **Probado** en juego en cada
+versión, servidor dedicado + cliente, piso de vidrio. **Sigue:** #12 (publicar, depende de Facu),
+#9 (miedo de la cabra) y al final #6 (especies).
+
+## 2026-12-15: la gallina echada ya no muestra los dedos de frente
+
+**Qué.** Mirada de frente, a la gallina echada le asomaban los dedos amarillos bajo la pechuga (se
+vio al portar a 1.21.5). Las patas plegadas quedan ahora una décima de píxel bajo la panza y medio
+píxel más atrás del pecho. **Probado** en 1.20.1, servidor dedicado + cliente: de frente, de
+costado y a ras del vidrio no se ven; desde abajo, a través del vidrio, sí. `./gradlew build` en
+verde.
+
+## 2026-12-15: patas plegadas de caballo, llama y gallina (#3, 1.20.1)
+
+**Qué.** En `feat/patas-plegadas`, desde `main`. Facu pidió (loop del 2026-12-15) hacerlo ahora y
+que se parezca a la vida real; la decisión anterior de esperar a `EntityRenderState` queda atrás: se
+porta después rama por rama (#16). `LegFold.tuck` gira la pata a lo largo, mueve el pivote bajo la
+panza y la acorta a la mitad con `yScale`. Renderers nuevos: `PosedChickenRenderer`,
+`PosedLlamaRenderer` (con su capa de manta) y `PosedHorseRenderer` (copia del `HorseRenderer`
+vanilla, que es `final`, con capa de armadura; `Chested` para burro y mula).
+
+**Probado.** Servidor dedicado + cliente, piso de vidrio a y=-57, animales con `NoAI` y
+`/babyneeds pose bedded`:
+- Gallina y pollito: de costado sin patas; desde abajo, las dos patas bajo la pechuga.
+- Llama: con el pivote en 14 asomaba una franja de pata a ras del vidrio; se subió a 11.5 y de
+  costado y de frente no se ve nada, desde abajo se ven plegadas. Cría de llama: se hundía 6
+  unidades con el cuerpo a 3 del piso; ahora 3, con el pivote de sus patas en 18.5.
+- Caballo, burro, mula: patas plegadas bajo el vientre, visibles de costado como un caballo echado.
+  El potrillo flotaba (se hundía 5.5 con la panza a ~9 del piso); ahora 9.
+- `./gradlew build` con los 14 tests en verde.
+
+**Nota.** La pose `bedded` del comando dura 600 ticks: las capturas hay que sacarlas dentro de esa
+ventana o el animal ya está parado. Y `pose` toca a todo animal a 8 bloques del que la recibe.
+
+**Sigue.** Llevar las patas plegadas a las otras versiones (#16), después el resto del plan y al
+final las especies nuevas (#6).
+
+## 2026-12-15: el barro, en todas las versiones (#15)
+
+**Qué.** El barro de 1.20.1 se llevó rama por rama a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8,
+1.21.10, 1.21.11 y 26.1.2 (PRs #20 a #28, cada uno mergeado en su `port/*`), mergeando cada rama en la
+siguiente. Cada una se probó en servidor dedicado y cliente con la misma prueba: rolo y embarrado
+de adultos (y variantes desde 1.21.5) y cría, agua embarrada sin ahogarse, pisadas sobre pasto que
+se desvanecen. El detalle por versión está en la bitácora de cada rama. Lo que más cambió:
+- 1.20.2+: `getU`/`getV` del sprite reciben fracción, no píxeles (pisadas de colores si no).
+- 1.21.1+: la etapa achica con el atributo de escala, aplicado después del rolo: el cuerpo se mide
+  con `entity.getScale()`.
+- 1.21.5+: una capa de barro por variante; `mud.js` acepta `*_pig.png`.
+- 1.21.10+: `submitModel` y `SingleQuadParticle`. 26.1+: cría con modelo y capa propios.
+
+**Sigue.** #3, patas plegadas de caballo, llama y gallina.
+
+## 2026-12-15: barro con textura en 1.20.1
+
+**Qué.** En la rama `feat/barro-1.20.1`, desde `main`, se portó todo lo del barro hecho en 26.3
+(PR #18): la capa de barro con la skill Codixel, el agua embarrada que embarra, el revolcón como
+rolo hasta el lomo, la pose que se corta en agua honda, el revolcón forzado que embarra y las
+pisadas. `tools/mud/mud.js` ya no depende de la versión: genera una capa por cada `pig*.png` de la
+carpeta que se le pasa, con las cajas del adulto, del frío o de la cría según el nombre. En 1.20.1
+hay una sola textura (`pig.png`), sacada del `client.jar` de la caché de ForgeGradle.
+
+**Diferencias con 26.3.** `MudLayer` usa `renderToBuffer` con alfa; `MudPrints` usa
+`TextureSheetParticle` y arma el cuadrado plano a mano; la cría es el modelo adulto a escala 0,5, y
+como la escala de la etapa ya está en la pila, la altura sobre el barro se divide por ella.
+
+**Probado en el juego** (servidor dedicado `world-1201` y cliente, por RCON): los chanchos ruedan
+hasta el lomo sobre el barro, quedan con el cuerpo arriba de la superficie y se embarran (1,0 en
+segundos); las crías también. En agua embarrada se embarra, la pose se corta y flota. Las pisadas
+salen sobre pasto alternando lados y a los 15 s ya no están; sobre barro no salen. `./gradlew
+build` pasa con los tests (incluido `WallowRollTest`).
+
+**Sigue.** Portar el barro a las ramas intermedias (#15), después las patas plegadas (#3).
+
 ## 2026-12-08: 0.1.0 publicada en Modrinth
 
 **Qué.** Facu pidió hacerlo todo con las keys. Se mergeó el PR #6, tag `v0.1.0` sobre `main`, y por

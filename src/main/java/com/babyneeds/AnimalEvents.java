@@ -24,6 +24,7 @@ import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -205,6 +206,7 @@ public class AnimalEvents {
         GrowthStage stage = AnimalState.stage(animal);
 
         tickCooldowns(animal);
+        Motherhood.keepBrainWary(animal);
         AnimalState.applyStageToAge(animal, stage);
 
         double nutrition = tickHunger(animal, species);
@@ -492,14 +494,20 @@ public class AnimalEvents {
      */
     private static void tickMuddiness(Animal animal) {
         double muddiness = AnimalState.muddiness(animal);
-        if (muddiness <= 0.0) return;
+        // The only two ways to get muddy: rolling on mud (RestGoal) or getting into muddy water.
+        boolean murky = animal instanceof Pig && AnimalState.isInMurkyWater(animal);
+        if (muddiness <= 0.0 && !murky) return;
 
-        double perMinute = Config.MUD_DRIES_PER_MINUTE.get();
-        // Standing in clean water scrubs it off far faster than air does.
-        if (animal.isInWater() && !AnimalState.isInMud(animal)) {
-            perMinute *= 4.0;
+        if (murky) {
+            muddiness = Math.min(1.0, muddiness + Config.WALLOW_MUD_PER_TICK.get() * TICK_STEP);
+        } else {
+            double perMinute = Config.MUD_DRIES_PER_MINUTE.get();
+            // Standing in clean water scrubs it off far faster than air does.
+            if (animal.isInWater() && !AnimalState.isInMud(animal)) {
+                perMinute *= 4.0;
+            }
+            muddiness = Math.max(0.0, muddiness - perMinute * TICK_STEP / 1200.0);
         }
-        muddiness = Math.max(0.0, muddiness - perMinute * TICK_STEP / 1200.0);
         AnimalState.setMuddiness(animal, muddiness);
 
         int tenths = (int) Math.round(muddiness * 10.0);

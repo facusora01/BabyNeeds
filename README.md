@@ -154,9 +154,14 @@ Pigs have body poses of their own, and they choose them - nothing here is a play
   having nothing better to do. Rump on the ground, hind legs folded forward under it, front legs
   planted, head level - posed part by part rather than by tipping the whole animal backwards, which
   is what used to bury its hind legs in the floor and point its snout at the sky.
-- **Wallowing.** A pig standing in mud lies over and rocks from flank to flank, which is what
-  actually works mud into a hide. It comes out **coated in mud**, drawn as a translucent brown wash
-  over its own model that dries off over a few minutes and washes away much faster in clean water.
+- **Wallowing.** A pig standing in mud rolls over like a rolling pin - one flank, its back, then
+  back again and over the other flank - travelling across the mud as it turns, so every side of
+  it goes into the mud, which is what actually works mud into a hide. It stops rolling and swims
+  if the water gets deep. It comes out **coated in mud**: wet splotches caked on its legs, belly
+  and snout and splashed over its back, that dry off over a few minutes and wash away much faster
+  in clean water. Rolling in mud and getting into muddy water are the only two ways a pig gets
+  muddy. For five seconds after it climbs out, a muddy pig leaves **hoofprints** on the ground,
+  which fade away on their own (drawn by each client, no network cost).
 - **Nursing.** A sow lies flat so her litter can reach her, because piglets cannot nurse from a
   standing pig. A piglet can nurse from a wallowing sow too - she is on her flank either way.
 - **Eating.** The head goes down, and only the head. Sheep get their real vanilla eating animation
@@ -273,8 +278,8 @@ vanilla's rules, keyed to vanilla's breeding items, and they stay vanilla's.
 
 **A blow scares the herd.** Hit an animal and the others of its kind within ten blocks run with it,
 not only the one you hit - except a mother that turns to defend her young. For a minute after
-(`motherhood.fearTicks`) none of them come for the food in your hand. Wolves and llamas are left out,
-since they answer a blow by fighting, and so is the goat, whose panic lives in its vanilla brain.
+(`motherhood.fearTicks`) none of them come for the food in your hand. Goats and camels do it too.
+Wolves and llamas are left out, since they answer a blow by fighting.
 
 ## Carcass yield
 
