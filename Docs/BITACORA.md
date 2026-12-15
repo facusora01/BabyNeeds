@@ -3,6 +3,21 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: el barro, en todas las versiones (#15)
+
+**Qué.** El barro de 1.20.1 se llevó rama por rama a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8,
+1.21.10, 1.21.11 y 26.1.2 (PRs #20 a #28, cada uno mergeado en su `port/*`), mergeando cada rama en la
+siguiente. Cada una se probó en servidor dedicado y cliente con la misma prueba: rolo y embarrado
+de adultos (y variantes desde 1.21.5) y cría, agua embarrada sin ahogarse, pisadas sobre pasto que
+se desvanecen. El detalle por versión está en la bitácora de cada rama. Lo que más cambió:
+- 1.20.2+: `getU`/`getV` del sprite reciben fracción, no píxeles (pisadas de colores si no).
+- 1.21.1+: la etapa achica con el atributo de escala, aplicado después del rolo: el cuerpo se mide
+  con `entity.getScale()`.
+- 1.21.5+: una capa de barro por variante; `mud.js` acepta `*_pig.png`.
+- 1.21.10+: `submitModel` y `SingleQuadParticle`. 26.1+: cría con modelo y capa propios.
+
+**Sigue.** #3, patas plegadas de caballo, llama y gallina.
+
 ## 2026-12-15: barro con textura en 1.20.1
 
 **Qué.** En la rama `feat/barro-1.20.1`, desde `main`, se portó todo lo del barro hecho en 26.3
