@@ -3,6 +3,13 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: captura del chancho embarrado
+
+**Qué.** Facu sumó `Docs/capturas/MuddyPig.jpeg` para subirla a la galería de Modrinth y
+CurseForge: un chancho embarrado sentado, con las pisadas que deja al salir del revolcadero.
+Anotada en `PUBLICAR.md`. Por error entró antes en la rama `26.1.2` (PR #69, junto con los docs de
+las ramas); ahí queda, no molesta.
+
 ## 2026-12-15: ramas con el nombre de la versión
 
 **Qué.** Facu pidió que en GitHub queden solo las ramas de versión, con el nombre de la versión y
