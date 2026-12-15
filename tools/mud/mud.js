@@ -1,7 +1,8 @@
 // Generates the pig mud overlays in src/main/resources/assets/babyneeds/textures/entity/pig_mud/.
 // Made with the Codixel skill (https://github.com/mankidev/codixel), core/pixel.js.
 // Usage: node mud.js <codixel>/core/pixel.js <dir> [<out dir>]
-//   <dir>/pig holds assets/minecraft/textures/entity/pig/*.png unzipped from the client jar;
+//   <dir>/pig holds assets/minecraft/textures/entity/pig/*.png unzipped from the client jar of the
+//   Minecraft version to build for;
 //   writes <dir>/mud_preview.png, and the six overlays to <out dir> when given.
 //
 // One overlay per vanilla texture: each pig model lays out its UV differently. The boxes below
@@ -68,8 +69,13 @@ function geometry(boxes, W, H) {
 const ramp = P.hueRamp(5, { hue: 24, sat: 0.5, shift: 10, light: [0.11, 0.5] });
 const COVER = 0.5;
 const items = [], mud = {};
-for (const v of ["temperate", "warm", "cold"]) for (const baby of [false, true]) {
-  const n = `pig_${v}` + (baby ? "_baby" : "");
+// Every pig texture the version ships: pig.png before 1.21.5, one per variant after (named
+// temperate_pig.png in 1.21.5, pig_temperate.png later), and one per
+// variant for piglets from 26.1. The saddle is not a skin.
+const names = require("fs").readdirSync(d).filter(f => /^([a-z]+_)*pig(_[a-z]+)*\.png$/.test(f) && !f.includes("saddle"))
+  .map(f => f.slice(0, -4));
+for (const n of names) {
+  const baby = n.endsWith("_baby"), v = n.includes("cold") ? "cold" : "other";
   const src = P.load(d + n + ".png"), W = src.w, H = src.h;
   const geo = geometry(baby ? BABY : v === "cold" ? COLD : ADULT, W, H);
   const ys = geo.filter(Boolean).map(e => e.y), top = Math.min(...ys), ground = Math.max(...ys);

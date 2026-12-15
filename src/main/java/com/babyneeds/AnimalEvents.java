@@ -24,6 +24,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;

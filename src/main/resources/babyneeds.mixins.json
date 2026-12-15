@@ -9,7 +9,10 @@
     "QuadrupedModelMixin",
     "SheepModelMixin",
     "SheepFurModelMixin",
-    "GoatModelMixin"
+    "GoatModelMixin",
+    "EquineModelMixin",
+    "LlamaModelMixin",
+    "ChickenModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
