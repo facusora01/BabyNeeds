@@ -457,6 +457,15 @@ public final class AnimalState {
 
     // ------------------------------------------------------------------ environment
 
+    /**
+     * In water brown enough to coat a pig. A quarter of {@link MuddyWater#MURK_SATURATION}: about
+     * one muddy bank, the point where the water is drawn visibly dirty.
+     */
+    public static boolean isInMurkyWater(Animal animal) {
+        return Config.MUDDY_WATER.get() && animal.isInWater()
+                && MuddyWater.mudDensity(animal.level(), animal.blockPosition()) >= MuddyWater.MURK_SATURATION * 0.25;
+    }
+
     /** A pig standing in actual mud is wallowing - the water beside it is never a wallow on its own. */
     public static boolean isInMud(Animal animal) {
         BlockPos at = animal.blockPosition();
