@@ -48,6 +48,10 @@ ve) más `wallowSink` 0,18. Ahora se gira contra la superficie visible y se hund
 `wallowSink` por el mismo problema de archivos viejos. Cuadrado: las esquinas se redondean
 (0,75 del menor entre medio ancho y lomo). Probado con cuadros: lomo abajo con el cuerpo entero
 arriba del barro.
+Cuarta vuelta: con el corral de prueba (18 chanchos, los tres colores, adultos y crías) Facu vio
+que no se embarraban. El barro lo sumaba `RestGoal`, y el revolcón forzado con
+`/babyneeds pose wallowing` no pasa por ahí. Ahora lo suma `HoldPoseGoal`, que sostiene cualquier
+revolcón. Probado: a los 8 s la mayoría tenía la suciedad en 1.0.
 Probado: posición fija de la entidad durante el revolcón (cuadros con `PrintWindow`); en el estanque la pose
 vuelve a parado en menos de 1 s y el chancho flota. Test nuevo: `WallowRollTest`.
 

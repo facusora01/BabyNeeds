@@ -63,6 +63,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   más de la mitad del cuerpo bajo tierra.
 - En agua donde vanilla lo haría nadar, la pose termina (`HoldPoseGoal.mustSwim`): antes la
   bandera JUMP del goal no dejaba flotar al chancho y se ahogaba.
+- El barro, las partículas y el sonido del revolcón pasan de `RestGoal` a `HoldPoseGoal`: un
+  revolcón empezado de cualquier forma (incluido `/babyneeds pose wallowing`) embarra, siempre que
+  sea sobre barro.
 - Pisadas de barro (`MudPrints`, solo cliente): 5 s después de salir del barro o del agua, una
   pisada cada 0,4 bloques, alternando lados; duran 15 s y se desvanecen.
 

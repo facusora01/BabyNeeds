@@ -2,7 +2,12 @@ package com.babyneeds;
 
 import java.util.EnumSet;
 
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
 
@@ -69,6 +74,28 @@ public class HoldPoseGoal extends Goal {
 
         if (AnimalState.pose(animal) == PigPose.WALLOWING) {
             holdFacing();
+            if (AnimalState.isInMud(animal)) {
+                wallow();
+            }
+        }
+    }
+
+    /**
+     * Rolling in mud: it coats the animal, and it throws mud around while it happens. Here rather
+     * than in the goal that chose to roll, so a roll started any way at all - its own idea, an
+     * operator command - gets the pig muddy. Rolling on anything but mud coats nothing.
+     */
+    private void wallow() {
+        AnimalState.setMuddiness(animal,
+                Math.min(1.0, AnimalState.muddiness(animal) + Config.WALLOW_MUD_PER_TICK.get()));
+
+        if (!(animal.level() instanceof ServerLevel server)) return;
+        if (animal.tickCount % 6 == 0) {
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState()),
+                    animal.getX(), animal.getY(0.3), animal.getZ(), 6, 0.35, 0.1, 0.35, 0.02);
+        }
+        if (animal.tickCount % 25 == 0) {
+            animal.playSound(SoundEvents.MUD_STEP, 0.7f, 0.8f + animal.getRandom().nextFloat() * 0.3f);
         }
     }
 
