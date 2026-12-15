@@ -21,7 +21,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 Facu decidió (2026-12-05): primero subir la versión de Minecraft **solo en Forge**, y recién
 después portar a NeoForge y Fabric. Cómo hacer cada fase, y qué archivos toca: [PORTS.md](PORTS.md).
 Cada fase sale de la anterior en su propia rama
-(`port/<versión>`); `main` sigue siendo 1.20.1 hasta que se decida otra cosa.
+(que se llama como la versión: `1.20.4`, `26.3`); la 1.20.1 vive en la rama `1.20.1`, la rama por
+defecto.
 
 NeoForge y Fabric quedan para el futuro (Facu, 2026-12-08): no se empiezan hasta terminar las
 versiones de Forge.

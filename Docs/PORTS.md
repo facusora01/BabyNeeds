@@ -13,7 +13,7 @@ Estado al 2026-12-07: nada empezado. Antes de P1 se publica la 0.1.0 y se mira l
    - Última versión de Minecraft: 26.1.x, con Java 25. NeoForge y Fabric la soportan.
    - Forge: 1.20.1, 1.20.6, 1.21.1 y 1.21.3 a 1.21.10, según una tabla de terceros. No está
      confirmado que llegue a 26.1. Revisar <https://files.minecraftforge.net>.
-2. Partir de la rama de la fase anterior (P1 parte de `main`): `git switch -c port/<versión>`.
+2. Partir de la rama de la fase anterior (P1 parte de `1.20.1`): `git switch -c <versión>`.
 3. Tener instalado el JDK de la versión destino: 17 hasta 1.20.4, 21 desde 1.20.6 y 25 desde 26.1.
    El `java` del sistema es el 25 y Gradle 8.5 no corre con él: hasta P1, usar
    `JAVA_HOME=~/.gradle/jdks/eclipse_adoptium-17-amd64-windows/jdk-17.0.20.1+1`.
