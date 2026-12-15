@@ -9,6 +9,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
@@ -233,8 +236,9 @@ public final class Motherhood {
      *
      * Grazers, the pig, the hen and the camel only: a wolf or a llama answers a blow by turning on
      * you, which a witness should not start doing. The mother of the one that was hit is left to her
-     * own defence goals - she is defending, so her panic is switched off anyway. The goat is not
-     * affected: its panic and temptation live in its vanilla brain, not in goals.
+     * own defence goals - she is defending, so her panic is switched off anyway. The goat and the
+     * camel think with a vanilla brain instead of goals, so for them the same fear is written into
+     * its memories ({@link #panicBrain}, {@link #keepBrainWary}).
      */
     @SubscribeEvent
     static void onHerdAlarm(LivingHurtEvent event) {
@@ -257,11 +261,39 @@ public final class Motherhood {
             if (other instanceof TamableAnimal pet && pet.isTame()) continue;
             // What vanilla's panic goal reacts to: as if the blow had landed on it.
             other.setLastHurtByMob(player);
+            panicBrain(other, event.getSource());
+        }
+    }
+
+    /**
+     * A witness run by a vanilla brain (the goat, the camel) bolts the way it would had the blow
+     * landed on it: its panic starts on {@code HURT_BY}. The hurt sensor clears that memory again
+     * when it next looks at the animal's own last damage, so the panic has to start before then.
+     */
+    // ponytail: about 1 in 20 witnesses can miss the panic when the sensor runs first.
+    private static void panicBrain(Animal animal, DamageSource witnessed) {
+        Brain<?> brain = animal.getBrain();
+        if (brain.checkMemory(MemoryModuleType.HURT_BY, MemoryStatus.REGISTERED)) {
+            brain.setMemory(MemoryModuleType.HURT_BY, witnessed);
+        }
+    }
+
+    /**
+     * Keeps an animal run by a vanilla brain from following food while it is afraid. Called once a
+     * second: vanilla resets the temptation cooldown to five seconds whenever a temptation ends,
+     * and a panic ends one, so a single long cooldown set on the blow does not hold.
+     */
+    static void keepBrainWary(Animal animal) {
+        long left = AnimalState.afraidTicks(animal);
+        if (left <= 0) return;
+        Brain<?> brain = animal.getBrain();
+        if (brain.checkMemory(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryStatus.REGISTERED)) {
+            brain.setMemory(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, (int) left);
         }
     }
 
     private static boolean fleesAsHerd(Species species) {
-        if (species == null || species == Species.LLAMA || species == Species.GOAT) return false;
+        if (species == null || species == Species.LLAMA) return false;
         return switch (species.diet()) {
             case GRAZER, ROOTER, PECKER, BROWSER -> true;
             default -> false;
