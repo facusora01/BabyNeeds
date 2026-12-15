@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.phys.Vec3;
@@ -134,11 +133,9 @@ public class RestGoal extends Goal {
         // expires on its own and the animal gets up.
         AnimalState.setPoseTicks(animal, POSE_REFRESH_TICKS);
 
-        if (chosenPose == PigPose.WALLOWING) {
-            // Deliberately not pinned to the spot: rolling travels, and the pose goal is what
-            // carries it - see HoldPoseGoal. Pinning it here would undo that.
-            wallow();
-        } else {
+        // Wallowing - the mud it picks up included - is HoldPoseGoal's, so a roll started any other
+        // way coats the pig just the same.
+        if (chosenPose != PigPose.WALLOWING) {
             AnimalEvents.holdStill(animal, restingSpot);
             if (dustBathes) {
                 dustBath();
@@ -173,26 +170,12 @@ public class RestGoal extends Goal {
         return loose && !animal.level().isRainingAt(animal.blockPosition());
     }
 
-    /** Rocking in the mud: it coats the animal, and it throws mud around while it happens. */
-    private void wallow() {
-        AnimalState.setMuddiness(animal,
-                Math.min(1.0, AnimalState.muddiness(animal) + Config.WALLOW_MUD_PER_TICK.get()));
-
-        if (!(animal.level() instanceof ServerLevel server)) return;
-        if (restingTicks % 6 == 0) {
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState()),
-                    animal.getX(), animal.getY(0.3), animal.getZ(), 6, 0.35, 0.1, 0.35, 0.02);
-        }
-        if (restingTicks % 25 == 0) {
-            animal.playSound(SoundEvents.MUD_STEP, 0.7f, 0.8f + animal.getRandom().nextFloat() * 0.3f);
-        }
-    }
-
     private boolean isHungry() {
         return HungerCalculator.wantsToGraze(AnimalState.nutrition(animal), Config.GRAZE_THRESHOLD.get());
     }
 
+    /** In the mud, and not in water deep enough to have to swim: rolling there drowns it. */
     private boolean inWallow() {
-        return AnimalState.isInMud(animal);
+        return AnimalState.isInMud(animal) && !HoldPoseGoal.mustSwim(animal);
     }
 }

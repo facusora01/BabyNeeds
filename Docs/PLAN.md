@@ -75,6 +75,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Las reglas de juego cambiaron de nombre (`spawn_mobs`, `advance_weather`,
   `send_command_feedback`): actualizado `tools/bntest`.
 - Probado en el juego con el mundo de 1.21.10: vaca, oveja y cabra echadas, chancho revolcándose.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
 ### P5c: Forge 1.21.10 (rama `port/1.21.10`, no se publica)
 - Forge 60.1.18. ForgeGradle 6 sigue andando (el MDK trae FG 7 y Gradle 9; no hizo falta).
@@ -87,6 +90,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   `port/1.21.5` y `port/1.21.8` apuntaba a una que ya no existe. Arreglado acá.
 - Probado en el juego con el mundo de 1.21.8: vaca, oveja y cabra echadas, chancho revolcándose,
   cría embarrada.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
 ### P5b: Forge 1.21.8 (rama `port/1.21.8`, no se publica)
 - Forge 58.1.26, `pack_format` 81. 1.21.6 y 1.21.7 solo tienen builds tempranos de Forge y se
@@ -149,6 +155,24 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   etapa. Vuelve en P2.
 - Probado en servidor dedicado con el mundo de 1.20.1: crías, madres con leche y nutrición
   intactas, sin errores de NBT; echarse, pararse, sentarse y revolcarse llegan al cliente.
+
+### Barro con textura en todas las versiones (#15, 2026-12-15)
+- Portado a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 y 26.1.2 (PRs #20 a
+  #28), cada uno probado en servidor dedicado y cliente. Lo que cambió en cada versión está en la
+  bitácora.
+
+### Barro con textura y pisadas (1.20.1, rama `feat/barro-1.20.1`)
+Lo mismo que se hizo en 26.3 (ver más abajo), portado a 1.20.1:
+- Capa `textures/entity/pig_mud/pig.png` hecha con la skill Codixel (`tools/mud/mud.js`) desde el
+  `pig.png` de 1.20.1: manchas húmedas con relieve en patas, panza y hocico, salpicaduras en el
+  lomo. `MudLayer` la dibuja con opacidad igual a la suciedad, también en las crías (mismo modelo a
+  la mitad de tamaño).
+- Solo dos formas de embarrarse: revolcarse sobre barro o meterse en agua embarrada.
+- Revolcón como un rolo hasta el lomo, suave y sin enterrarse (`WallowRoll`); la distancia a la
+  superficie del barro se divide por la escala de la etapa, que en 1.20.1 ya está en la pila.
+- En agua honda la pose termina y el chancho nada (`HoldPoseGoal.mustSwim`).
+- Un revolcón forzado con `/babyneeds pose wallowing` también embarra.
+- Pisadas de barro (`MudPrints`), con `TextureSheetParticle` en vez del `SingleQuadParticle` de 26.3.
 
 ### Antes de los ports
 - Licencia LGPL-3.0 (`COPYING.LESSER` y `COPYING`), decisión de Facu. Se borró `TEMPLATE_LICENSE.txt`,
