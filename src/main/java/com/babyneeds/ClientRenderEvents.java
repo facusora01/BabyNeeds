@@ -138,19 +138,22 @@ public class ClientRenderEvents {
         float axisHeight;
 
         if (rolling) {
-            // Worked out from the game time the roll began rather than from a local stopwatch,
-            // because the server is moving the animal sideways off the very same function. Any
-            // other clock and the pig would slide instead of roll.
+            // Worked out from the game time the roll began rather than from a local stopwatch, so
+            // every client shows the same pig on the same side at the same moment.
             double phase = WallowRoll.phase(entity.level().getGameTime(), partialTick,
                     entry.poseStart(), Config.WALLOW_ROLL_SPEED.get());
             roll = (float) Math.toDegrees(WallowRoll.angle(phase, Config.WALLOW_ROLL_ANGLE.get())) * side;
 
-            // A rolling body turns about the axis running through its middle, a radius off the
-            // ground - not about its feet. Turning it about its feet is a pendulum: it swings rather
-            // than rolls, and anything past a quarter turn swings the body underground, which is
-            // why a wallowing pig disappeared into the dirt.
-            axisHeight = Config.WALLOW_ROLL_HEIGHT.get().floatValue();
-            pose.translate(0.0, -Config.WALLOW_SINK.get().floatValue() * side, 0.0);
+            // It turns on the spot about the middle of its body, and the axis rides up and down so
+            // the face that is down - flank, back, other flank - always rests on the mud. The body
+            // box comes from the pig models: the baby model (26.1+) is a different shape.
+            float scale = state.scale;
+            float halfWidth = (state.isBaby ? 3.5f : 5.0f) / 16.0f;
+            float up = (state.isBaby ? 3.0f : 4.0f) / 16.0f;
+            float down = (state.isBaby ? 5.0f : 10.0f) / 16.0f;
+            double lift = WallowRoll.axisHeight(Math.toRadians(roll), halfWidth, up, down) - down;
+            axisHeight = down * scale;
+            pose.translate(0.0, lift * scale - Config.WALLOW_SINK.get().floatValue() * side, 0.0);
         } else {
             // Lying down is not rolling: a sow settling onto her flank really does pivot about the
             // ground she is lying on, and the lift is what keeps her flank from sinking through it.

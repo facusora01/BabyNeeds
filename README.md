@@ -154,8 +154,9 @@ Pigs have body poses of their own, and they choose them - nothing here is a play
   having nothing better to do. Rump on the ground, hind legs folded forward under it, front legs
   planted, head level - posed part by part rather than by tipping the whole animal backwards, which
   is what used to bury its hind legs in the floor and point its snout at the sky.
-- **Wallowing.** A pig standing in mud lies over and rocks from flank to flank, which is what
-  actually works mud into a hide. It comes out **coated in mud**: wet splotches caked on its legs,
+- **Wallowing.** A pig standing in mud rolls over on the spot, about the middle of its body - one
+  flank, its back, the other flank - so every side of it goes into the mud, which is what
+  actually works mud into a hide. It stops rolling and swims if the water gets deep. It comes out **coated in mud**: wet splotches caked on its legs,
   belly and snout and splashed over its back, that dry off over a few minutes and wash away much
   faster in clean water. Rolling in mud and getting into muddy water are the only two ways a pig
   gets muddy. For five seconds after it climbs out, a muddy pig leaves **hoofprints** on the

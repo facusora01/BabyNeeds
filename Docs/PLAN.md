@@ -51,6 +51,11 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   dibuja con opacidad igual a la suciedad; un chancho de otro mod recibe el tinte de antes.
 - Solo dos formas de embarrarse: revolcarse sobre barro o meterse en agua embarrada (densidad de
   barro al menos un cuarto de `MURK_SATURATION`, el agua que ya se ve turbia).
+- Revolcón en el lugar: gira sobre el centro del cuerpo (flanco, lomo, el otro flanco) y el eje
+  sube y baja para apoyar la cara de abajo (`WallowRoll.axisHeight`). Se sacó el desplazamiento de
+  costado y las opciones `wallowRollRadius` y `wallowRollHeight`; `wallowRollAngle` pasa a 180.
+- En agua donde vanilla lo haría nadar, la pose termina (`HoldPoseGoal.mustSwim`): antes la
+  bandera JUMP del goal no dejaba flotar al chancho y se ahogaba.
 - Pisadas de barro (`MudPrints`, solo cliente): 5 s después de salir del barro o del agua, una
   pisada cada 0,4 bloques, alternando lados; duran 15 s y se desvanecen.
 

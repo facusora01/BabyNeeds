@@ -192,7 +192,8 @@ public class RestGoal extends Goal {
         return HungerCalculator.wantsToGraze(AnimalState.nutrition(animal), Config.GRAZE_THRESHOLD.get());
     }
 
+    /** In the mud, and not in water deep enough to have to swim: rolling there drowns it. */
     private boolean inWallow() {
-        return AnimalState.isInMud(animal);
+        return AnimalState.isInMud(animal) && !HoldPoseGoal.mustSwim(animal);
     }
 }

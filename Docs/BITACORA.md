@@ -28,6 +28,17 @@ barro queda a más de 3 bloques) y no embarra. Pisadas alternadas al salir
 **No probado.** El brillo de humedad casi no aparece (pocos píxeles). Chancho revolcándose con la
 IA normal saliendo solo del barro: las pisadas se probaron moviéndolo con `tp`.
 
+**Revolcón, después de que Facu lo probó.** Dos errores:
+- El chancho se corría unos 2 bloques para cada lado, como una pincelada: el goal lo movía de
+  costado al girar (con la config local en 270° y radio -0.45). Ahora gira en el lugar sobre el
+  centro del cuerpo, y el eje sube y baja para que apoye la cara de abajo. Facu pidió que toque
+  el barro con cada cara: el ángulo por defecto pasa a 180 (flanco, lomo, el otro flanco). En
+  `run/config` puse 180 a mano.
+- Revolcándose en agua se ahogaba: `HoldPoseGoal` tiene la bandera JUMP y no dejaba correr el goal
+  de flotar. Ahora la pose termina donde vanilla lo haría nadar, y no empieza a revolcarse ahí.
+Probado: posición fija durante el revolcón (cuadros con `PrintWindow`); en el estanque la pose
+vuelve a parado en menos de 1 s y el chancho flota. Test nuevo: `WallowRollTest`.
+
 **Sigue.** Que Facu mire el PR. Después, llevar el barro a las otras versiones (PLAN #15).
 
 ## 2026-12-10: comentarios en CurseForge y aviso de bugs en la descripción

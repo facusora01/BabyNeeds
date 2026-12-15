@@ -3,15 +3,12 @@ package com.babyneeds;
 import net.minecraft.util.Mth;
 
 /**
- * A pig rolling in a wallow, the way someone on fire rolls to put themselves out: it turns over on
- * itself and travels sideways as it goes, one way and then the other.
- *
- * Turning and travelling are the same motion here, not two effects layered on each other - a body
- * rolling on the ground covers exactly its own radius for every radian it turns, and that is what
- * makes it read as rolling rather than as spinning on the spot.
+ * A pig rolling in a wallow: it turns over on the spot, about the middle of its own body, so each
+ * face of it - one flank, the back, the other flank - comes down onto the mud in turn. It does not
+ * travel; a roll that carried it sideways read as being dragged across the ground.
  *
  * Both sides compute this from the game time the pose began, so the client's picture and the
- * server's movement agree without an angle being sent over the wire every tick.
+ * server's goal agree without an angle being sent over the wire every tick.
  */
 public final class WallowRoll {
 
@@ -34,11 +31,15 @@ public final class WallowRoll {
     }
 
     /**
-     * How far it has travelled sideways for that much turning. Distance is the angle times the
-     * radius, which is what rolling without slipping means; a negative radius simply rolls it the
-     * other way.
+     * How high the roll axis has to sit above the ground for the pig to rest on whichever part of
+     * it is lowest at this angle. The cross-section is a box from the back down to the hooves,
+     * {@code halfWidth} to each side of the axis, {@code up} of it above the axis and {@code down}
+     * below it. Upright that is {@code down} - standing on its hooves - on a flank it is half the
+     * width, and on its back it is {@code up}; in between it rides up onto the corner, which is how
+     * a body rolls over instead of sinking through the floor.
      */
-    public static double travel(double angleRadians, double radius) {
-        return angleRadians * radius;
+    public static double axisHeight(double angleRadians, double halfWidth, double up, double down) {
+        double cos = Math.cos(angleRadians);
+        return halfWidth * Math.abs(Math.sin(angleRadians)) + (cos > 0.0 ? down * cos : -up * cos);
     }
 }
