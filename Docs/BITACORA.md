@@ -3,6 +3,27 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: barro con textura en 1.20.1
+
+**Qué.** En la rama `feat/barro-1.20.1`, desde `main`, se portó todo lo del barro hecho en 26.3
+(PR #18): la capa de barro con la skill Codixel, el agua embarrada que embarra, el revolcón como
+rolo hasta el lomo, la pose que se corta en agua honda, el revolcón forzado que embarra y las
+pisadas. `tools/mud/mud.js` ya no depende de la versión: genera una capa por cada `pig*.png` de la
+carpeta que se le pasa, con las cajas del adulto, del frío o de la cría según el nombre. En 1.20.1
+hay una sola textura (`pig.png`), sacada del `client.jar` de la caché de ForgeGradle.
+
+**Diferencias con 26.3.** `MudLayer` usa `renderToBuffer` con alfa; `MudPrints` usa
+`TextureSheetParticle` y arma el cuadrado plano a mano; la cría es el modelo adulto a escala 0,5, y
+como la escala de la etapa ya está en la pila, la altura sobre el barro se divide por ella.
+
+**Probado en el juego** (servidor dedicado `world-1201` y cliente, por RCON): los chanchos ruedan
+hasta el lomo sobre el barro, quedan con el cuerpo arriba de la superficie y se embarran (1,0 en
+segundos); las crías también. En agua embarrada se embarra, la pose se corta y flota. Las pisadas
+salen sobre pasto alternando lados y a los 15 s ya no están; sobre barro no salen. `./gradlew
+build` pasa con los tests (incluido `WallowRollTest`).
+
+**Sigue.** Portar el barro a las ramas intermedias (#15), después las patas plegadas (#3).
+
 ## 2026-12-08: preparar la 0.1.0
 
 **Qué.** Se mergeó el PR #5 (licencia y limpieza). En la rama `chore/release-0.1.0`: fecha de la
