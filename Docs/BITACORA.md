@@ -3,6 +3,22 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: miedo de la cabra y el camello (#9, 1.20.1)
+
+**Qué.** Golpear una cabra o un camello ahora asusta a la manada, como a las demás especies. La
+cabra y el camello usan brain vanilla, no goals: a los testigos se les pone la memoria `HURT_BY`
+(arranca su `AnimalPanic`) y, mientras dura el miedo, `TEMPTATION_COOLDOWN_TICKS` se renueva una
+vez por segundo desde el tick de sistemas.
+
+**Primer intento.** El cooldown se ponía una sola vez, en el golpe: la víctima volvía al trigo a
+los 6 segundos, porque `FollowTemptation.stop` lo baja a 100 ticks cuando el pánico corta la
+tentación. Por eso ahora se renueva cada segundo.
+
+**Probado** en 1.20.1, servidor dedicado + cliente, con tres cabras y el jugador con trigo en la
+mano. Sin golpe, las tres se acercan al trigo. Golpeada una por el jugador (`/damage ... by`), las
+tres huyen y ninguna vuelve en 30 segundos. El camello no se probó. `./gradlew build` en verde. **Sigue:** llevarlo a las
+demás versiones (#17).
+
 ## 2026-12-15: patas plegadas en todas las versiones (#16)
 
 **Qué.** Las patas plegadas de caballo, burro, mula, llama y gallina, con el arreglo de los dedos de
