@@ -339,6 +339,11 @@ public final class AnimalState {
         return entity.level().getGameTime() < data(entity).getLongOr(AFRAID_UNTIL, 0L);
     }
 
+    /** Ticks it stays afraid, 0 when it is not. */
+    public static long afraidTicks(Entity entity) {
+        return Math.max(0L, data(entity).getLongOr(AFRAID_UNTIL, 0L) - entity.level().getGameTime());
+    }
+
     public static void frighten(Entity entity, int ticks) {
         data(entity).putLong(AFRAID_UNTIL, entity.level().getGameTime() + ticks);
     }
