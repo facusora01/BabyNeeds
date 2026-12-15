@@ -3,6 +3,15 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: miedo de la cabra en todas las versiones (#17)
+
+**Qué.** El miedo de manada de cabras y camellos llegó rama por rama de 1.20.4 a 26.3 (PRs #49 a
+#58). Un solo cambio de código: en 1.21.5 y después, `AnimalState.afraidTicks` lee `getLongOr`,
+porque `CompoundTag.getLong` devuelve `Optional`. Desde 1.21.1 `AnimalPanic` arranca si el daño
+de `HURT_BY` está en el tag `panic_causes`, que incluye el ataque del jugador. **Probado** en juego
+en 1.21.1 y 26.3 (servidor dedicado + cliente, tres cabras y trigo en mano); en las demás, solo
+`./gradlew build`. **Sigue:** #12 (publicar, depende de Facu) y al final #6 (especies nuevas).
+
 ## 2026-12-15: miedo de la cabra y el camello (#9, 1.20.1)
 
 **Qué.** Golpear una cabra o un camello ahora asusta a la manada, como a las demás especies. La
