@@ -510,12 +510,6 @@ public class Config {
                     "other. Slower than a rock, because it is covering a lot more turn.")
             .defineInRange("animation.wallowRollSpeed", 0.9, 0.05, 10.0);
 
-    public static final ForgeConfigSpec.DoubleValue WALLOW_SINK = BUILDER
-            .comment("How far a wallowing animal settles into the mud, in blocks. About a fifth of",
-                    "the animal is the mark: enough to read as being in the wallow rather than on",
-                    "top of it, without burying the pig.")
-            .defineInRange("animation.wallowSink", 0.18, 0.0, 0.8);
-
     // ---------------------------------------------------------------- motherhood
 
     public static final ForgeConfigSpec.BooleanValue ALLOW_ADOPTION = BUILDER

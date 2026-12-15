@@ -7,7 +7,8 @@
 - Getting into muddy water now coats a pig too. Rolling in mud and muddy water are the only two
   ways to get muddy.
 - A wallowing pig rolls over like a rolling pin, onto each flank and all the way onto its back,
-  travelling as it turns instead of sliding sideways without turning.
+  travelling as it turns instead of sliding sideways without turning. The roll is smooth rather
+  than tumbling edge to edge, and the pig no longer sinks half into the mud on its back.
 - A pig that ends up in deep water stops wallowing and swims instead of drowning.
 - A muddy pig leaves hoofprints for five seconds after leaving the mud or the water. They fade
   away after about fifteen seconds.

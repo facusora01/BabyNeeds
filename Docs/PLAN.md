@@ -57,6 +57,10 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   (`WallowRoll.travel`). El avance es solo del dibujo, con la misma fórmula que el giro; la
   entidad queda quieta. El ángulo queda fijo en 180°: se sacaron `wallowRollAngle`,
   `wallowRollRadius` y `wallowRollHeight`.
+- Giro suave y sin enterrarse: las esquinas del cuerpo se redondean en `axisHeight` (no salta de
+  arista en arista), y el giro se apoya en la superficie que se ve del barro (el bloque se pisa a
+  14/16) más 1/16 de hundimiento fijo. Se sacó `wallowSink` (0,18), que con el lomo abajo dejaba
+  más de la mitad del cuerpo bajo tierra.
 - En agua donde vanilla lo haría nadar, la pose termina (`HoldPoseGoal.mustSwim`): antes la
   bandera JUMP del goal no dejaba flotar al chancho y se ahogaba.
 - Pisadas de barro (`MudPrints`, solo cliente): 5 s después de salir del barro o del agua, una

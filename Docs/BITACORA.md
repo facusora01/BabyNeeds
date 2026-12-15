@@ -42,6 +42,12 @@ pisa un archivo viejo, y a un jugador que actualiza le pasaría lo mismo. El án
 180° en el código. El avance hacia el lado del giro es solo del dibujo (`WallowRoll.travel`, un
 radio por radián), así no se desfasa del giro como cuando lo movía el servidor. Probado con cuadros:
 panza arriba al llegar a cada extremo, avance de ~1,2 bloques para cada lado.
+Tercera vuelta: Facu vio el giro muy cuadrado (salta de cara en cara) y el chancho enterrado más
+de la mitad con el lomo abajo. Enterrado: el barro se pisa a 14/16 (ya 0,125 abajo de lo que se
+ve) más `wallowSink` 0,18. Ahora se gira contra la superficie visible y se hunde 1/16 fijo; se sacó
+`wallowSink` por el mismo problema de archivos viejos. Cuadrado: las esquinas se redondean
+(0,75 del menor entre medio ancho y lomo). Probado con cuadros: lomo abajo con el cuerpo entero
+arriba del barro.
 Probado: posición fija de la entidad durante el revolcón (cuadros con `PrintWindow`); en el estanque la pose
 vuelve a parado en menos de 1 s y el chancho flota. Test nuevo: `WallowRollTest`.
 

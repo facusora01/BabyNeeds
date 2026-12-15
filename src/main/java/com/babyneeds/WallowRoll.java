@@ -44,12 +44,16 @@ public final class WallowRoll {
      * How high the roll axis has to sit above the ground for the pig to rest on whichever part of
      * it is lowest at this angle. The cross-section is a box from the back down to the hooves,
      * {@code halfWidth} to each side of the axis, {@code up} of it above the axis and {@code down}
-     * below it. Upright that is {@code down} - standing on its hooves - on a flank it is half the
-     * width, and on its back it is {@code up}; in between it rides up onto the corner, which is how
-     * a body rolls over instead of sinking through the floor.
+     * below it, with its corners rounded by {@code corner}. Upright that is {@code down} - standing
+     * on its hooves - on a flank it is half the width, and on its back it is {@code up}. A sharp box
+     * jolts up onto each edge and drops off it, which reads as tumbling over side by side; the
+     * rounded corners turn that into a smooth roll.
      */
-    public static double axisHeight(double angleRadians, double halfWidth, double up, double down) {
+    public static double axisHeight(double angleRadians, double halfWidth, double up, double down,
+                                    double corner) {
         double cos = Math.cos(angleRadians);
-        return halfWidth * Math.abs(Math.sin(angleRadians)) + (cos > 0.0 ? down * cos : -up * cos);
+        double vertical = cos > 0.0 ? down : up;
+        return (halfWidth - corner) * Math.abs(Math.sin(angleRadians))
+                + (vertical - corner) * Math.abs(cos) + corner;
     }
 }
