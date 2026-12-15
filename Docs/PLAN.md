@@ -13,12 +13,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 12 | alta | Aprobación de la publicación | Todo subido a Modrinth (`nmT4jpB9`) y CurseForge (1862386), las 11 versiones de Forge; los dos esperan a los moderadores. Falta poner los tags `v0.1.0` y `v0.1.1` cuando Facu mergee. |
-| 14 | baja | Galería de CurseForge | Modrinth tiene tres capturas en inglés (manada echada, chanchos con barro, pastura comida); CurseForge no tiene ninguna. Se suben desde la web (Media). Las capturas salen del datapack `shots` del mundo de prueba de 26.3. |
-| 3 | media | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
-| 13 | baja | Textos del mod en la consola del servidor | Desde 1.20.6 la consola y RCON muestran las claves (`babyneeds.status.line`) en vez del texto. Los jugadores lo ven bien: traduce su cliente. |
+| 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
-| 15 | media | Barro con textura en las otras versiones | Hecho solo en 26.3 (`feat/barro-textura`). Las otras ramas siguen con el tinte marrón. Antes de 1.21.5 hay una sola textura de chancho y antes de 26.1 la cría usa la del adulto: `tools/mud/mud.js` necesita las cajas de cada versión. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
 ### Ports a otras versiones y loaders
@@ -43,6 +39,16 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Patas plegadas en todas las versiones (#16, 2026-12-15)
+- Portado a 1.20.4, 1.20.6 y 1.21.1 con los renderers propios de 1.20.1, y desde 1.21.4 con mixins
+  al final de `setupAnim` en `AbstractEquineModel`, `LlamaModel` y `ChickenModel` (`ModelPoses`),
+  así la armadura del caballo y la manta de la llama se pliegan con el modelo. PRs #31 a #46.
+- Desde 26.1 las crías tienen modelo propio con las patas a su largo real: el potrillo pliega como
+  el adulto y la cría de llama se hunde 9/16 de bloque.
+- Probado en cada versión en servidor dedicado y cliente sobre piso de vidrio; el detalle por
+  versión está en la bitácora.
+- El barro con textura (#15) también quedó en todas las versiones, 26.3 incluida.
 
 ### Barro con textura y pisadas (26.3, rama `feat/barro-textura`)
 - El chancho embarrado lleva una capa de barro por textura vanilla (templado, cálido, frío y sus
@@ -97,6 +103,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   `FluidModel` con un `BlockTintSource` propio (`MuddyTint`).
 - Probado en el juego con el mundo de 1.21.11: vaca, oveja y cabra echadas, chancho revolcándose.
   No probado: agua turbia de cerca, embestida, clueca, y que el pasto migrado se vea comido.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
 ### P5d: Forge 1.21.11 (rama `port/1.21.11`, no se publica)
 - Forge 61.2.5. ForgeGradle 6 ya no puede armar el entorno ("duplicate entry:
@@ -112,6 +121,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Las reglas de juego cambiaron de nombre (`spawn_mobs`, `advance_weather`,
   `send_command_feedback`): actualizado `tools/bntest`.
 - Probado en el juego con el mundo de 1.21.10: vaca, oveja y cabra echadas, chancho revolcándose.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
 ### P5c: Forge 1.21.10 (rama `port/1.21.10`, no se publica)
 - Forge 60.1.18. ForgeGradle 6 sigue andando (el MDK trae FG 7 y Gradle 9; no hizo falta).
@@ -124,6 +136,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   `port/1.21.5` y `port/1.21.8` apuntaba a una que ya no existe. Arreglado acá.
 - Probado en el juego con el mundo de 1.21.8: vaca, oveja y cabra echadas, chancho revolcándose,
   cría embarrada.
+- Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
+  contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
+  del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
 ### P5b: Forge 1.21.8 (rama `port/1.21.8`, no se publica)
 - Forge 58.1.26, `pack_format` 81. 1.21.6 y 1.21.7 solo tienen builds tempranos de Forge y se
@@ -186,6 +201,39 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   etapa. Vuelve en P2.
 - Probado en servidor dedicado con el mundo de 1.20.1: crías, madres con leche y nutrición
   intactas, sin errores de NBT; echarse, pararse, sentarse y revolcarse llegan al cliente.
+
+### Patas plegadas de caballo, llama y gallina (#3, 1.20.1, 2026-12-15)
+- `LegFold.tuck` pliega una pata bajo la panza: la gira 90 grados, mueve el pivote y la acorta a la
+  mitad (dos huesos doblados). Renderers propios para gallina, llama, caballo, burro y mula; la
+  armadura del caballo y la manta de la llama usan el mismo modelo plegado.
+- Gallina: patas hacia adelante, apenas bajo la panza y medio píxel detrás del pecho: no se ven de
+  frente ni de costado, solo desde abajo a través de vidrio.
+- Llama: echada como un camélido (kush), manos atrás y patas adelante bajo el cuerpo; de costado no
+  se ven, desde abajo sí.
+- Caballo, burro y mula: el cuerpo descansa sobre las patas plegadas, que asoman bajo el vientre como
+  en un caballo echado de verdad. El potrillo y la cría de llama se hunden con su propia medida
+  (`Species.beddedDepth(boolean)`): el potrillo tiene patas mucho más largas para su cuerpo y la
+  cría de llama más cortas que la mitad del adulto.
+- Probado en servidor dedicado y cliente sobre un piso de vidrio, adultos y crías, de costado, de
+  frente, a ras del vidrio y desde abajo.
+
+### Barro con textura en todas las versiones (#15, 2026-12-15)
+- Portado a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 y 26.1.2 (PRs #20 a
+  #28), cada uno probado en servidor dedicado y cliente. Lo que cambió en cada versión está en la
+  bitácora.
+
+### Barro con textura y pisadas (1.20.1, rama `feat/barro-1.20.1`)
+Lo mismo que se hizo en 26.3 (ver más abajo), portado a 1.20.1:
+- Capa `textures/entity/pig_mud/pig.png` hecha con la skill Codixel (`tools/mud/mud.js`) desde el
+  `pig.png` de 1.20.1: manchas húmedas con relieve en patas, panza y hocico, salpicaduras en el
+  lomo. `MudLayer` la dibuja con opacidad igual a la suciedad, también en las crías (mismo modelo a
+  la mitad de tamaño).
+- Solo dos formas de embarrarse: revolcarse sobre barro o meterse en agua embarrada.
+- Revolcón como un rolo hasta el lomo, suave y sin enterrarse (`WallowRoll`); la distancia a la
+  superficie del barro se divide por la escala de la etapa, que en 1.20.1 ya está en la pila.
+- En agua honda la pose termina y el chancho nada (`HoldPoseGoal.mustSwim`).
+- Un revolcón forzado con `/babyneeds pose wallowing` también embarra.
+- Pisadas de barro (`MudPrints`), con `TextureSheetParticle` en vez del `SingleQuadParticle` de 26.3.
 
 ### Antes de los ports
 - Licencia LGPL-3.0 (`COPYING.LESSER` y `COPYING`), decisión de Facu. Se borró `TEMPLATE_LICENSE.txt`,
