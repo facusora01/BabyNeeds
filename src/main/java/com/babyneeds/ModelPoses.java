@@ -82,16 +82,17 @@ public final class ModelPoses {
     }
 
     /**
-     * A sitting hen's legs fold flat beneath her, toes forward, a pixel and a half below the belly:
-     * under the ground the bedding sinks her to, seen only from below.
+     * A sitting hen's legs fold flat beneath her, toes forward, a tenth of a pixel below the belly
+     * and half a pixel back from her breast: hidden from the front and the sides, seen only from
+     * below. Any lower, or flush with the breast, and the toes showed under her from the front.
      */
     public static void chicken(LivingEntityRenderState state, ModelPart rightLeg, ModelPart leftLeg) {
         Entity entity = PosedState.entityOf(state);
         if (entity == null) return;
         float bed = LegFold.bed(entity);
         if (bed <= 0.0f) return;
-        LegFold.tuck(rightLeg, bed, -90.0f, 1.5f, 0.0f, 1.0f);
-        LegFold.tuck(leftLeg, bed, -90.0f, 1.5f, 0.0f, 1.0f);
+        LegFold.tuck(rightLeg, bed, -90.0f, 0.1f, 0.5f, 1.0f);
+        LegFold.tuck(leftLeg, bed, -90.0f, 0.1f, 0.5f, 1.0f);
     }
 
     /**
