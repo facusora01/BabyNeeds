@@ -22,7 +22,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 Facu decidió (2026-12-05): primero subir la versión de Minecraft **solo en Forge**, y recién
 después portar a NeoForge y Fabric. Cómo hacer cada fase, y qué archivos toca: [PORTS.md](PORTS.md).
 Cada fase sale de la anterior en su propia rama
-(`port/<versión>`); `main` sigue siendo 1.20.1 hasta que se decida otra cosa.
+(que se llama como la versión: `1.20.4`, `26.3`); la 1.20.1 vive en la rama `1.20.1`, la rama por
+defecto.
 
 Versiones que se publican: 1.20.1 (actual), 1.21.1 (la que más usan los modpacks) y la más nueva.
 Las intermedias se atraviesan para portar de a un salto de API por vez, pero no se publican.
@@ -61,7 +62,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Probado en cada versión en servidor dedicado y cliente sobre piso de vidrio; el detalle por
   versión está en la bitácora de cada rama.
 
-### P3: Forge 1.21.1 (rama `port/1.21.1`, publicada)
+### P3: Forge 1.21.1 (rama `1.21.1`, publicada)
 - Forge 52.1.21, `pack_format` 48. `ResourceLocation.fromNamespaceAndPath` y
   `withDefaultNamespace`; carpetas `loot_table` y `tags/block`; colores de modelo como un `int`
   ARGB (`FastColor.ARGB32`) en la lana y el barro; `Sheep.getColor`; modificador de `scale` con
@@ -71,7 +72,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   lana teñida y `jeb_`, poses, capa de barro.
 - Publicada en Modrinth como `0.1.0+1.21.1`. Tag `v0.1.0+1.21.1`.
 
-### P2: Forge 1.20.6 (rama `port/1.20.6`, no se publica)
+### P2: Forge 1.20.6 (rama `1.20.6`, no se publica)
 - Forge 50.2.15, Java 21, `pack_format` 41. Comida por componentes (`DataComponents.FOOD`,
   `FoodProperties.nutrition()` y `effects()`), `SavedData` con `HolderLookup.Provider`.
 - El tamaño por etapa pasa al atributo vanilla `scale` con un modificador transitorio
@@ -79,7 +80,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   guarda, así que sacar el mod no deja nada. Se sacó el escalado del render.
 - Probado en servidor dedicado con el mundo de P1: datos intactos, crías con escala 0.62, poses bien.
 
-### P1: Forge 1.20.4 (rama `port/1.20.4`, no se publica)
+### P1: Forge 1.20.4 (rama `1.20.4`, no se publica)
 - Forge 49.2.13. Red con `ChannelBuilder` y `CustomPayloadEvent`, `SavedData.Factory`,
   `Blocks.SHORT_GRASS`, `Properties.ofFullCopy`, `pack_format` 26, y clases y recursos en la misma
   carpeta de salida (lo pide Forge 49, viene del MDK).

@@ -3,6 +3,16 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: ramas con el nombre de la versión
+
+**Qué.** Facu pidió que en GitHub queden solo las ramas de versión, con el nombre de la versión y
+nada más. Se borraron 48 ramas de trabajo ya mergeadas, `port/<versión>` pasó a `<versión>`
+(`1.20.4`, ..., `26.3`) y `main` pasó a `1.20.1`, que es la rama por defecto. Al renombrar, GitHub
+cerró sin mergear los PRs de la cadena de ports (#8 a #17), que nunca se iban a mergear. Los docs
+vivos (PLAN, PORTS, README, PUBLICAR) usan los nombres nuevos; la bitácora anterior queda como se
+escribió. Una feature se lleva a cada versión con una rama temporal y un PR a la rama de la
+versión, que se borra al mergear.
+
 ## 2026-12-15: miedo de la cabra en 1.21.1 (#17)
 
 **Qué.** `feat/miedo-1.21.1` desde `port/1.21.1` con `port/1.20.6` mergeado. Compila sin cambios. Desde 1.21.1 `AnimalPanic` arranca si el daño de `HURT_BY` está en el tag `panic_causes`, que incluye el ataque del jugador. **Probado** en juego, servidor dedicado + cliente, con tres cabras y trigo en la mano: sin golpe se acercan; golpeada una, las tres huyen y ninguna se queda junto al trigo (una pasó cerca del jugador y siguió de largo). `./gradlew build` en verde.
