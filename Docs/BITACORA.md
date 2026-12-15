@@ -3,6 +3,57 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: patas plegadas en 1.20.4 (#16)
+
+**Qué.** `feat/patas-1.20.4` desde `port/1.20.4` con `main` mergeado. Sin cambios de código: las
+clases de modelo, renderer y capa son las mismas que en 1.20.1.
+
+**Probado.** Servidor dedicado + cliente, piso de vidrio, con `legtest.sh` (adultos y crías de
+caballo, llama, gallina y burro con `NoAI`, de costado y desde abajo): igual que en 1.20.1. Gallina
+sin patas de costado y con patas desde abajo; llama sin patas de costado; caballo y burro con las
+patas plegadas bajo el vientre. `./gradlew build` con 14 tests en verde.
+
+**Sigue.** 1.20.6.
+
+## 2026-12-15: patas plegadas de caballo, llama y gallina (#3, 1.20.1)
+
+**Qué.** En `feat/patas-plegadas`, desde `main`. Facu pidió (loop del 2026-12-15) hacerlo ahora y
+que se parezca a la vida real; la decisión anterior de esperar a `EntityRenderState` queda atrás: se
+porta después rama por rama (#16). `LegFold.tuck` gira la pata a lo largo, mueve el pivote bajo la
+panza y la acorta a la mitad con `yScale`. Renderers nuevos: `PosedChickenRenderer`,
+`PosedLlamaRenderer` (con su capa de manta) y `PosedHorseRenderer` (copia del `HorseRenderer`
+vanilla, que es `final`, con capa de armadura; `Chested` para burro y mula).
+
+**Probado.** Servidor dedicado + cliente, piso de vidrio a y=-57, animales con `NoAI` y
+`/babyneeds pose bedded`:
+- Gallina y pollito: de costado sin patas; desde abajo, las dos patas bajo la pechuga.
+- Llama: con el pivote en 14 asomaba una franja de pata a ras del vidrio; se subió a 11.5 y de
+  costado y de frente no se ve nada, desde abajo se ven plegadas. Cría de llama: se hundía 6
+  unidades con el cuerpo a 3 del piso; ahora 3, con el pivote de sus patas en 18.5.
+- Caballo, burro, mula: patas plegadas bajo el vientre, visibles de costado como un caballo echado.
+  El potrillo flotaba (se hundía 5.5 con la panza a ~9 del piso); ahora 9.
+- `./gradlew build` con los 14 tests en verde.
+
+**Nota.** La pose `bedded` del comando dura 600 ticks: las capturas hay que sacarlas dentro de esa
+ventana o el animal ya está parado. Y `pose` toca a todo animal a 8 bloques del que la recibe.
+
+**Sigue.** Llevar las patas plegadas a las otras versiones (#16), después el resto del plan y al
+final las especies nuevas (#6).
+
+## 2026-12-15: el barro, en todas las versiones (#15)
+
+**Qué.** El barro de 1.20.1 se llevó rama por rama a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8,
+1.21.10, 1.21.11 y 26.1.2 (PRs #20 a #28, cada uno mergeado en su `port/*`), mergeando cada rama en la
+siguiente. Cada una se probó en servidor dedicado y cliente con la misma prueba: rolo y embarrado
+de adultos (y variantes desde 1.21.5) y cría, agua embarrada sin ahogarse, pisadas sobre pasto que
+se desvanecen. El detalle por versión está en la bitácora de cada rama. Lo que más cambió:
+- 1.20.2+: `getU`/`getV` del sprite reciben fracción, no píxeles (pisadas de colores si no).
+- 1.21.1+: la etapa achica con el atributo de escala, aplicado después del rolo: el cuerpo se mide
+  con `entity.getScale()`.
+- 1.21.5+: una capa de barro por variante; `mud.js` acepta `*_pig.png`.
+- 1.21.10+: `submitModel` y `SingleQuadParticle`. 26.1+: cría con modelo y capa propios.
+
+**Sigue.** #3, patas plegadas de caballo, llama y gallina.
 ## 2026-12-15: barro con textura en 1.20.4
 
 **Qué.** Rama `feat/barro-1.20.4` desde `port/1.20.4`, con `main` mergeado: el código del barro

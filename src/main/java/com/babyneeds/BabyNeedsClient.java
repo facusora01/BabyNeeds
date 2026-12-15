@@ -1,6 +1,7 @@
 package com.babyneeds;
 
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
@@ -33,6 +34,13 @@ public class BabyNeedsClient {
         event.registerEntityRenderer(EntityType.MOOSHROOM, PosedMooshroomRenderer::new);
         event.registerEntityRenderer(EntityType.SHEEP, PosedSheepRenderer::new);
         event.registerEntityRenderer(EntityType.GOAT, PosedGoatRenderer::new);
+        event.registerEntityRenderer(EntityType.CHICKEN, PosedChickenRenderer::new);
+        event.registerEntityRenderer(EntityType.LLAMA, PosedLlamaRenderer::new);
+        event.registerEntityRenderer(EntityType.HORSE, PosedHorseRenderer::new);
+        event.registerEntityRenderer(EntityType.DONKEY,
+                context -> new PosedHorseRenderer.Chested<>(context, 0.87f, ModelLayers.DONKEY));
+        event.registerEntityRenderer(EntityType.MULE,
+                context -> new PosedHorseRenderer.Chested<>(context, 0.92f, ModelLayers.MULE));
     }
 
     /** Bolts the mud coating onto the pig renderer rather than replacing it. */
