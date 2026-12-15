@@ -3,6 +3,170 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: patas plegadas en 26.1.2 (#16)
+
+**Qué.** `feat/patas-26.1.2` desde `port/26.1.2` con `port/1.21.11` mergeado. Compila y los mixins
+aplican sin cambios, pero desde 26.1 el potrillo, la cría de llama, el burrito y el pollito tienen
+modelo propio (`BabyHorseModel`, `BabyLlamaModel`, `BabyDonkeyModel`, `BabyChickenModel`, hijos de
+los modelos mixeados) con las patas a su largo real, sin la malla del adulto achicada. Por eso:
+el potrillo pliega las patas a la mitad como el adulto (antes un cuarto); la cría de llama baja las
+patas 2 unidades (antes 8,5) y se hunde 9/16 de bloque (antes 3/16), porque su panza queda a 7
+unidades del suelo y no a 3. El pollito no cambia.
+
+**Probado** en juego, servidor dedicado + cliente, piso de vidrio: adultos igual que en 1.21.11;
+potrillo y burrito echados con las patas plegadas como el adulto; cría de llama echada sin patas a
+la vista de costado; desde abajo, a través del vidrio, las patas plegadas de las crías se ven.
+Primer intento con la cría de llama a 7/16: las patas plegadas asomaban de costado. `./gradlew
+build` en verde. **Sigue:** 26.3.
+
+## 2026-12-15: patas plegadas en 1.21.11 (#16)
+
+**Qué.** `feat/patas-1.21.11` desde `port/1.21.11` con `port/1.21.10` mergeado. Solo cambian los
+imports de los mixins: los modelos pasan a `client.model.animal.chicken`, `animal.equine` y
+`animal.llama`. **Ojo:** el primer `runServer` falló con "has mods that were not found" por clases
+viejas en `build/`; `./gradlew compileJava processResources --rerun-tasks` lo arregla. **Probado**
+en juego, servidor dedicado + cliente, piso de vidrio: caballo con armadura de diamante, burro,
+llama, potrillo y cría de llama echados con las patas plegadas; gallina sin patas de frente ni de
+costado y visibles desde abajo; vaca y ternero echados. `./gradlew build` en verde.
+**Sigue:** 26.1.2.
+
+## 2026-12-15: patas plegadas en 1.21.10 (#16)
+
+**Qué.** `feat/patas-1.21.10` desde `port/1.21.10` con `port/1.21.8` mergeado. Compila y los
+mixins aplican sin cambios de código. **Probado** en juego, servidor dedicado + cliente, piso de
+vidrio: caballo con armadura de diamante, burro, llama, potrillo y cría de llama echados con las
+patas plegadas; gallina sin patas de frente ni de costado y visibles desde abajo; vaca y ternero
+echados. `./gradlew build` en verde. **Sigue:** 1.21.11.
+
+## 2026-12-15: patas plegadas en 1.21.8 (#16)
+
+**Qué.** `feat/patas-1.21.8` desde `port/1.21.8` con `port/1.21.5` mergeado (mixins en
+`AbstractEquineModel`, `LlamaModel` y `ChickenModel`, más el arreglo de los dedos de la gallina).
+Compila sin cambios de código. **Probado** en juego, servidor dedicado + cliente, piso de vidrio:
+caballo con armadura de diamante (`equipment:{body:...}`) echado con las patas plegadas y la
+armadura plegada con él; burro, llama, potrillo y cría de llama bien; gallina sin patas de frente
+ni de costado y visibles desde abajo; vaca y ternero echados. `./gradlew build` en verde.
+**Sigue:** 1.21.10.
+
+## 2026-12-15: la gallina echada ya no muestra los dedos de frente
+
+**Qué.** Mirada de frente, a la gallina echada le asomaban los dedos amarillos bajo la pechuga (se
+vio al portar a 1.21.5). Las patas plegadas quedan ahora una décima de píxel bajo la panza y medio
+píxel más atrás del pecho. **Probado** en 1.20.1, servidor dedicado + cliente: de frente, de
+costado y a ras del vidrio no se ven; desde abajo, a través del vidrio, sí. `./gradlew build` en
+verde.
+
+## 2026-12-15: patas plegadas en 1.21.5 (#16)
+
+**Qué.** `feat/patas-1.21.5` desde `port/1.21.5` con `port/1.21.4` mergeado. Compila sin cambios:
+las gallinas fría y cálida usan `ChickenModel` (la fría suma plumas), así que el mixin las cubre.
+
+**Arreglo de la gallina.** Mirada de frente (no se había hecho en 1.20.1), le asomaban los dedos
+amarillos bajo la pechuga: las patas plegadas quedaban un píxel y medio bajo la panza y con la cara
+delantera al ras del pecho. Ahora quedan una décima de píxel bajo la panza y medio píxel más atrás:
+de frente y de costado no se ven, desde abajo sí. Hay que llevar el mismo ajuste a `main` y a las
+ramas anteriores.
+
+**Probado.** `legtest.sh` más gallinas fría y cálida, de frente, de costado, a ras del vidrio y
+desde abajo; caballo con armadura de oro (en 1.21.5 el NBT es `equipment:{body:{...}}`): se pliega.
+`./gradlew build` con 14 tests en verde.
+
+**Sigue.** El ajuste de la gallina en `main`, 1.20.4, 1.20.6, 1.21.1 y 1.21.4; después 1.21.8.
+
+## 2026-12-15: patas plegadas en 1.21.4 (#16)
+
+**Qué.** `feat/patas-1.21.4` desde `port/1.21.4` con `port/1.21.1` mergeado. Con
+`EntityRenderState` no hacen falta renderers propios: se borraron `PosedChickenRenderer`,
+`PosedLlamaRenderer` y `PosedHorseRenderer`, y los pliegues van en mixins al final de `setupAnim`
+de `AbstractEquineModel` (caballo, burro, mula), `LlamaModel` y `ChickenModel`, con el cuerpo en
+`ModelPoses.equine/llama/chicken`. La armadura y la manta usan esas mismas clases de modelo, así que
+se pliegan solas. `LegFold.tuck` ahora mueve el pivote relativo al cuadro de vanilla (el modelo
+vuelve cada parte a su pose de reposo antes de animar) y multiplica por la escala que la malla de la
+cría trae horneada en su pose de reposo.
+
+**Probado.** `legtest.sh` en servidor dedicado + cliente: igual que 1.21.1, caballo con armadura,
+burro, llama, gallina, vaca y crías, de costado y desde abajo. `./gradlew build` con 14 tests.
+
+**Sigue.** 1.21.5.
+
+## 2026-12-15: patas plegadas en 1.21.1 (#16)
+
+**Qué.** `feat/patas-1.21.1` desde `port/1.21.1` con `port/1.20.6` mergeado.
+- `ResourceLocation.withDefaultNamespace` y `renderToBuffer` con color empaquetado
+  (`FastColor.ARGB32.opaque` del teñido de la armadura).
+- Arreglo que venía de antes: el hundimiento al echarse no tomaba la escala de la etapa. Desde 1.21.1
+  la etapa achica con el atributo `scale`, que vanilla aplica después del evento; ahora el hundimiento
+  y el eje del vuelco se multiplican por `entity.getScale()`, como el rolo del barro.
+
+**Probado.** `legtest.sh` (sumé vaca y ternero) en servidor dedicado + cliente: caballo con armadura,
+burro, llama, gallina y crías como en 1.20.1; vaca y ternero echados sobre las patas, sin hundirse
+de más. `./gradlew build` con 14 tests en verde.
+
+**Sigue.** 1.21.4, donde los modelos pasan a `EntityRenderState`.
+
+## 2026-12-15: patas plegadas en 1.20.6 (#16)
+
+**Qué.** `feat/patas-1.20.6` desde `port/1.20.6` con `port/1.20.4` mergeado. Único cambio: la capa
+de armadura del caballo sigue a vanilla 1.20.5+, `getBodyArmorItem()`, `AnimalArmorItem` de tipo
+`EQUESTRIAN` y color de `DyedItemColor` (por defecto -6265536) si el ítem es teñible.
+
+**Probado.** `legtest.sh` en servidor dedicado + cliente, ahora con el caballo adulto con armadura
+de diamante: la armadura se pliega con las patas, de costado y desde abajo. Gallina, llama, burro y
+crías igual que en 1.20.1. `./gradlew build` con 14 tests en verde.
+
+**Sigue.** 1.21.1.
+
+## 2026-12-15: patas plegadas en 1.20.4 (#16)
+
+**Qué.** `feat/patas-1.20.4` desde `port/1.20.4` con `main` mergeado. Sin cambios de código: las
+clases de modelo, renderer y capa son las mismas que en 1.20.1.
+
+**Probado.** Servidor dedicado + cliente, piso de vidrio, con `legtest.sh` (adultos y crías de
+caballo, llama, gallina y burro con `NoAI`, de costado y desde abajo): igual que en 1.20.1. Gallina
+sin patas de costado y con patas desde abajo; llama sin patas de costado; caballo y burro con las
+patas plegadas bajo el vientre. `./gradlew build` con 14 tests en verde.
+
+**Sigue.** 1.20.6.
+
+## 2026-12-15: patas plegadas de caballo, llama y gallina (#3, 1.20.1)
+
+**Qué.** En `feat/patas-plegadas`, desde `main`. Facu pidió (loop del 2026-12-15) hacerlo ahora y
+que se parezca a la vida real; la decisión anterior de esperar a `EntityRenderState` queda atrás: se
+porta después rama por rama (#16). `LegFold.tuck` gira la pata a lo largo, mueve el pivote bajo la
+panza y la acorta a la mitad con `yScale`. Renderers nuevos: `PosedChickenRenderer`,
+`PosedLlamaRenderer` (con su capa de manta) y `PosedHorseRenderer` (copia del `HorseRenderer`
+vanilla, que es `final`, con capa de armadura; `Chested` para burro y mula).
+
+**Probado.** Servidor dedicado + cliente, piso de vidrio a y=-57, animales con `NoAI` y
+`/babyneeds pose bedded`:
+- Gallina y pollito: de costado sin patas; desde abajo, las dos patas bajo la pechuga.
+- Llama: con el pivote en 14 asomaba una franja de pata a ras del vidrio; se subió a 11.5 y de
+  costado y de frente no se ve nada, desde abajo se ven plegadas. Cría de llama: se hundía 6
+  unidades con el cuerpo a 3 del piso; ahora 3, con el pivote de sus patas en 18.5.
+- Caballo, burro, mula: patas plegadas bajo el vientre, visibles de costado como un caballo echado.
+  El potrillo flotaba (se hundía 5.5 con la panza a ~9 del piso); ahora 9.
+- `./gradlew build` con los 14 tests en verde.
+
+**Nota.** La pose `bedded` del comando dura 600 ticks: las capturas hay que sacarlas dentro de esa
+ventana o el animal ya está parado. Y `pose` toca a todo animal a 8 bloques del que la recibe.
+
+**Sigue.** Llevar las patas plegadas a las otras versiones (#16), después el resto del plan y al
+final las especies nuevas (#6).
+
+## 2026-12-15: el barro, en todas las versiones (#15)
+
+**Qué.** El barro de 1.20.1 se llevó rama por rama a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8,
+1.21.10, 1.21.11 y 26.1.2 (PRs #20 a #28, cada uno mergeado en su `port/*`), mergeando cada rama en la
+siguiente. Cada una se probó en servidor dedicado y cliente con la misma prueba: rolo y embarrado
+de adultos (y variantes desde 1.21.5) y cría, agua embarrada sin ahogarse, pisadas sobre pasto que
+se desvanecen. El detalle por versión está en la bitácora de cada rama. Lo que más cambió:
+- 1.20.2+: `getU`/`getV` del sprite reciben fracción, no píxeles (pisadas de colores si no).
+- 1.21.1+: la etapa achica con el atributo de escala, aplicado después del rolo: el cuerpo se mide
+  con `entity.getScale()`.
+- 1.21.5+: una capa de barro por variante; `mud.js` acepta `*_pig.png`.
+- 1.21.10+: `submitModel` y `SingleQuadParticle`. 26.1+: cría con modelo y capa propios.
+
+**Sigue.** #3, patas plegadas de caballo, llama y gallina.
 ## 2026-12-15: barro con textura en 26.1.2 (cierra #15)
 
 **Qué.** Rama `feat/barro-26.1.2` desde `port/26.1.2`, con `port/1.21.11` mergeado. Desde 26.1 la cría
