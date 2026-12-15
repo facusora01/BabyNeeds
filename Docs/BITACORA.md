@@ -3,6 +3,13 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: la gallina echada ya no muestra los dedos de frente
+
+**Qué.** Mirada de frente, a la gallina echada le asomaban los dedos amarillos bajo la pechuga (se
+vio al portar a 1.21.5). Las patas plegadas quedan ahora una décima de píxel bajo la panza y medio
+píxel más atrás del pecho. **Probado** en 1.20.1, servidor dedicado + cliente: de frente, de
+costado y a ras del vidrio no se ven; desde abajo, a través del vidrio, sí. `./gradlew build` en
+verde.
 ## 2026-12-15: patas plegadas en 1.20.4 (#16)
 
 **Qué.** `feat/patas-1.20.4` desde `port/1.20.4` con `main` mergeado. Sin cambios de código: las
