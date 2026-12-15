@@ -3,6 +3,65 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: barro con textura en 1.21.1
+
+**Qué.** Rama `feat/barro-1.21.1` desde `port/1.21.1`, con `port/1.20.6` mergeado. Tres arreglos
+propios de esta versión:
+- `MudLayer`: `ResourceLocation.fromNamespaceAndPath` y el color empaquetado en un `int`
+  (`FastColor.ARGB32.color`), que es lo que pide `renderToBuffer` desde 1.21.
+- `MudPrints`: los vértices van con `addVertex`/`setUv`/`setColor`/`setLight`, sin `endVertex`.
+- El rolo: en 1.21.1 la etapa achica al animal con el atributo de escala, que vanilla aplica
+  *después* del evento de render, así que las medidas del cuerpo se multiplican por
+  `entity.getScale()` y la distancia a la superficie del barro ya no se divide por la etapa (en
+  1.20.x la escala la ponía el mod antes, en la misma pila).
+
+**Probado en el juego** (servidor dedicado y cliente, mundo copiado de 1.20.6): adultos y cría
+ruedan y se embarran (1,0); vista baja de costado: adulto y cría apoyan el flanco en la superficie
+del barro, sin hundirse ni flotar. Agua embarrada: se embarra y sale con el aire lleno. Pisadas
+marrones sobre pasto que a los 17 s ya no están. `./gradlew build` pasa.
+
+## 2026-12-15: barro con textura en 1.20.6
+
+**Qué.** Rama `feat/barro-1.20.6` desde `port/1.20.6`, con `port/1.20.4` mergeado (trae lo de `main`
+y el arreglo de `getU`). Sin cambios de código: compila con JDK 21 tal cual.
+
+**Probado en el juego** (servidor dedicado y cliente, mundo de prueba copiado de 1.20.4): adultos y
+cría ruedan hasta el lomo y se embarran (1,0); el agua embarrada embarra y el chancho que se revolcaba
+ahí sale con el aire lleno; las pisadas salen marrones sobre pasto y a los 17 s no queda ninguna.
+
+## 2026-12-15: barro con textura en 1.20.4
+
+**Qué.** Rama `feat/barro-1.20.4` desde `port/1.20.4`, con `main` mergeado: el código del barro
+entró sin conflictos (solo en `Docs/`). Un arreglo propio de esta versión: desde 1.20.2
+`TextureAtlasSprite.getU`/`getV` reciben una fracción de 0 a 1, no píxeles de 0 a 16, así que
+`MudPrints` dejó de multiplicar por 16. Con el `* 16` las pisadas salían de colores, con trozos de
+otras texturas del atlas.
+
+**Probado en el juego** (servidor dedicado con una copia del mundo de prueba de 1.20.1, y cliente):
+adultos y crías ruedan hasta el lomo y se embarran; en agua embarrada se embarra, la pose se corta y
+el chancho flota con el aire lleno; las pisadas salen marrones sobre pasto. `./gradlew build` pasa.
+
+## 2026-12-15: barro con textura en 1.20.1
+
+**Qué.** En la rama `feat/barro-1.20.1`, desde `main`, se portó todo lo del barro hecho en 26.3
+(PR #18): la capa de barro con la skill Codixel, el agua embarrada que embarra, el revolcón como
+rolo hasta el lomo, la pose que se corta en agua honda, el revolcón forzado que embarra y las
+pisadas. `tools/mud/mud.js` ya no depende de la versión: genera una capa por cada `pig*.png` de la
+carpeta que se le pasa, con las cajas del adulto, del frío o de la cría según el nombre. En 1.20.1
+hay una sola textura (`pig.png`), sacada del `client.jar` de la caché de ForgeGradle.
+
+**Diferencias con 26.3.** `MudLayer` usa `renderToBuffer` con alfa; `MudPrints` usa
+`TextureSheetParticle` y arma el cuadrado plano a mano; la cría es el modelo adulto a escala 0,5, y
+como la escala de la etapa ya está en la pila, la altura sobre el barro se divide por ella.
+
+**Probado en el juego** (servidor dedicado `world-1201` y cliente, por RCON): los chanchos ruedan
+hasta el lomo sobre el barro, quedan con el cuerpo arriba de la superficie y se embarran (1,0 en
+segundos); las crías también. En agua embarrada se embarra, la pose se corta y flota. Las pisadas
+salen sobre pasto alternando lados y a los 15 s ya no están; sobre barro no salen. `./gradlew
+build` pasa con los tests (incluido `WallowRollTest`).
+
+**Sigue.** Portar el barro a las ramas intermedias (#15), después las patas plegadas (#3).
+
 ## 2026-12-08: P3, Forge 1.21.1, publicada
 
 **Qué.** Rama `port/1.21.1` desde `port/1.20.6`. Forge 52.1.21. `ResourceLocation` nuevo, carpetas

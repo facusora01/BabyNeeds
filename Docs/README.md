@@ -20,6 +20,12 @@ la cría depende de la madre, la madre del pasto, y el pasto de cuántos animale
 - **El pasto comido es un bloque propio (`grazed_dirt`).** Vanilla elige dónde propagar el pasto
   comparando contra `Blocks.DIRT` por identidad, así que un bloque distinto no se repone solo y
   el campo no parpadea.
+- **El barro del chancho es una textura, no un tinte.** La capa
+  `textures/entity/pig_mud/pig.png` sale de `tools/mud/mud.js` (skill Codixel), que calcula la
+  altura de cada texel con las cajas del modelo para que el barro caiga abajo (patas, panza,
+  hocico) y salpique el lomo. El mismo script sirve para las variantes de 1.21.5+: lee todas las
+  texturas `pig*.png` que encuentre. Un chancho de otro mod recibe la misma capa. Las pisadas son
+  partículas del cliente: no mandan paquetes.
 - **Las poses son del modelo, no de la entidad entera.** El chancho usa su propio renderer
   (`PosedPigRenderer`) porque el evento de render llega antes de que `setupAnim` pise la pose.
   El servidor solo manda la pose objetivo; el cliente interpola.
