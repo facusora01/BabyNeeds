@@ -14,9 +14,7 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
-| 15 | media | Barro con textura en los ports intermedios | Hecho en 1.20.1 (`main`), 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8 y 26.3. Faltan 1.21.10, 1.21.11 y 26.1.2. Desde 1.21.5 hay variantes y desde 26.1 la cría tiene modelo propio: `tools/mud/mud.js` ya genera una capa por cada `pig*.png` que encuentre. |
-| 3 | media | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
-| 13 | baja | Textos del mod en la consola del servidor | Desde 1.20.6 la consola y RCON muestran las claves (`babyneeds.status.line`) en vez del texto. Los jugadores lo ven bien: traduce su cliente. |
+| 16 | media | Patas plegadas en las demás versiones | Hecho en 1.20.1, 1.20.4, 1.20.6, 1.21.1 (renderers propios) 1.21.4, 1.21.5 y 1.21.8 (mixins en `AbstractEquineModel`, `LlamaModel` y `ChickenModel`). Faltan 1.21.10, 1.21.11, 26.1.2 y 26.3. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
@@ -104,6 +102,25 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   etapa. Vuelve en P2.
 - Probado en servidor dedicado con el mundo de 1.20.1: crías, madres con leche y nutrición
   intactas, sin errores de NBT; echarse, pararse, sentarse y revolcarse llegan al cliente.
+### Patas plegadas de caballo, llama y gallina (#3, 1.20.1, 2026-12-15)
+- `LegFold.tuck` pliega una pata bajo la panza: la gira 90 grados, mueve el pivote y la acorta a la
+  mitad (dos huesos doblados). Renderers propios para gallina, llama, caballo, burro y mula; la
+  armadura del caballo y la manta de la llama usan el mismo modelo plegado.
+- Gallina: patas hacia adelante, apenas bajo la panza y medio píxel detrás del pecho: no se ven de
+  frente ni de costado, solo desde abajo a través de vidrio.
+- Llama: echada como un camélido (kush), manos atrás y patas adelante bajo el cuerpo; de costado no
+  se ven, desde abajo sí.
+- Caballo, burro y mula: el cuerpo descansa sobre las patas plegadas, que asoman bajo el vientre como
+  en un caballo echado de verdad. El potrillo y la cría de llama se hunden con su propia medida
+  (`Species.beddedDepth(boolean)`): el potrillo tiene patas mucho más largas para su cuerpo y la
+  cría de llama más cortas que la mitad del adulto.
+- Probado en servidor dedicado y cliente sobre un piso de vidrio, adultos y crías, de costado, de
+  frente, a ras del vidrio y desde abajo.
+
+### Barro con textura en todas las versiones (#15, 2026-12-15)
+- Portado a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 y 26.1.2 (PRs #20 a
+  #28), cada uno probado en servidor dedicado y cliente. Lo que cambió en cada versión está en la
+  bitácora.
 
 ### Barro con textura y pisadas (1.20.1, rama `feat/barro-1.20.1`)
 Lo mismo que se hizo en 26.3 (ver más abajo), portado a 1.20.1:
