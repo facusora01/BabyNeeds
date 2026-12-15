@@ -12,6 +12,8 @@
 - A pig that ends up in deep water stops wallowing and swims instead of drowning.
 - A muddy pig leaves hoofprints for five seconds after leaving the mud or the water. They fade
   away after about fifteen seconds.
+- Hitting a goat or a camel now scares its herd, as it already did for the other animals. The
+  others run off with it, and none of them come for the food in your hand for a minute.
 
 ## 0.1.0 (2026-12-08)
 
