@@ -14,7 +14,6 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
-| 17 | media | Miedo de la cabra en las demás versiones | Hecho en 1.20.1. Falta 1.20.4 a 26.3. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 
 ### Ports a otras versiones y loaders
@@ -52,6 +51,8 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Probado en servidor dedicado y cliente con tres cabras y trigo en la mano: sin golpe se acercan;
   golpeada una, huyen las tres y ninguna vuelve al trigo en 30 segundos. El camello usa las mismas
   memorias pero no se probó en el juego.
+- Portado a todas las versiones (#17, PRs #49 a #58). Probado en el juego en 1.20.1, 1.21.1 y
+  26.3; en las demás solo `./gradlew build`.
 - Límite conocido: si el sensor de daño corre antes que el pánico, el testigo no huye (1 de cada
   20, más o menos). Igual queda sin seguir la comida.
 
