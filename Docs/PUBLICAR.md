@@ -13,6 +13,16 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
    changelog.
 5. Tag en git: `git tag v<versión>` sobre el merge en `main` y `git push origin v<versión>`.
 
+## Por API (como se hizo la 0.1.0)
+
+- Tokens en el entorno: `MODRINTH_TOKEN` y `CURSEFORGE_TOKEN`. `CF_PROJECT_ID` es de Mob Level, no
+  de BabyNeeds.
+- Modrinth: proyecto `babyneeds`, ID `nmT4jpB9`. Versión nueva: `POST /v2/version` multipart con
+  `data` (JSON con `project_id`, `game_versions`, `loaders`, `file_parts`) y el jar. El entorno
+  (`client_and_server`) va por `PATCH /v3/version/<id>`, la v2 no lo tiene.
+- CurseForge: `POST https://minecraft.curseforge.com/api/projects/<id>/upload-file` con
+  `X-Api-Token`. El proyecto se crea a mano en la web.
+
 ## Datos del proyecto
 
 - Nombre: BabyNeeds
