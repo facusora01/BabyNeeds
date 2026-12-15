@@ -22,7 +22,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 Facu decidió (2026-12-05): primero subir la versión de Minecraft **solo en Forge**, y recién
 después portar a NeoForge y Fabric. Cómo hacer cada fase, y qué archivos toca: [PORTS.md](PORTS.md).
 Cada fase sale de la anterior en su propia rama
-(`port/<versión>`); `main` sigue siendo 1.20.1 hasta que se decida otra cosa.
+(que se llama como la versión: `1.20.4`, `26.3`); la 1.20.1 vive en la rama `1.20.1`, la rama por
+defecto.
 
 Versiones que se publican: 1.20.1 (actual), 1.21.1 (la que más usan los modpacks) y la más nueva.
 Las intermedias se atraviesan para portar de a un salto de API por vez, pero no se publican.
@@ -90,7 +91,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Pisadas de barro (`MudPrints`, solo cliente): 5 s después de salir del barro o del agua, una
   pisada cada 0,4 bloques, alternando lados; duran 15 s y se desvanecen.
 
-### P6b: Forge 26.3 (rama `port/26.3`, se publica)
+### P6b: Forge 26.3 (rama `26.3`, se publica)
 - Forge 66.1.11, Gradle 9.7.1, `pack.mcmeta` 121, `eventbus-validator` 7.0.6. Se salteó 26.2.
 - API: las constantes de entidades pasan de `EntityType` a `EntityTypes`; `Player.drop` pide un
   `Prediction`; `PoseStack.mulPose` toma una matriz (`new Matrix4f().rotation(q)`);
@@ -103,7 +104,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho (variante y, desde
   26.1, cría).
 
-### P6a: Forge 26.1.2 (rama `port/26.1.2`)
+### P6a: Forge 26.1.2 (rama `26.1.2`)
 - Forge 64.1.6, Java 25 (CI incluido), ForgeGradle `[7.0.17,8)`, `pack.mcmeta` 101. El juego ya
   no está ofuscado: se borran `mapping_channel`/`mapping_version` y la línea `mappings`.
 - Datos guardados: 26.1 los guarda en `dimensions/<ns>/<dimensión>/data/<ns>/<id>.dat` y vanilla
@@ -122,7 +123,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
   del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
-### P5d: Forge 1.21.11 (rama `port/1.21.11`, no se publica)
+### P5d: Forge 1.21.11 (rama `1.21.11`, no se publica)
 - Forge 61.2.5. ForgeGradle 6 ya no puede armar el entorno ("duplicate entry:
   mcp/client/Start.class"): el build pasa a ForgeGradle 7 y Gradle 9.3.1, con el `build.gradle`
   del MDK (corridas con `register`, `minecraft.dependency(...)`, repositorios de FG y
@@ -140,7 +141,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
   del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
-### P5c: Forge 1.21.10 (rama `port/1.21.10`, no se publica)
+### P5c: Forge 1.21.10 (rama `1.21.10`, no se publica)
 - Forge 60.1.18. ForgeGradle 6 sigue andando (el MDK trae FG 7 y Gradle 9; no hizo falta).
   `pack.mcmeta` pasa a `min_format`/`max_format` 88.
 - Render por nodos: `RenderLayer.render` pasa a `submit(..., SubmitNodeCollector, ...)` y el
@@ -148,14 +149,14 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - `EntityRenderersEvent.AddLayers` ya no va por el bus del mod: pasó a `ClientRenderEvents`.
   Los ticks son interfaces (`event.level()`, `event.server()`).
 - La textura del chancho es `pig/temperate_pig.png` desde 1.21.5: el barro de las ramas
-  `port/1.21.5` y `port/1.21.8` apuntaba a una que ya no existe. Arreglado acá.
+  `1.21.5` y `1.21.8` apuntaba a una que ya no existe. Arreglado acá.
 - Probado en el juego con el mundo de 1.21.8: vaca, oveja y cabra echadas, chancho revolcándose,
   cría embarrada.
 - Barro arreglado (0.1.1): desde 1.21.10 la forma corta de `submitModel` toma el color del
   contorno, no un tinte, así que el barro no se veía; ahora usa la forma larga, se dibuja después
   del cuerpo (`order(1)`) y con la textura que el renderer da para cada chancho.
 
-### P5b: Forge 1.21.8 (rama `port/1.21.8`, no se publica)
+### P5b: Forge 1.21.8 (rama `1.21.8`, no se publica)
 - Forge 58.1.26, `pack_format` 81. 1.21.6 y 1.21.7 solo tienen builds tempranos de Forge y se
   saltean. Forge pasa a EventBus 7: `SubscribeEvent` y `Priority` cambian de paquete, el bus del
   mod es un `BusGroup` (`getModBusGroup()`, `Evento.getBus(grupo).addListener`) y cancelar es
@@ -166,7 +167,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Probado en el juego con el mundo de 1.21.5: vacas, ovejas y cabras echadas, chancho
   revolcándose. No probado: la niebla del agua turbia de cerca.
 
-### P5a: Forge 1.21.5 (rama `port/1.21.5`, no se publica)
+### P5a: Forge 1.21.5 (rama `1.21.5`, no se publica)
 - Forge 55.1.18, `pack_format` 71. `CompoundTag` devuelve `Optional`: se usan `getIntOr`,
   `getCompoundOrEmpty`, `getListOrEmpty` y los UUID con `UUIDUtil.CODEC` (mismo formato en disco).
   `SavedData` pasa a `SavedDataType` con `CompoundTag.CODEC.xmap(load, save)`, así el archivo
@@ -175,7 +176,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Vacas y chanchos cálidos y fríos: sus modelos extienden `CowModel` y `PigModel`, así que los
   mixins ya los cubren. Probado en el juego: se echan, se sientan y se acuestan.
 
-### P4: Forge 1.21.4 (rama `port/1.21.4`, no se publica)
+### P4: Forge 1.21.4 (rama `1.21.4`, no se publica)
 - Forge 54.1.22, `pack_format` 61. El render pasa a `EntityRenderState`, y 1.21.4 tiene modelos
   de cría aparte que el renderer no deja cambiar. En vez de copiar cinco renderers de vanilla, el
   mod suma mixins (los primeros): uno guarda la entidad en el estado de render y otros posan las
@@ -190,7 +191,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Probado en servidor dedicado con el mundo de P3: echarse (vaca, oveja, cabra), chancho con barro,
   sentado y acostado, vaca escarbando y cabeza baja.
 
-### P3: Forge 1.21.1 (rama `port/1.21.1`, publicada)
+### P3: Forge 1.21.1 (rama `1.21.1`, publicada)
 - Forge 52.1.21, `pack_format` 48. `ResourceLocation.fromNamespaceAndPath` y
   `withDefaultNamespace`; carpetas `loot_table` y `tags/block`; colores de modelo como un `int`
   ARGB (`FastColor.ARGB32`) en la lana y el barro; `Sheep.getColor`; modificador de `scale` con
@@ -200,7 +201,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   lana teñida y `jeb_`, poses, capa de barro.
 - Publicada en Modrinth como `0.1.0+1.21.1`. Tag `v0.1.0+1.21.1`.
 
-### P2: Forge 1.20.6 (rama `port/1.20.6`, no se publica)
+### P2: Forge 1.20.6 (rama `1.20.6`, no se publica)
 - Forge 50.2.15, Java 21, `pack_format` 41. Comida por componentes (`DataComponents.FOOD`,
   `FoodProperties.nutrition()` y `effects()`), `SavedData` con `HolderLookup.Provider`.
 - El tamaño por etapa pasa al atributo vanilla `scale` con un modificador transitorio
@@ -208,7 +209,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   guarda, así que sacar el mod no deja nada. Se sacó el escalado del render.
 - Probado en servidor dedicado con el mundo de P1: datos intactos, crías con escala 0.62, poses bien.
 
-### P1: Forge 1.20.4 (rama `port/1.20.4`, no se publica)
+### P1: Forge 1.20.4 (rama `1.20.4`, no se publica)
 - Forge 49.2.13. Red con `ChannelBuilder` y `CustomPayloadEvent`, `SavedData.Factory`,
   `Blocks.SHORT_GRASS`, `Properties.ofFullCopy`, `pack_format` 26, y clases y recursos en la misma
   carpeta de salida (lo pide Forge 49, viene del MDK).
