@@ -46,6 +46,56 @@ public final class ModelPoses {
     }
 
     /**
+     * A horse, donkey or mule lying down: forelegs folded back under the chest, hind legs forward
+     * under the belly, each half its length. A foal's legs are a stretched box twice as long, so they
+     * fold to a quarter. The armour layer draws with the same model class, so it folds too.
+     */
+    public static void equine(LivingEntityRenderState state, ModelPart rightFront, ModelPart leftFront,
+                              ModelPart rightHind, ModelPart leftHind) {
+        Entity entity = PosedState.entityOf(state);
+        if (entity == null) return;
+        float bed = LegFold.bed(entity);
+        if (bed <= 0.0f) return;
+        float length = state.isBaby ? 0.25f : 0.5f;
+        LegFold.tuck(rightFront, bed, 90.0f, 1.1f, 0.0f, length);
+        LegFold.tuck(leftFront, bed, 90.0f, 1.1f, 0.0f, length);
+        LegFold.tuck(rightHind, bed, -90.0f, 0.0f, 0.0f, length);
+        LegFold.tuck(leftHind, bed, -90.0f, 0.0f, 0.0f, length);
+    }
+
+    /**
+     * A llama kneels the way a camelid does: forelegs back, hind legs forward, all flat under the
+     * body and out of sight from the side. A young llama's legs are drawn shrunk more in height than
+     * its body, so they drop further to sit just under its belly. The carpet layer folds with it.
+     */
+    public static void llama(LivingEntityRenderState state, ModelPart rightFront, ModelPart leftFront,
+                             ModelPart rightHind, ModelPart leftHind) {
+        Entity entity = PosedState.entityOf(state);
+        if (entity == null) return;
+        float bed = LegFold.bed(entity);
+        if (bed <= 0.0f) return;
+        float dy = state.isBaby ? 8.5f : 1.5f;
+        LegFold.tuck(rightFront, bed, 90.0f, dy, -1.0f, 0.5f);
+        LegFold.tuck(leftFront, bed, 90.0f, dy, -1.0f, 0.5f);
+        LegFold.tuck(rightHind, bed, -90.0f, dy, 2.0f, 0.5f);
+        LegFold.tuck(leftHind, bed, -90.0f, dy, 2.0f, 0.5f);
+    }
+
+    /**
+     * A sitting hen's legs fold flat beneath her, toes forward, a tenth of a pixel below the belly
+     * and half a pixel back from her breast: hidden from the front and the sides, seen only from
+     * below. Any lower, or flush with the breast, and the toes showed under her from the front.
+     */
+    public static void chicken(LivingEntityRenderState state, ModelPart rightLeg, ModelPart leftLeg) {
+        Entity entity = PosedState.entityOf(state);
+        if (entity == null) return;
+        float bed = LegFold.bed(entity);
+        if (bed <= 0.0f) return;
+        LegFold.tuck(rightLeg, bed, -90.0f, 0.1f, 0.5f, 1.0f);
+        LegFold.tuck(leftLeg, bed, -90.0f, 0.1f, 0.5f, 1.0f);
+    }
+
+    /**
      * Head low, right front hoof swung forward, raked back through the dirt and set down again,
      * while the other three stay planted.
      */
