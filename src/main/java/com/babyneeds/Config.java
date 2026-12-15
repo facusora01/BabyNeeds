@@ -490,7 +490,7 @@ public class Config {
             .comment("How far an animal rolls onto its flank when it lies down, in degrees. 90 is",
                     "flat on its side, which is what a nursing sow needs to be so her litter can",
                     "reach her. This is lying only - a wallowing animal rolls right through upright",
-                    "and past it, and takes its angle from wallowRollAngle instead.")
+                    "and onto its back, half a turn each way, which is fixed.")
             .defineInRange("animation.lieAngle", 96.0, 0.0, 180.0);
 
     public static final ForgeConfigSpec.DoubleValue LIE_LIFT = BUILDER
@@ -505,36 +505,10 @@ public class Config {
                     "whole animation still costs exactly one packet.")
             .defineInRange("animation.lieSeconds", 1.75, 0.1, 10.0);
 
-    public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_ANGLE = BUILDER
-            .comment("How far a wallowing animal rolls to each side, in degrees. 90 puts it flat on",
-                    "one flank, then back through upright onto the other. Bigger values roll it onto",
-                    "its back and past it; 270 read as a full turn too many in game.")
-            .defineInRange("animation.wallowRollAngle", 90.0, 0.0, 720.0);
-
     public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_SPEED = BUILDER
             .comment("How fast it rolls, in radians per second of the swing from one side to the",
                     "other. Slower than a rock, because it is covering a lot more turn.")
             .defineInRange("animation.wallowRollSpeed", 0.9, 0.05, 10.0);
-
-    public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_RADIUS = BUILDER
-            .comment("How far the animal travels sideways per radian it turns, in blocks - its own",
-                    "radius, in other words, because that is what a body rolling on the ground",
-                    "covers. Zero makes it spin on the spot; a negative value rolls it the other way",
-                    "if the travel comes out backwards.")
-            .defineInRange("animation.wallowRollRadius", -0.45, -2.0, 2.0);
-
-    public static final ForgeConfigSpec.DoubleValue WALLOW_ROLL_HEIGHT = BUILDER
-            .comment("Height of the axis a rolling animal turns about, in blocks above its feet. A",
-                    "body rolling on the ground turns about its own middle, a radius up; turning it",
-                    "about its feet instead makes it swing like a pendulum, and anything past a",
-                    "quarter turn swings it underground.")
-            .defineInRange("animation.wallowRollHeight", 0.45, 0.0, 2.0);
-
-    public static final ForgeConfigSpec.DoubleValue WALLOW_SINK = BUILDER
-            .comment("How far a wallowing animal settles into the mud, in blocks. About a fifth of",
-                    "the animal is the mark: enough to read as being in the wallow rather than on",
-                    "top of it, without burying the pig.")
-            .defineInRange("animation.wallowSink", 0.18, 0.0, 0.8);
 
     // ---------------------------------------------------------------- motherhood
 
