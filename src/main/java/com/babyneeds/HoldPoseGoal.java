@@ -2,10 +2,14 @@ package com.babyneeds;
 
 import java.util.EnumSet;
 
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Keeps a settled animal settled. An animal that is sitting, lying or wallowing does not walk, and
@@ -21,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public class HoldPoseGoal extends Goal {
 
     private final Animal animal;
-    /** The line it rolls along, fixed when it settles so the roll does not wander off course. */
+    /** The way it faces, fixed when it settles so a rolling animal does not slowly turn. */
     private float facing;
 
     public HoldPoseGoal(Animal animal) {
@@ -31,7 +35,19 @@ public class HoldPoseGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return AnimalState.pose(animal).isResting();
+        if (!AnimalState.pose(animal).isResting()) return false;
+        // In water deep enough that vanilla would swim it up, the pose ends: holding the JUMP flag
+        // here is what keeps the float goal from running, and a pig still rolling there drowns.
+        if (mustSwim(animal)) {
+            AnimalEvents.setPose(animal, PigPose.STANDING);
+            return false;
+        }
+        return true;
+    }
+
+    /** The same depth at which vanilla's float goal makes a mob swim. */
+    static boolean mustSwim(Animal animal) {
+        return animal.isInWater() && animal.getFluidHeight(FluidTags.WATER) > animal.getFluidJumpThreshold();
     }
 
     @Override
@@ -58,44 +74,38 @@ public class HoldPoseGoal extends Goal {
 
         if (AnimalState.pose(animal) == PigPose.WALLOWING) {
             holdFacing();
-            rollSideways();
+            if (AnimalState.isInMud(animal)) {
+                wallow();
+            }
         }
     }
 
     /**
-     * A rolling animal is not steering, and the direction it faces is the line it rolls along, so
-     * letting the usual drift turn it would send it wandering off across the field one nudge at a
-     * time.
+     * Rolling in mud: it coats the animal, and it throws mud around while it happens. Here rather
+     * than in the goal that chose to roll, so a roll started any way at all - its own idea, an
+     * operator command - gets the pig muddy. Rolling on anything but mud coats nothing.
+     */
+    private void wallow() {
+        AnimalState.setMuddiness(animal,
+                Math.min(1.0, AnimalState.muddiness(animal) + Config.WALLOW_MUD_PER_TICK.get()));
+
+        if (!(animal.level() instanceof ServerLevel server)) return;
+        if (animal.tickCount % 6 == 0) {
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState()),
+                    animal.getX(), animal.getY(0.3), animal.getZ(), 6, 0.35, 0.1, 0.35, 0.02);
+        }
+        if (animal.tickCount % 25 == 0) {
+            animal.playSound(SoundEvents.MUD_STEP, 0.7f, 0.8f + animal.getRandom().nextFloat() * 0.3f);
+        }
+    }
+
+    /**
+     * A rolling animal is not steering: it rolls over on the spot, so letting the usual drift turn
+     * it would spin it round while it is on its back.
      */
     private void holdFacing() {
         animal.setYRot(facing);
         animal.yBodyRot = facing;
         animal.yBodyRotO = facing;
-    }
-
-    /**
-     * Carries the animal sideways as it turns. This lives with the pose rather than with the goal
-     * that chose the pose, for the same reason the picture does: whatever put the animal into a
-     * roll - its own idea, an operator command, anything added later - it should roll the same, and
-     * the travel has to come from the same function the renderer is drawing or the pig slides.
-     *
-     * The distance is not chosen: a body rolling on the ground covers its own radius for every
-     * radian it turns. And it moves through {@code move}, so a fence stops the roll where a real
-     * one would.
-     */
-    private void rollSideways() {
-        long gameTime = animal.level().getGameTime();
-        long start = AnimalState.poseStart(animal);
-        double speed = Config.WALLOW_ROLL_SPEED.get();
-        double amplitude = Config.WALLOW_ROLL_ANGLE.get();
-
-        double now = WallowRoll.angle(WallowRoll.phase(gameTime, 0.0, start, speed), amplitude);
-        double before = WallowRoll.angle(WallowRoll.phase(gameTime - 1, 0.0, start, speed), amplitude);
-        double step = WallowRoll.travel(now - before, Config.WALLOW_ROLL_RADIUS.get());
-        if (Math.abs(step) < 1.0E-5) return;
-
-        // Sideways to the animal, not to the world: it rolls across its own flank.
-        double yaw = Math.toRadians(facing);
-        animal.move(MoverType.SELF, new Vec3(Math.cos(yaw) * step, 0.0, Math.sin(yaw) * step));
     }
 }

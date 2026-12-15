@@ -18,6 +18,7 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | 3 | media | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
 | 13 | baja | Textos del mod en la consola del servidor | Desde 1.20.6 la consola y RCON muestran las claves (`babyneeds.status.line`) en vez del texto. Los jugadores lo ven bien: traduce su cliente. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
+| 15 | media | Barro con textura en las otras versiones | Hecho solo en 26.3 (`feat/barro-textura`). Las otras ramas siguen con el tinte marrón. Antes de 1.21.5 hay una sola textura de chancho y antes de 26.1 la cría usa la del adulto: `tools/mud/mud.js` necesita las cajas de cada versión. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
 ### Ports a otras versiones y loaders
@@ -42,6 +43,31 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Barro con textura y pisadas (26.3, rama `feat/barro-textura`)
+- El chancho embarrado lleva una capa de barro por textura vanilla (templado, cálido, frío y sus
+  crías) en `textures/entity/pig_mud/`, hecha con la skill Codixel (`tools/mud/mud.js`): manchas
+  húmedas con relieve, cargadas en patas, panza y hocico, salpicaduras en el lomo. `MudLayer` la
+  dibuja con opacidad igual a la suciedad; un chancho de otro mod recibe el tinte de antes.
+- Solo dos formas de embarrarse: revolcarse sobre barro o meterse en agua embarrada (densidad de
+  barro al menos un cuarto de `MURK_SATURATION`, el agua que ya se ve turbia).
+- Revolcón como un rolo: gira sobre el centro del cuerpo media vuelta para cada lado (flanco,
+  lomo, el otro flanco), el eje sube y baja para apoyar la cara de abajo
+  (`WallowRoll.axisHeight`) y el cuerpo avanza hacia el lado al que gira sin patinar
+  (`WallowRoll.travel`). El avance es solo del dibujo, con la misma fórmula que el giro; la
+  entidad queda quieta. El ángulo queda fijo en 180°: se sacaron `wallowRollAngle`,
+  `wallowRollRadius` y `wallowRollHeight`.
+- Giro suave y sin enterrarse: las esquinas del cuerpo se redondean en `axisHeight` (no salta de
+  arista en arista), y el giro se apoya en la superficie que se ve del barro (el bloque se pisa a
+  14/16) más 1/16 de hundimiento fijo. Se sacó `wallowSink` (0,18), que con el lomo abajo dejaba
+  más de la mitad del cuerpo bajo tierra.
+- En agua donde vanilla lo haría nadar, la pose termina (`HoldPoseGoal.mustSwim`): antes la
+  bandera JUMP del goal no dejaba flotar al chancho y se ahogaba.
+- El barro, las partículas y el sonido del revolcón pasan de `RestGoal` a `HoldPoseGoal`: un
+  revolcón empezado de cualquier forma (incluido `/babyneeds pose wallowing`) embarra, siempre que
+  sea sobre barro.
+- Pisadas de barro (`MudPrints`, solo cliente): 5 s después de salir del barro o del agua, una
+  pisada cada 0,4 bloques, alternando lados; duran 15 s y se desvanecen.
 
 ### P6b: Forge 26.3 (rama `port/26.3`, se publica)
 - Forge 66.1.11, Gradle 9.7.1, `pack.mcmeta` 121, `eventbus-validator` 7.0.6. Se salteó 26.2.

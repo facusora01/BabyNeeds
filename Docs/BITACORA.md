@@ -3,6 +3,60 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: barro con textura (Codixel), agua embarrada y pisadas
+
+**Qué.** Facu pidió que el chancho embarrado se vea embarrado de verdad, usando la skill Codixel
+(https://github.com/mankidev/codixel). La instalé en `~/.claude/skills/codixel` y borré la copia
+vieja de `Projects/codixel` (mismo contenido). En la rama `feat/barro-textura`, desde `port/26.3`:
+- Seis capas de barro, una por textura vanilla de 26.3, generadas por `tools/mud/mud.js`. La
+  primera versión eran manchas parejas por todo el cuerpo; Facu pidió barro más húmedo, más abajo y
+  con relieve. La segunda calcula la altura de cada píxel con las cajas de `PigModel`,
+  `ColdPigModel` y `BabyPigModel`: barro en patas, panza y hocico, salpicaduras en el lomo, borde de
+  arriba con luz y de abajo con sombra.
+- `MudLayer` dibuja la capa de cada chancho con opacidad igual a la suciedad.
+- Facu decidió que solo hay dos formas de embarrarse: revolcarse sobre barro o meterse en agua
+  embarrada. Antes el agua embarrada solo no lo lavaba; ahora lo embarra (en ~4 s).
+- Pisadas de barro durante 5 s después de salir, que se borran solas (`MudPrints`, partículas del
+  cliente con la textura del bloque de barro, sin red).
+
+**Probado en el juego** (servidor dedicado + cliente, RCON y `PrintWindow`): las seis capas sobre
+los chanchos (`Docs/capturas/barro-textura.png`); un chancho limpio en el agua turbia del borde se
+embarra y uno en el pasto no; en el centro del estanque de `shots:mud` el agua está limpia (el
+barro queda a más de 3 bloques) y no embarra. Pisadas alternadas al salir
+(`Docs/capturas/pisadas-barro.png`), desaparecidas a los 15 s.
+
+**No probado.** El brillo de humedad casi no aparece (pocos píxeles). Chancho revolcándose con la
+IA normal saliendo solo del barro: las pisadas se probaron moviéndolo con `tp`.
+
+**Revolcón, después de que Facu lo probó.** Dos errores:
+- El chancho se corría unos 2 bloques para cada lado, como una pincelada: el goal lo movía de
+  costado al girar (con la config local en 270° y radio -0.45). Ahora gira en el lugar sobre el
+  centro del cuerpo, y el eje sube y baja para que apoye la cara de abajo. Facu pidió que toque
+  el barro con cada cara: el ángulo por defecto pasa a 180 (flanco, lomo, el otro flanco). En
+  `run/config` puse 180 a mano.
+- Revolcándose en agua se ahogaba: `HoldPoseGoal` tiene la bandera JUMP y no dejaba correr el goal
+  de flotar. Ahora la pose termina donde vanilla lo haría nadar, y no empieza a revolcarse ahí.
+Segunda vuelta: Facu pidió que ruede como un rolo y llegue al lomo. No llegaba porque el cliente
+lee su propio `babyneeds-common.toml` (`runs/client/config`), que tenía 90°: el default nuevo no
+pisa un archivo viejo, y a un jugador que actualiza le pasaría lo mismo. El ángulo queda fijo en
+180° en el código. El avance hacia el lado del giro es solo del dibujo (`WallowRoll.travel`, un
+radio por radián), así no se desfasa del giro como cuando lo movía el servidor. Probado con cuadros:
+panza arriba al llegar a cada extremo, avance de ~1,2 bloques para cada lado.
+Tercera vuelta: Facu vio el giro muy cuadrado (salta de cara en cara) y el chancho enterrado más
+de la mitad con el lomo abajo. Enterrado: el barro se pisa a 14/16 (ya 0,125 abajo de lo que se
+ve) más `wallowSink` 0,18. Ahora se gira contra la superficie visible y se hunde 1/16 fijo; se sacó
+`wallowSink` por el mismo problema de archivos viejos. Cuadrado: las esquinas se redondean
+(0,75 del menor entre medio ancho y lomo). Probado con cuadros: lomo abajo con el cuerpo entero
+arriba del barro.
+Cuarta vuelta: con el corral de prueba (18 chanchos, los tres colores, adultos y crías) Facu vio
+que no se embarraban. El barro lo sumaba `RestGoal`, y el revolcón forzado con
+`/babyneeds pose wallowing` no pasa por ahí. Ahora lo suma `HoldPoseGoal`, que sostiene cualquier
+revolcón. Probado: a los 8 s la mayoría tenía la suciedad en 1.0.
+Probado: posición fija de la entidad durante el revolcón (cuadros con `PrintWindow`); en el estanque la pose
+vuelve a parado en menos de 1 s y el chancho flota. Test nuevo: `WallowRollTest`.
+
+**Sigue.** Que Facu mire el PR. Después, llevar el barro a las otras versiones (PLAN #15).
+
 ## 2026-12-10: comentarios en CurseForge y aviso de bugs en la descripción
 
 **Qué.** Facu pidió activar los comentarios en CurseForge: estaban apagados. Tildé "Allow
