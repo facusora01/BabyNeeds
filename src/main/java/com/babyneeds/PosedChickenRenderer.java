@@ -17,8 +17,9 @@ public class PosedChickenRenderer extends ChickenRenderer {
 
     /**
      * A sitting hen's legs are folded flat beneath her, toes forward, out of sight: the shank turns
-     * forward and lies a pixel and a half below the belly, so it is under the ground the bedding
-     * sinks her to and shows only from below.
+     * forward and lies a tenth of a pixel below the belly and half a pixel back from her breast, so
+     * it shows only from below. Any lower, or flush with the breast, and the toes showed under her
+     * from the front.
      */
     static class Model extends ChickenModel<Chicken> {
         private final ModelPart rightLeg;
@@ -38,7 +39,7 @@ public class PosedChickenRenderer extends ChickenRenderer {
             for (ModelPart leg : new ModelPart[]{rightLeg, leftLeg}) {
                 float y = leg.getInitialPose().y;
                 float z = leg.getInitialPose().z;
-                LegFold.tuck(leg, bed, -90.0f, y, z, 20.5f, z, 1.0f);
+                LegFold.tuck(leg, bed, -90.0f, y, z, y + 0.1f, z + 0.5f, 1.0f);
             }
         }
     }
