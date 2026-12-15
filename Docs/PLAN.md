@@ -14,9 +14,8 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
-| 16 | media | Patas plegadas en las demás versiones | Hecho en 1.20.1, 1.20.4, 1.20.6 y 1.21.1 (`LegFold.tuck`, renderers de gallina, llama y caballo). Falta llevarlo rama por rama como el barro; desde 1.21.4 los modelos van sobre `EntityRenderState`. |
+| 17 | media | Miedo de la cabra en las demás versiones | Hecho en 1.20.1, 1.20.4, 1.20.6 y 1.21.1. Falta 1.21.4 a 26.3. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
-| 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
 ### Ports a otras versiones y loaders
 
@@ -41,6 +40,26 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Miedo de la cabra y el camello (#9, 1.20.1, 2026-12-15)
+- La cabra y el camello piensan con brain vanilla, no con goals, así que el miedo se escribe en sus
+  memorias. Un testigo recibe `HURT_BY` con el golpe y su `AnimalPanic` lo hace huir; mientras dure
+  el miedo, cada segundo se renueva `TEMPTATION_COOLDOWN_TICKS` (`Motherhood.keepBrainWary`),
+  porque vanilla lo baja a cinco segundos cada vez que termina una tentación.
+- Probado en servidor dedicado y cliente con tres cabras y trigo en la mano: sin golpe se acercan;
+  golpeada una, huyen las tres y ninguna vuelve al trigo en 30 segundos. El camello usa las mismas
+  memorias pero no se probó en el juego.
+- Límite conocido: si el sensor de daño corre antes que el pánico, el testigo no huye (1 de cada
+  20, más o menos). Igual queda sin seguir la comida.
+
+### Patas plegadas en todas las versiones (#16, 2026-12-15)
+- Portado a 1.20.4, 1.20.6 y 1.21.1 con los renderers propios de 1.20.1, y desde 1.21.4 con mixins
+  al final de `setupAnim` en `AbstractEquineModel`, `LlamaModel` y `ChickenModel` (`ModelPoses`),
+  así la armadura del caballo y la manta de la llama se pliegan con el modelo. PRs #31 a #46.
+- Desde 26.1 las crías tienen modelo propio con las patas a su largo real: el potrillo pliega como
+  el adulto y la cría de llama se hunde 9/16 de bloque.
+- Probado en cada versión en servidor dedicado y cliente sobre piso de vidrio; el detalle por
+  versión está en la bitácora de cada rama.
 
 ### P3: Forge 1.21.1 (rama `port/1.21.1`, publicada)
 - Forge 52.1.21, `pack_format` 48. `ResourceLocation.fromNamespaceAndPath` y
