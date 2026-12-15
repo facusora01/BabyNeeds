@@ -489,7 +489,7 @@ public class Config {
     public static final ForgeConfigSpec.DoubleValue LIE_ANGLE = BUILDER
             .comment("How far an animal rolls onto its flank when it lies down, in degrees. 90 is",
                     "flat on its side, which is what a nursing sow needs to be so her litter can",
-                    "reach her. This is lying only - a wallowing animal rolls right through upright",
+                    "and onto its back, half a turn each way, which is fixed.")
                     "and past it, and takes its angle from wallowRollAngle instead.")
             .defineInRange("animation.lieAngle", 96.0, 0.0, 180.0);
 
