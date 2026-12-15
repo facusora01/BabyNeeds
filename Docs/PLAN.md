@@ -95,8 +95,8 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - `LegFold.tuck` pliega una pata bajo la panza: la gira 90 grados, mueve el pivote y la acorta a la
   mitad (dos huesos doblados). Renderers propios para gallina, llama, caballo, burro y mula; la
   armadura del caballo y la manta de la llama usan el mismo modelo plegado.
-- Gallina: patas hacia adelante, un píxel y medio bajo la pechuga, enterradas: no se ven de ningún
-  lado, solo desde abajo a través de vidrio.
+- Gallina: patas hacia adelante, apenas bajo la panza y medio píxel detrás del pecho: no se ven de
+  frente ni de costado, solo desde abajo a través de vidrio.
 - Llama: echada como un camélido (kush), manos atrás y patas adelante bajo el cuerpo; de costado no
   se ven, desde abajo sí.
 - Caballo, burro y mula: el cuerpo descansa sobre las patas plegadas, que asoman bajo el vientre como
