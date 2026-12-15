@@ -73,4 +73,30 @@ final class LegFold {
             leg.z = rest.z + p[5] * bed;
         }
     }
+
+    /**
+     * Folds one leg flat under the belly, for the animals that lie square on their chest: the horse
+     * and the llama, legs tucked under them, and the hen, sitting on hers. The leg swings to
+     * {@code xRotDeg} (90 points it back, -90 forward), its pivot moves to {@code y}, {@code z}, and
+     * it shortens to {@code yScale} of its length, two bones folded on each other. Placed so the
+     * folded leg lies below the belly, which the bedding sinks to ground level: it is hidden from
+     * every side and shows only from underneath, through glass.
+     *
+     * {@code baseY} and {@code baseZ} are where the standing pose has the pivot this frame: vanilla
+     * rewrites some legs' pivots every frame and never touches others, so the caller knows which.
+     * Written lying or not, since the models are shared, as in {@link #apply}.
+     */
+    static void tuck(ModelPart leg, float bed, float xRotDeg, float baseY, float baseZ,
+                     float y, float z, float yScale) {
+        leg.xRot = Mth.lerp(bed, leg.xRot, xRotDeg * DEG);
+        leg.y = Mth.lerp(bed, baseY, y);
+        leg.z = Mth.lerp(bed, baseZ, z);
+        leg.yScale = Mth.lerp(bed, 1.0f, yScale);
+    }
+
+    /** How far into lying down the animal is, 0 standing. */
+    static float bed(Entity entity) {
+        ClientStageCache.Entry entry = ClientStageCache.peek(entity.getId());
+        return entry == null ? 0.0f : entry.bedProgress();
+    }
 }

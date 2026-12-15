@@ -14,7 +14,7 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
-| 3 | baja | Patas plegadas de caballo, llama y gallina | Vaca, oveja y cabra ya pliegan las patas (`LegFold`). Caballo y llama siguen hundiéndose con las patas derechas, que el suelo tapa; sobre vidrio o losas se ven. Facu decidió (2026-12-07) hacerlo después de P4, sobre `EntityRenderState`, para no portarlo dos veces. |
+| 16 | media | Patas plegadas en las demás versiones | Hecho en 1.20.1 (`LegFold.tuck`, renderers de gallina, llama y caballo). Falta llevarlo rama por rama como el barro; desde 1.21.4 los modelos van sobre `EntityRenderState`. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 | 9 | baja | Miedo de la cabra | El miedo y la huida en manada no alcanzan a la cabra: su pánico y la tentación viven en su brain vanilla, no en goals. |
 
@@ -44,6 +44,21 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Patas plegadas de caballo, llama y gallina (#3, 1.20.1, 2026-12-15)
+- `LegFold.tuck` pliega una pata bajo la panza: la gira 90 grados, mueve el pivote y la acorta a la
+  mitad (dos huesos doblados). Renderers propios para gallina, llama, caballo, burro y mula; la
+  armadura del caballo y la manta de la llama usan el mismo modelo plegado.
+- Gallina: patas hacia adelante, un píxel y medio bajo la pechuga, enterradas: no se ven de ningún
+  lado, solo desde abajo a través de vidrio.
+- Llama: echada como un camélido (kush), manos atrás y patas adelante bajo el cuerpo; de costado no
+  se ven, desde abajo sí.
+- Caballo, burro y mula: el cuerpo descansa sobre las patas plegadas, que asoman bajo el vientre como
+  en un caballo echado de verdad. El potrillo y la cría de llama se hunden con su propia medida
+  (`Species.beddedDepth(boolean)`): el potrillo tiene patas mucho más largas para su cuerpo y la
+  cría de llama más cortas que la mitad del adulto.
+- Probado en servidor dedicado y cliente sobre un piso de vidrio, adultos y crías, de costado, de
+  frente, a ras del vidrio y desde abajo.
 
 ### Barro con textura en todas las versiones (#15, 2026-12-15)
 - Portado a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 y 26.1.2 (PRs #20 a

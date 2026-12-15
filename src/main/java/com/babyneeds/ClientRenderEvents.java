@@ -86,10 +86,8 @@ public class ClientRenderEvents {
      * a sheep or a goat tips onto one flank. Done to the
      * whole render rather than in the model so the sheep's wool and the mooshroom's mushrooms, which
      * are drawn by their own layers, go down with the body. The cow, the sheep and the goat fold
-     * their legs in their models ({@link LegFold}).
-     *
-     * ponytail: the horse, the llama and the hen still sink with straight legs, which the ground
-     * hides; on glass or a slab they show through. Fold them in their models if that matters.
+     * their legs in their models ({@link LegFold}), and so do the horse, the llama and the hen
+     * ({@link LegFold#tuck}).
      */
     private static void applyBedded(PoseStack pose, LivingEntity entity, ClientStageCache.Entry entry,
                                     float partialTick) {
@@ -98,7 +96,7 @@ public class ClientRenderEvents {
         Species species = AnimalState.speciesOf(entity);
         if (species == null) return;
         double size = entity.isBaby() ? 0.5 : 1.0;
-        pose.translate(0.0, -species.beddedDepth() * size * bed, 0.0);
+        pose.translate(0.0, -species.beddedDepth(entity.isBaby()) * bed, 0.0);
         if (species != Species.COW && species != Species.SHEEP && species != Species.GOAT) return;
 
         // Tipped onto the flank LegFold threw the hind legs away from, about an axis running the
