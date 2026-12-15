@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Quaternionf;
 
 import net.minecraft.client.renderer.entity.PigRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -27,6 +28,9 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = BabyNeeds.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public class ClientRenderEvents {
+
+    /** How far a rolling pig settles into the mud, in blocks: enough to read as in it, no more. */
+    private static final double MUD_SETTLE = 1.0 / 16.0;
 
     /** Nose to the ground. Vanilla clamps a mob's own look to 40 degrees, which is not enough. */
     private static final float HEAD_DOWN_ANGLE = 62.0f;
@@ -137,19 +141,40 @@ public class ClientRenderEvents {
         float axisHeight;
 
         if (rolling) {
-            // Worked out from the game time the roll began rather than from a local stopwatch,
-            // because the server is moving the animal sideways off the very same function. Any
-            // other clock and the pig would slide instead of roll.
+            // Worked out from the game time the roll began rather than from a local stopwatch, so
+            // every client shows the same pig on the same side at the same moment.
             double phase = WallowRoll.phase(entity.level().getGameTime(), partialTick,
                     entry.poseStart(), Config.WALLOW_ROLL_SPEED.get());
-            roll = (float) Math.toDegrees(WallowRoll.angle(phase, Config.WALLOW_ROLL_ANGLE.get())) * side;
+            double angle = WallowRoll.angle(phase) * side;
+            roll = (float) Math.toDegrees(angle);
 
-            // A rolling body turns about the axis running through its middle, a radius off the
-            // ground - not about its feet. Turning it about its feet is a pendulum: it swings rather
-            // than rolls, and anything past a quarter turn swings the body underground, which is
-            // why a wallowing pig disappeared into the dirt.
-            axisHeight = Config.WALLOW_ROLL_HEIGHT.get().floatValue();
-            pose.translate(0.0, -Config.WALLOW_SINK.get().floatValue() * side, 0.0);
+            // It turns on the spot about the middle of its body, and the axis rides up and down so
+            // the face that is down - flank, back, other flank - always rests on the mud. The body
+            // box comes from PigModel; a piglet is the same body drawn at half size. Vanilla scales the
+            // model by the growth stage (the scale attribute) only after this, so it goes in here.
+            float scale = (entity.isBaby() ? 0.5f : 1.0f) * entity.getScale();
+            float halfWidth = 5.0f / 16.0f;
+            float up = 4.0f / 16.0f;
+            float down = 10.0f / 16.0f;
+            float corner = 0.75f * Math.min(halfWidth, up);
+            double lift = WallowRoll.axisHeight(angle, halfWidth, up, down, corner) - down;
+            // Mud is drawn as a full block but stood on at 14/16, so a pig in it already sits below
+            // the surface you see. Rolled against that surface instead, then settled a touch into it.
+            // In world blocks, not scaled with the pig, and eased in with the pose so it does not pop.
+            double surface = -MUD_SETTLE;
+            BlockPos feet = entity.blockPosition();
+            if (MuddyWater.isMud(entity.level().getBlockState(feet))) {
+                surface += feet.getY() + 1.0 - entity.getY();
+            }
+            axisHeight = down * scale;
+            // Like a rolling pin, the body travels towards the side it turns onto, by its radius
+            // per radian, so it rolls over the mud instead of spinning in place. Only the picture
+            // moves: it is the same function as the turn, so the two can never drift apart, which
+            // is what made a pig moved on the server look dragged across the ground.
+            double radius = (halfWidth + (up + down) / 2.0) / 2.0;
+            double travel = WallowRoll.travel(angle, radius) * scale;
+            pose.translate(-forwardZ * travel, lift * scale + surface * side,
+                    forwardX * travel);
         } else {
             // Lying down is not rolling: a sow settling onto her flank really does pivot about the
             // ground she is lying on, and the lift is what keeps her flank from sinking through it.
