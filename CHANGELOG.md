@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Muddy pigs now wear real mud: wet splotches with a little relief, caked on the legs, belly and
+  snout and only splashed on the back, for adults and piglets.
+- Getting into muddy water now coats a pig too. Rolling in mud and muddy water are the only two
+  ways to get muddy.
+- A wallowing pig rolls over like a rolling pin, onto each flank and all the way onto its back,
+  travelling as it turns instead of rocking in place. The roll is smooth rather than tumbling edge
+  to edge, and the pig does not sink into the mud on its back.
+- A pig that ends up in deep water stops wallowing and swims instead of drowning.
+- A muddy pig leaves hoofprints for five seconds after leaving the mud or the water. They fade
+  away after about fifteen seconds.
+
+
 ## 0.1.1 (2026-12-08)
 
 Fixes the mud coat on pigs, which did not show on Minecraft 1.21.10 and later: a pig that rolled

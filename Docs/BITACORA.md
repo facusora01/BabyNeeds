@@ -3,6 +3,130 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: barro con textura en 1.21.11
+
+**Qué.** Rama `feat/barro-1.21.11` desde `port/1.21.11`, con `port/1.21.10` mergeado. Solo nombres:
+`ResourceLocation` pasa a `Identifier`, `RenderTypes` vive en `renderer.rendertype` y `Pig` en
+`entity.animal.pig`.
+
+**Ojo.** Un `./gradlew clean` falló a mitad (el servidor de Java de VS Code tenía tomada la carpeta
+`build`) y borró las clases sin que Gradle lo notara: los tests no compilaban ("package Species does
+not exist"). Se arregla con `./gradlew compileJava --rerun-tasks`.
+
+**Probado en el juego** (servidor dedicado y cliente, mundo copiado de 1.21.10): las tres variantes y
+la cría ruedan y se embarran con su capa; agua embarrada sin ahogarse; pisadas que se desvanecen. Un
+adulto se levantó en la prueba con partículas verdes junto a la cría: la adopta (la cría invocada es
+huérfana), no es el revolcón. `./gradlew build` pasa.
+
+## 2026-12-15: barro con textura en 1.21.10
+
+**Qué.** Rama `feat/barro-1.21.10` desde `port/1.21.10`, con `port/1.21.8` mergeado. Esta versión ya
+dibuja por nodos (`submit`) y las partículas cambiaron de API, así que:
+- `MudLayer` toma el `submitModel` largo que ya tenía la rama y le suma las capas por variante.
+- `MudPrints` sale de la de 26.3 (`SingleQuadParticle` con `extractRotatedQuad`), con los nombres de
+  1.21.10: `Pig` en `entity.animal`, el sprite de `getBlockModelShaper().getParticleIcon` y la capa
+  `Layer.TERRAIN` (en 1.21.10 no hay `TRANSLUCENT_TERRAIN`; `TERRAIN` ya usa el pipeline
+  translúcido sobre el atlas de bloques).
+
+**Probado en el juego** (servidor dedicado y cliente, mundo copiado de 1.21.8): las tres variantes y
+la cría ruedan y se embarran con su capa; agua embarrada sin ahogarse; pisadas marrones que se
+desvanecen. Un chancho se levantó en la primera prueba: el `kill` de los anteriores lo asustó (pánico
+de la manada); repetido, los cuatro se revolcaron los 8 s. `./gradlew build` pasa.
+
+## 2026-12-15: barro con textura en 1.21.8
+
+**Qué.** Rama `feat/barro-1.21.8` desde `port/1.21.8`, con `port/1.21.5` mergeado. `MudLayer` sale
+igual que en 1.21.5 (mismas texturas de chancho). `MudPrints` pasa al EventBus 7 de Forge:
+`eventbus.api.listener.SubscribeEvent` y `TickEvent.ClientTickEvent.Post` en vez de mirar la fase.
+
+**Probado en el juego** (servidor dedicado y cliente, mundo copiado de 1.21.5): las tres variantes y
+la cría ruedan y se embarran con su capa; agua embarrada sin ahogarse; pisadas que se desvanecen.
+`./gradlew build` pasa.
+
+## 2026-12-15: barro con textura en 1.21.5
+
+**Qué.** Rama `feat/barro-1.21.5` desde `port/1.21.5`, con `port/1.21.4` mergeado. Desde 1.21.5 el
+chancho tiene variantes (`temperate_pig.png`, `warm_pig.png`, `cold_pig.png`; la cría usa la del
+adulto) y el frío tiene modelo propio con pelaje (`ColdPigModel`). Cambios:
+- `MudLayer` como en 26.3: le pide al renderer la textura del chancho y dibuja la capa de barro del
+  mismo nombre en `pig_mud/`; un chancho de otro mod recibe el tinte marrón.
+- `tools/mud/mud.js` acepta también los nombres `*_pig.png` de 1.21.5. Las tres capas salen del
+  `client.jar` de 1.21.5; se borró `pig_mud/pig.png`, que ya no se usa.
+
+**Probado en el juego** (servidor dedicado y cliente, mundo copiado de 1.21.4): chancho templado,
+cálido, frío y cría ruedan y se embarran (1,0), cada uno con su capa; el frío con barro en patas y
+pelaje. Agua embarrada: se embarra y sale con el aire lleno. Pisadas marrones que se desvanecen.
+`./gradlew build` pasa.
+
+## 2026-12-15: barro con textura en 1.21.4
+
+**Qué.** Rama `feat/barro-1.21.4` desde `port/1.21.4`, con `port/1.21.1` mergeado. El rolo de
+`ClientRenderEvents` entró sin conflictos (en 1.21.4 sigue leyendo la entidad); en `MudLayer` el
+color va con `ARGB.color`. Conflictos solo en `Docs/`.
+
+**Probado en el juego** (servidor dedicado y cliente, mundo copiado de 1.21.1): adultos y cría
+ruedan y se embarran (1,0); el agua embarrada embarra y el chancho sale con el aire lleno; las
+pisadas salen marrones sobre pasto y a los 17 s no están. `./gradlew build` pasa.
+
+## 2026-12-15: barro con textura en 1.21.1
+
+**Qué.** Rama `feat/barro-1.21.1` desde `port/1.21.1`, con `port/1.20.6` mergeado. Tres arreglos
+propios de esta versión:
+- `MudLayer`: `ResourceLocation.fromNamespaceAndPath` y el color empaquetado en un `int`
+  (`FastColor.ARGB32.color`), que es lo que pide `renderToBuffer` desde 1.21.
+- `MudPrints`: los vértices van con `addVertex`/`setUv`/`setColor`/`setLight`, sin `endVertex`.
+- El rolo: en 1.21.1 la etapa achica al animal con el atributo de escala, que vanilla aplica
+  *después* del evento de render, así que las medidas del cuerpo se multiplican por
+  `entity.getScale()` y la distancia a la superficie del barro ya no se divide por la etapa (en
+  1.20.x la escala la ponía el mod antes, en la misma pila).
+
+**Probado en el juego** (servidor dedicado y cliente, mundo copiado de 1.20.6): adultos y cría
+ruedan y se embarran (1,0); vista baja de costado: adulto y cría apoyan el flanco en la superficie
+del barro, sin hundirse ni flotar. Agua embarrada: se embarra y sale con el aire lleno. Pisadas
+marrones sobre pasto que a los 17 s ya no están. `./gradlew build` pasa.
+
+## 2026-12-15: barro con textura en 1.20.6
+
+**Qué.** Rama `feat/barro-1.20.6` desde `port/1.20.6`, con `port/1.20.4` mergeado (trae lo de `main`
+y el arreglo de `getU`). Sin cambios de código: compila con JDK 21 tal cual.
+
+**Probado en el juego** (servidor dedicado y cliente, mundo de prueba copiado de 1.20.4): adultos y
+cría ruedan hasta el lomo y se embarran (1,0); el agua embarrada embarra y el chancho que se revolcaba
+ahí sale con el aire lleno; las pisadas salen marrones sobre pasto y a los 17 s no queda ninguna.
+
+## 2026-12-15: barro con textura en 1.20.4
+
+**Qué.** Rama `feat/barro-1.20.4` desde `port/1.20.4`, con `main` mergeado: el código del barro
+entró sin conflictos (solo en `Docs/`). Un arreglo propio de esta versión: desde 1.20.2
+`TextureAtlasSprite.getU`/`getV` reciben una fracción de 0 a 1, no píxeles de 0 a 16, así que
+`MudPrints` dejó de multiplicar por 16. Con el `* 16` las pisadas salían de colores, con trozos de
+otras texturas del atlas.
+
+**Probado en el juego** (servidor dedicado con una copia del mundo de prueba de 1.20.1, y cliente):
+adultos y crías ruedan hasta el lomo y se embarran; en agua embarrada se embarra, la pose se corta y
+el chancho flota con el aire lleno; las pisadas salen marrones sobre pasto. `./gradlew build` pasa.
+
+## 2026-12-15: barro con textura en 1.20.1
+
+**Qué.** En la rama `feat/barro-1.20.1`, desde `main`, se portó todo lo del barro hecho en 26.3
+(PR #18): la capa de barro con la skill Codixel, el agua embarrada que embarra, el revolcón como
+rolo hasta el lomo, la pose que se corta en agua honda, el revolcón forzado que embarra y las
+pisadas. `tools/mud/mud.js` ya no depende de la versión: genera una capa por cada `pig*.png` de la
+carpeta que se le pasa, con las cajas del adulto, del frío o de la cría según el nombre. En 1.20.1
+hay una sola textura (`pig.png`), sacada del `client.jar` de la caché de ForgeGradle.
+
+**Diferencias con 26.3.** `MudLayer` usa `renderToBuffer` con alfa; `MudPrints` usa
+`TextureSheetParticle` y arma el cuadrado plano a mano; la cría es el modelo adulto a escala 0,5, y
+como la escala de la etapa ya está en la pila, la altura sobre el barro se divide por ella.
+
+**Probado en el juego** (servidor dedicado `world-1201` y cliente, por RCON): los chanchos ruedan
+hasta el lomo sobre el barro, quedan con el cuerpo arriba de la superficie y se embarran (1,0 en
+segundos); las crías también. En agua embarrada se embarra, la pose se corta y flota. Las pisadas
+salen sobre pasto alternando lados y a los 15 s ya no están; sobre barro no salen. `./gradlew
+build` pasa con los tests (incluido `WallowRollTest`).
+
+**Sigue.** Portar el barro a las ramas intermedias (#15), después las patas plegadas (#3).
+
 ## 2026-12-08: P5d, Forge 1.21.11
 
 **Qué.** Rama `port/1.21.11` desde `port/1.21.10`. ForgeGradle 6 no arma el entorno de 1.21.11
