@@ -278,8 +278,8 @@ vanilla's rules, keyed to vanilla's breeding items, and they stay vanilla's.
 
 **A blow scares the herd.** Hit an animal and the others of its kind within ten blocks run with it,
 not only the one you hit - except a mother that turns to defend her young. For a minute after
-(`motherhood.fearTicks`) none of them come for the food in your hand. Wolves and llamas are left out,
-since they answer a blow by fighting, and so is the goat, whose panic lives in its vanilla brain.
+(`motherhood.fearTicks`) none of them come for the food in your hand. Goats and camels do it too.
+Wolves and llamas are left out, since they answer a blow by fighting.
 
 ## Carcass yield
 

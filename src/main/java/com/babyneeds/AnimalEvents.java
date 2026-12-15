@@ -207,6 +207,7 @@ public class AnimalEvents {
         GrowthStage stage = AnimalState.stage(animal);
 
         tickCooldowns(animal);
+        Motherhood.keepBrainWary(animal);
         AnimalState.applyStageToAge(animal, stage);
 
         double nutrition = tickHunger(animal, species);
