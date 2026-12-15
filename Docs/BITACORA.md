@@ -3,6 +3,18 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-15: patas plegadas en todas las versiones (#16)
+
+**Qué.** Las patas plegadas de caballo, burro, mula, llama y gallina, con el arreglo de los dedos de
+la gallina, llegaron rama por rama a 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10,
+1.21.11, 26.1.2 y 26.3 (PRs #31 a #46). Hasta 1.21.1 con los renderers propios de 1.20.1; desde
+1.21.4 con mixins en `setupAnim` (`ModelPoses`). En 1.21.11 los modelos se mudaron a
+`client.model.animal.*`. Desde 26.1 las crías tienen modelo propio: el potrillo pliega las patas a
+la mitad como el adulto y la cría de llama se hunde 9/16 de bloque con las patas 2 unidades bajo
+el pivote. 26.3 recibió por primera vez la cadena de ports entera. **Probado** en juego en cada
+versión, servidor dedicado + cliente, piso de vidrio. **Sigue:** #12 (publicar, depende de Facu),
+#9 (miedo de la cabra) y al final #6 (especies).
+
 ## 2026-12-15: la gallina echada ya no muestra los dedos de frente
 
 **Qué.** Mirada de frente, a la gallina echada le asomaban los dedos amarillos bajo la pechuga (se
