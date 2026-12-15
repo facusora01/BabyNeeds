@@ -5,13 +5,13 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
 ## Pasos
 
 1. `CHANGELOG.md`: cambiar `(unreleased)` por la fecha. `mod_version` en `gradle.properties`.
-2. `./gradlew build` desde `main` ya mergeado. El jar queda en `build/libs/babyneeds-<versión>.jar`.
+2. `./gradlew build` desde la rama de la versión, ya mergeado. El jar queda en `build/libs/babyneeds-<versión>.jar`.
 3. Crear el proyecto la primera vez (Modrinth y CurseForge, con la cuenta de Facu) con los datos de
    abajo. Ícono: `Docs/icon.gif`.
 4. Subir el jar como versión **release**, Forge, Minecraft 1.20.1, lado servidor y cliente
    (requerido en los dos: el cliente dibuja las poses). Notas de la versión: la sección del
    changelog.
-5. Tag en git: `git tag v<versión>` sobre el merge en `main` y `git push origin v<versión>`.
+5. Tag en git: `git tag v<versión>` sobre el merge en la rama de la versión y `git push origin v<versión>`.
 
 ## Datos del proyecto
 
