@@ -3,6 +3,11 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: escarbado de toro y especies nuevas en 1.21.1
+
+**Qué.** Port desde 1.20.1 del escarbado de toro (#72) y de zorro, panda, oso polar y rana (#74),
+con el mismo parche de código. Conflictos solo donde 1.21.1 usa `DataComponents.FOOD`; las funciones de `tools/bntest` van en `function/` y el ítem del test usa `count`. Probado en servidor dedicado (`world-1211`, `t_sp` y `t_frog`): el osezno toma a la osa como madre y ella tiene leche; nace un cachorro de zorro y la zorra deja al husk en 4.6 de 20; la osa se come el bacalao; el panda pasa de 30 a 45 cortando una caña, con las bases intactas; la rana sin slimes pasa de 20 a 29.9 en 2 minutos. Sin cliente.
+
 ## 2026-12-15: ramas con el nombre de la versión
 
 **Qué.** Facu pidió que en GitHub queden solo las ramas de versión, con el nombre de la versión y

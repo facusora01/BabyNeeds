@@ -195,7 +195,7 @@ public abstract class BlockConsumingGoal extends Goal {
      * their eat goal took it away from them, so it is fired here by hand. Everything else gets the
      * mod's own head-down pose, which lowers the neck without tipping the body over.
      */
-    private void startEatingAnimation() {
+    protected void startEatingAnimation() {
         if (animal instanceof Sheep && animal.level() instanceof ServerLevel server) {
             server.broadcastEntityEvent(animal, (byte) 10);
         }
