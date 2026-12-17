@@ -3,6 +3,12 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: versión 0.2.0
+
+**Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro
+del chancho, miedo de manada de cabra y camello, escarbado de toro y zorro, panda, oso polar y rana.
+Se publica en Modrinth y CurseForge como `0.2.0+1.20.1`, con el tag `v0.2.0+1.20.1`.
+
 ## 2026-12-17: port del escarbado y las especies a las 10 ramas
 
 **Qué.** Un solo parche de código (el diff de `src` y `tools` desde antes del #72 hasta el #74),
