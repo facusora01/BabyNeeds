@@ -3,6 +3,14 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: multi-loader en 1.21.4
+
+**Qué.** Misma división que en 1.21.1 (PR #97): `common/` + `forge/` + `neoforge/` + `fabric/`, armada con el mismo script y ajustada a las APIs de 1.21.4. NeoForge 21.4.161, Fabric API 0.119.4+1.21.4.
+
+**Probado.** Servidor dedicado sin cliente, `t_sp` y `t_frog` en los tres loaders: el osezno toma madre con leche, nace el cachorro de zorro y la zorra deja al husk muy herido, la osa se come el bacalao, el panda corta cañas, la rana sube. Sin errores en el log. Cliente probado (ver notas).
+
+**Notas.** Los mixins de modelos (poses) son de Minecraft vanilla y pasan a `common/` (`babyneeds.mixins.json`), que los tres loaders cargan. El bloque se construye con su id (`createGrazedDirt(ResourceKey)`, desde 1.21.2). En NeoForge 21.4 el color de la niebla es `Vector4f`. En Fabric, `dropFromLootTable` recibe `ServerLevel`. Probado también en el cliente de los tres loaders con capturas F2: poses, barro del chancho y agua turbia.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro
