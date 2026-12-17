@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-17)
 
 - Muddy pigs now wear real mud: wet splotches with a little relief, caked on the legs, belly and
   snout and only splashed on the back, drawn for each pig variant and for piglets.
