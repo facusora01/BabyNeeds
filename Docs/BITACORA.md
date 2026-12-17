@@ -3,6 +3,38 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: escarbado de toro y galería de Modrinth
+
+**Qué.**
+- **Escarbado.** Facu notó que la vaca escarbaba del medio hacia adelante, como tirando tierra
+  adelante. Ahora arrastra la pezuña desde abajo de ella hacia atrás, apoyada en el suelo, y la
+  vuelve adelante levantada, como un toro. `PawStroke` se rehízo (arrastre suave en la primera
+  mitad, vuelta en el aire con el ángulo sostenido en los extremos para que no patine); la tierra
+  de `RamGoal.paw()` ahora sale hacia atrás. Claves de config renombradas: `pawLift` pasa a
+  `pawRaise` (default 2.5) y `pawScrape` a `pawDrag` (default 0.55).
+- **Galería de Modrinth.** `MuddyPig.jpeg` es la imagen principal y va arriba en la descripción.
+  Se subieron también `Embestida.gif` (animación 2D pixel art: Steve golpea al ternero, la madre
+  escarba, embiste y lo hace volar; hecha con la skill Codixel), `SowLitter.png` (chancha echada
+  amamantando cuatro lechones, momento real) y `CalfNursing.png` (ternero al lado de la ubre).
+- **Escenas de captura** en `tools/bntest`: `s_ref`/`s_paw` (fondo verde para escarbar),
+  `s_nurse`, `s_pen` (corrales con pasto, flores y árboles en 280..330), `s_calf`, `s_calf2`,
+  `s_calf3`.
+
+**Decidió Facu.** Estilo de la animación: chibi pixel art tipo arte del Mob Vote, vaca basada en
+la moobloom recoloreada a marrón, Steve con cabeza de cubo y su propia cara (sin mechones).
+
+**Ojo.** `CalfNursing.png` está armada: el ternero mamó de verdad, pero a un ángulo malo, así que
+para la foto se lo congeló (NoAI) y se lo puso junto a la ubre. Si Facu prefiere solo momentos
+reales, se saca de la galería. Para que la chancha pariera camada al primer intento se puso
+`pig.dryLitterChance = 1.0` en `run/config`, ya revertido.
+
+**Probado.** `./gradlew test` pasa (123 tests). En el juego, con ráfagas de capturas: la pezuña
+arrastra hacia atrás apoyada y vuelve levantada. El cliente se cayó una vez con 0xC0000409
+(crash nativo, sin rastro del mod en el log).
+
+**Por dónde seguir.** Mergear el PR de esta rama. Después, #12: CurseForge (Facu crea el proyecto
+y pasa el ID) y subir ahí las mismas capturas.
+
 ## 2026-12-15: captura del chancho embarrado
 
 **Qué.** Facu sumó `Docs/capturas/MuddyPig.jpeg` para subirla a la galería de Modrinth y

@@ -47,6 +47,12 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### Escarbado de toro y galería (1.20.1, 2026-12-17)
+- La vaca escarba hacia atrás: arrastra la pezuña apoyada y la vuelve levantada; la tierra sale
+  hacia atrás. Config `pawRaise` y `pawDrag` (antes `pawLift` y `pawScrape`).
+- Galería de Modrinth: chancho embarrado como principal (y en la descripción), GIF de la
+  embestida, chancha con lechones y ternero mamando.
+
 ### Miedo de la cabra y el camello (#9, 1.20.1, 2026-12-15)
 - La cabra y el camello piensan con brain vanilla, no con goals, así que el miedo se escribe en sus
   memorias. Un testigo recibe `HURT_BY` con el golpe y su `AnimalPanic` lo hace huir; mientras dure

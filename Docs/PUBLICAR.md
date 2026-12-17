@@ -36,8 +36,10 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
 - Capturas sugeridas: ternero mamando, chancha echada con lechones, vaca y oveja echadas de
   costado, corral pastoreado hasta la tierra, chancho en el barro.
 - Capturas listas en `Docs/capturas/` para la galería: `cabra-echada.png` y `cabra-parada.png` (ya
-  subidas a Modrinth con la 0.1.0) y `MuddyPig.jpeg` (chancho embarrado sentado, con las pisadas
-  que deja al salir del revolcadero; falta subirla).
+  subidas a Modrinth con la 0.1.0), `MuddyPig.jpeg` (imagen principal en Modrinth y arriba en la
+  descripción), `Embestida.gif` (animación 2D de la embestida), `SowLitter.png` (chancha con
+  lechones) y `CalfNursing.png` (ternero mamando, posado). Todas subidas a Modrinth el
+  2026-12-17; en CurseForge faltan todas, hasta que exista el proyecto.
 
 ## Descripción (pegar tal cual, Markdown)
 
