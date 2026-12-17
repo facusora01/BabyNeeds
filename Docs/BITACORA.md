@@ -3,6 +3,19 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: Forge 1.20.1 en NeoForge 1.20.1 (N1)
+
+**Qué.** Facu dio permiso para bajar y ejecutar el instalador oficial de NeoForge 1.20.1
+(47.1.106). Servidor en la carpeta temporal con el jar de la 0.2.0 tal cual. Con Java 25 no arranca
+("Unsupported class file major version 69"): se usó la JDK 17 que Gradle ya tenía en
+`~/.gradle/jdks`. El supervisor recomendó la estructura multi-loader (anotada en Fase 4).
+
+**Probado.** Solo servidor, sin ventana (Facu está usando la computadora): carga limpio, `t_sp` y
+`t_frog` igual que en Forge. No se probó el cliente de NeoForge.
+
+**Por dónde seguir.** Facu confirma la estructura (N2) y las versiones (N3). El cliente NeoForge
+1.20.1 se prueba cuando Facu pueda prestar la pantalla.
+
 ## 2026-12-17: 0.2.0 publicada
 
 **Qué.** PRs #85 a #95 mergeados (versión 0.2.0 en las 11 ramas), tags `v0.2.0+<versión>`

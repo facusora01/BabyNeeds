@@ -40,7 +40,7 @@ etapas. `PastureData`/`WallowData` y el id `babyneeds:grazed_dirt` se conservan 
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| N1 | baja | Probar el jar de Forge 1.20.1 en NeoForge 1.20.1 | Si carga y anda (poses, red, config), esa versión no necesita port. |
+| N1 | alta | Probar el jar de Forge 1.20.1 en NeoForge 1.20.1 | Servidor: hecho (2026-12-17), anda igual que en Forge (ver Hecho). Falta el cliente (poses, capa de barro, agua turbia, red) y, si anda, marcar los archivos 0.2.0+1.20.1 con el loader `neoforge` en Modrinth y CurseForge. |
 | N2 | baja | Elegir la estructura multi-loader | MultiLoader-Template o Architectury: el código pasa a `common` + un módulo por loader. Comparar cuál sigue mantenido. Pasar por el `supervisor` antes de decidir: es difícil de revertir. |
 | N3 | baja | Decidir en qué versiones va NeoForge | Facu. Propuesta: 1.21.1 (la de los modpacks) y la última, y sumar otras si alguien las pide. Separar las 11 ramas en `common` es mucho trabajo para versiones que nadie usa en NeoForge. |
 | N4 | baja | Separar `common` y armar el módulo NeoForge, por versión elegida | Red, config, eventos y `getPersistentData` cambian de API entre Forge y NeoForge. Mundo guardado con Forge tiene que abrir en NeoForge sin perder crías, etapas ni pasto comido. |
@@ -60,6 +60,14 @@ se vio y qué no. Cada versión nueva tiene que abrir un mundo guardado con la a
 crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### El jar de Forge 1.20.1 en servidor NeoForge 1.20.1 (N1, 2026-12-17)
+- Servidor NeoForge 47.1.106 (con Java 17) en la carpeta temporal, sin ventana, con
+  `babyneeds-0.2.0+1.20.1.jar` tal cual: carga sin errores ni excepciones, registra el datapack del
+  mod, crea `babyneeds-common.toml` y los comandos andan. `t_sp` y `t_frog` dieron lo mismo que en
+  Forge (osezno con madre y leche, la zorra defiende, la osa come el bacalao, el panda corta caña sin
+  tocar la base, la rana sin slimes pasa de 20 a 41.9). NeoForge 1.20.1 sigue guardando en
+  `ForgeData`, así que un mundo de Forge abre igual.
 
 ### Release 0.2.0 (2026-12-17)
 - `mod_version=0.2.0` y changelog con fecha en las 11 ramas (PRs #85 a #95); jar de cada una con
