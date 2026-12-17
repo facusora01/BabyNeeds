@@ -15,6 +15,16 @@
 - Hitting a goat or a camel now scares its herd, as it already did for the other animals. The
   others run off with it, and none of them come for the food in your hand for a minute.
 
+- A cow about to charge now paws like a bull: the hoof drags from under her backwards through the
+  dirt, then comes forward lifted, and the dirt flies out behind her. The config keys
+  `animation.pawLift` and `animation.pawScrape` are now `animation.pawRaise` (how high the hoof
+  lifts on the way forward, in model units) and `animation.pawDrag` (how far back it drags).
+- Foxes, pandas, polar bears and frogs join the nursery. Fox kits, panda cubs and polar bear cubs
+  nurse, and their mothers defend them. Foxes and polar bears hunt; polar bears eat fish from your
+  hand or off the ground. Pandas eat bamboo off the ground and break stalks, leaving the bottom to
+  grow back. A polar bear cub that comes with the world is given to the nearest she-bear. Frogs get
+  hungry and catch bugs off the ground with their tongue, besides the small slimes and magma cubes
+  they hunt and slimeballs from your hand.
 
 ## 0.1.1 (2026-12-08)
 
