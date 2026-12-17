@@ -5,8 +5,8 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **Fase 1, especies nuevas en 1.20.1.** Escarbado de toro mergeado (PR #72). Próximo paso:
-  decidir con Facu qué especie va primero y cómo se comporta (tabla de la Fase 1).
+- **Fase 1, especies nuevas en 1.20.1.** Zorro, panda, oso polar y rana hechos y probados (PR de
+  `feat/especies-1.20.1`). Si no hay más features para esta versión, sigue la Fase 2.
 
 ## Pendiente
 
@@ -31,13 +31,13 @@ Tercera tanda de especies: rana, zorro, oso panda, oso polar y abejas, que hoy c
 vanilla. El loro queda afuera: no se cruza. Cada especie se hace en 1.20.1 y se prueba con
 `tools/bntest`. Si surge otra feature para esta versión, va acá.
 
-| # | Prioridad | Tarea | Qué hay que decidir antes (Facu) |
+Decisiones de Facu (2026-12-17): la zorra defiende al cachorro; al osezno se le asigna madre al
+generarse; el panda come bambú del piso y de la caña, el cachorro mama y la madre defiende; la rana
+entra solo adulta y las abejas quedan afuera. Todo hecho (ver Hecho).
+
+| # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| E1 | alta | Zorro | Qué come (bayas, presas: `onPreyKilled` como lobo y gato), si mama, si la zorra defiende o huye, si se echa (vanilla ya tiene zorro durmiendo y sentado). |
-| E2 | alta | Oso panda | Come bambú (vanilla ya lo agarra del piso). Si el cachorro mama; si la madre defiende (el panda agresivo de vanilla ya ataca). |
-| E3 | alta | Oso polar | Come pescado (cazar como el ajolote). La osa ya defiende al cachorro en vanilla: ver si se deja su goal o se usa el del mod. |
-| E4 | alta | Rana | El renacuajo es otra entidad (`Tadpole`) que vanilla convierte en rana: decidir si las etapas son renacuajo, rana chica y adulta, y qué come el renacuajo en el agua. |
-| E5 | alta | Abejas | No maman ni pastan: la cría crece en la colmena con néctar. Decidir si tiene sentido sumarlas o si quedan afuera como el loro. |
+| E6 | alta | Otra feature para la 0.2.0, si Facu quiere | Si no hay, cerrar la Fase 1. |
 
 ### Fase 2: portar todo a las otras 10 ramas (media)
 
@@ -87,6 +87,24 @@ se vio y qué no. Cada versión nueva tiene que abrir un mundo guardado con la a
 crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Zorro, panda, oso polar y rana (1.20.1, 2026-12-17)
+- Entran al sistema (`Species.FOX`, `PANDA`, `POLAR_BEAR`, `FROG`). Zorro, oso polar y rana cazan
+  (`Diet.HUNTER`); el panda come bambú (`Diet.BAMBOO`): lo del piso con `ScavengeGoal` y corta una
+  caña con `BambooGoal`, que se come el segmento que muerde (nunca la base) y el resto cae como ítem.
+- El oso polar come pescado (`AnimalState.eats`: vanilla no le da comida, porque no se cruza). Al
+  osezno que viene con el mundo se le asigna la osa más cercana a 16 bloques, sin sorteo
+  (`Motherhood.tickOrphan`), y a ella le baja la leche.
+- La madre que ya ataca con su propio goal vanilla (lobo, zorro, panda, oso polar; la llama escupe)
+  no recibe el `MeleeAttackGoal` del mod. Antes era una lista de especies; ahora se detecta el goal.
+- La rana entra solo adulta: el renacuajo es un pez para el juego. Las abejas quedan afuera.
+- Probado en servidor dedicado (`tools/bntest`, `t_sp`): el osezno toma a la osa como madre y ella
+  tiene leche; nace un cachorro de zorro con madre y la zorra deja al husk que lo golpeó en 2.7 de
+  20; la osa con hambre se come el bacalao del piso; el panda pasa de 30 a 70 de nutrición cortando
+  dos cañas, las bases quedan y el bambú cae; la rana se come dos slimes y un magma cube (27.8 a
+  41.4). Sin cliente: el render no cambia.
+- Límite: la rana lejos de un pantano o un slime chunk no encuentra qué cazar y pasa hambre si no le
+  dan slimeballs.
 
 ### Ports de Forge, P1 a P6 (2026-12-08 a 2026-12-15)
 - Forge 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y 26.3, cada uno en

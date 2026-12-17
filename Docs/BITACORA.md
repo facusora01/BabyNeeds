@@ -3,6 +3,21 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: zorro, panda, oso polar y rana
+
+**Qué.** Arranca la Fase 1. Facu eligió cómo entra cada especie: la zorra defiende al cachorro,
+al osezno se le asigna madre al generarse (vanilla no cruza osos polares), el panda come bambú del
+piso y de la caña, y la rana entra solo adulta. Las abejas quedan afuera. Detalle en PLAN.md, Hecho.
+
+**Probado.** Servidor dedicado con `world-1201` (el `world-server` lo guardó una versión más nueva
+y 1.20.1 ya no lo abre) y `/function bntest:t_sp`; los resultados se leyeron por RCON, porque sin
+jugadores conectados `tellraw` no queda en el log. Todo pasó: ver Hecho. La rana saltaba las paredes
+de vidrio de 3 y salía del corral: el corral ahora tiene techo. La rana tarda un par de minutos en
+ir por el slime. No se probó con cliente (no hay cambios de render), ni darle comida de la mano.
+
+**Por dónde seguir.** Si Facu no quiere otra feature en la 0.2.0, Fase 2: portar todo a las 10
+ramas.
+
 ## 2026-12-17: plan por fases hasta NeoForge y Fabric
 
 **Qué.** El plan tenía los ports P1 a P6 todavía en Pendiente, aunque las 11 ramas de Forge ya
