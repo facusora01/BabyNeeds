@@ -3,6 +3,22 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: galería de CurseForge
+
+**Qué.** Facu notó que en CurseForge la galería estaba vacía y la descripción no tenía la foto del
+chancho embarrado, como sí la tiene Modrinth. El proyecto ya existía (ID `1862386`, con los jars
+0.1.1), así que el #12 se cierra. Desde la web de autores se subieron las seis capturas de
+`Docs/capturas/`, el chancho embarrado quedó como destacada y se insertó arriba en la descripción.
+CurseForge rechaza imágenes de más de 2 MB: `Embestida.gif` (3.7 MB) se re-codificó con Pillow a
+1 MB, con los mismos 210 cuadros, 800x448 y paleta completa (cuadro 1 idéntico al original), y
+reemplaza al anterior en el repo.
+
+**Probado.** La página pública muestra la galería con las seis imágenes y el chancho embarrado
+arriba en la descripción.
+
+**Por dónde seguir.** Mergear el PR #72. Si Modrinth tiene el GIF viejo de 3.7 MB, no hace falta
+cambiarlo.
+
 ## 2026-12-17: escarbado de toro y galería de Modrinth
 
 **Qué.**
@@ -33,7 +49,7 @@ arrastra hacia atrás apoyada y vuelve levantada. El cliente se cayó una vez co
 (crash nativo, sin rastro del mod en el log).
 
 **Por dónde seguir.** Mergear el PR de esta rama. Después, #12: CurseForge (Facu crea el proyecto
-y pasa el ID) y subir ahí las mismas capturas.
+y pasa el ID) y subir ahí las mismas capturas (hecho, ver la entrada de arriba).
 
 ## 2026-12-15: captura del chancho embarrado
 

@@ -20,8 +20,11 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
 - Modrinth: proyecto `babyneeds`, ID `nmT4jpB9`. Versión nueva: `POST /v2/version` multipart con
   `data` (JSON con `project_id`, `game_versions`, `loaders`, `file_parts`) y el jar. El entorno
   (`client_and_server`) va por `PATCH /v3/version/<id>`, la v2 no lo tiene.
-- CurseForge: `POST https://minecraft.curseforge.com/api/projects/<id>/upload-file` con
-  `X-Api-Token`. El proyecto se crea a mano en la web.
+- CurseForge: proyecto `babyneeds`, ID `1862386`. Versión nueva:
+  `POST https://minecraft.curseforge.com/api/projects/1862386/upload-file` con `X-Api-Token`.
+- Galería y descripción de CurseForge: solo por la web (authors.curseforge.com, pestañas Media y
+  Description). Imágenes de hasta 2 MB cada una; la estrella marca las destacadas, que se ven bajo
+  la descripción. La descripción guardada está en modo WYSIWYG.
 
 ## Datos del proyecto
 
@@ -38,13 +41,15 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
 - Capturas listas en `Docs/capturas/` para la galería: `cabra-echada.png` y `cabra-parada.png` (ya
   subidas a Modrinth con la 0.1.0), `MuddyPig.jpeg` (imagen principal en Modrinth y arriba en la
   descripción), `Embestida.gif` (animación 2D de la embestida), `SowLitter.png` (chancha con
-  lechones) y `CalfNursing.png` (ternero mamando, posado). Todas subidas a Modrinth el
-  2026-12-17; en CurseForge faltan todas, hasta que exista el proyecto.
+  lechones) y `CalfNursing.png` (ternero mamando, posado). Todas subidas a Modrinth y a
+  CurseForge el 2026-12-17. En las dos, `MuddyPig.jpeg` va arriba en la descripción.
 
 ## Descripción (pegar tal cual, Markdown)
 
 ```markdown
 # BabyNeeds
+
+![A pig caked in mud after a wallow, leaving muddy footprints](<URL de MuddyPig en cada sitio>)
 
 In vanilla, a baby animal turns into an adult on a timer, whether or not it ever eats.
 BabyNeeds replaces that with a food chain:

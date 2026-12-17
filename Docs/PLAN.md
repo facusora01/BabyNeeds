@@ -13,7 +13,6 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 12 | alta | Publicar la 0.1.0 en CurseForge | En Modrinth ya está (2026-12-08, en revisión). CurseForge no deja crear proyectos por API: Facu crea el proyecto BabyNeeds en la web y pasa su ID; después se sube el jar con `CURSEFORGE_TOKEN`. Ojo: `CF_PROJECT_ID` del entorno es el de Mob Level, no usarlo. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 
 ### Ports a otras versiones y loaders
@@ -52,6 +51,9 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   hacia atrás. Config `pawRaise` y `pawDrag` (antes `pawLift` y `pawScrape`).
 - Galería de Modrinth: chancho embarrado como principal (y en la descripción), GIF de la
   embestida, chancha con lechones y ternero mamando.
+- Galería de CurseForge (#12, proyecto `1862386`): las mismas seis capturas, el chancho embarrado
+  como destacada y arriba en la descripción. `Embestida.gif` se re-codificó a 1 MB (CurseForge
+  acepta hasta 2 MB por imagen); mismos 210 cuadros y mismo tamaño.
 
 ### Miedo de la cabra y el camello (#9, 1.20.1, 2026-12-15)
 - La cabra y el camello piensan con brain vanilla, no con goals, así que el miedo se escribe en sus
