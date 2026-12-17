@@ -7,7 +7,7 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
 1. `CHANGELOG.md`: cambiar `(unreleased)` por la fecha. `mod_version` en `gradle.properties`.
 2. `./gradlew build` desde la rama de la versión, ya mergeado. El jar queda en `build/libs/babyneeds-<versión>.jar`.
 3. Crear el proyecto la primera vez (Modrinth y CurseForge, con la cuenta de Facu) con los datos de
-   abajo. Ícono: `Docs/icon.gif`.
+   abajo. Ícono: `Docs/images/icon.gif`.
 4. Subir el jar como versión **release**, Forge, Minecraft 1.20.1, lado servidor y cliente
    (requerido en los dos: el cliente dibuja las poses). Notas de la versión: la sección del
    changelog.
@@ -20,8 +20,11 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
 - Modrinth: proyecto `babyneeds`, ID `nmT4jpB9`. Versión nueva: `POST /v2/version` multipart con
   `data` (JSON con `project_id`, `game_versions`, `loaders`, `file_parts`) y el jar. El entorno
   (`client_and_server`) va por `PATCH /v3/version/<id>`, la v2 no lo tiene.
-- CurseForge: `POST https://minecraft.curseforge.com/api/projects/<id>/upload-file` con
-  `X-Api-Token`. El proyecto se crea a mano en la web.
+- CurseForge: proyecto `babyneeds`, ID `1862386`. Versión nueva:
+  `POST https://minecraft.curseforge.com/api/projects/1862386/upload-file` con `X-Api-Token`.
+- Galería y descripción de CurseForge: solo por la web (authors.curseforge.com, pestañas Media y
+  Description). Imágenes de hasta 2 MB cada una. El carrusel bajo la descripción muestra solo las
+  destacadas (con estrella), así que van todas destacadas. La descripción guardada está en modo WYSIWYG.
 
 ## Datos del proyecto
 
@@ -35,14 +38,25 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
 - Issues: <https://github.com/facusora01/BabyNeeds/issues>
 - Capturas sugeridas: ternero mamando, chancha echada con lechones, vaca y oveja echadas de
   costado, corral pastoreado hasta la tierra, chancho en el barro.
-- Capturas listas en `Docs/capturas/` para la galería: `cabra-echada.png` y `cabra-parada.png` (ya
-  subidas a Modrinth con la 0.1.0) y `MuddyPig.jpeg` (chancho embarrado sentado, con las pisadas
-  que deja al salir del revolcadero; falta subirla).
+- Galería (igual en Modrinth y CurseForge, en este orden; título y descripción de cada imagen):
+
+  | Archivo en `Docs/images/` | Título | Descripción |
+  |---|---|---|
+  | `MuddyPig.jpeg` (destacada, arriba en la descripción) | Muddy pig | A pig caked in mud after a wallow, leaving muddy footprints on the grass. |
+  | `RestingHerd.png` | A resting herd | Cows, sheep and goats lie down to rest, and calves stay close to their mothers. |
+  | `OvergrazedPasture.png` | Overgrazed pasture | Animals eat the grass for real. A crowded pen wears down to bare dirt, which grows back when it gets a rest. |
+  | `ProtectiveMother.gif` | Protective mother | Hit a calf and its mother paws the ground, then charges. |
+  | `SowLitter.png` | Sow and her litter | A sow lies on her side so her piglets can nurse. |
+  | `CalfNursing.png` | Calf nursing | A calf drinks from its mother until it is old enough to graze. |
+
+  `GoatLying.png` y `GoatStanding.png` (antes `cabra-echada.png` y `cabra-parada.png`) son capturas viejas que ya no van en la galería.
 
 ## Descripción (pegar tal cual, Markdown)
 
 ```markdown
 # BabyNeeds
+
+![A pig caked in mud after a wallow, leaving muddy footprints](<URL de MuddyPig en cada sitio>)
 
 In vanilla, a baby animal turns into an adult on a timer, whether or not it ever eats.
 BabyNeeds replaces that with a food chain:

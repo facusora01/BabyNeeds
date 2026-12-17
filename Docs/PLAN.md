@@ -13,7 +13,6 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 12 | alta | Publicar la 0.1.0 en CurseForge | En Modrinth ya está (2026-12-08, en revisión). CurseForge no deja crear proyectos por API: Facu crea el proyecto BabyNeeds en la web y pasa su ID; después se sube el jar con `CURSEFORGE_TOKEN`. Ojo: `CF_PROJECT_ID` del entorno es el de Mob Level, no usarlo. |
 | 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 
 ### Ports a otras versiones y loaders
@@ -46,6 +45,15 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Escarbado de toro y galería (1.20.1, 2026-12-17)
+- La vaca escarba hacia atrás: arrastra la pezuña apoyada y la vuelve levantada; la tierra sale
+  hacia atrás. Config `pawRaise` y `pawDrag` (antes `pawLift` y `pawScrape`).
+- Galería de Modrinth: chancho embarrado como principal (y en la descripción), GIF de la
+  embestida, chancha con lechones y ternero mamando.
+- Galería de CurseForge (#12, proyecto `1862386`): las mismas seis capturas, el chancho embarrado
+  como destacada y arriba en la descripción. `ProtectiveMother.gif` se re-codificó a 1 MB (CurseForge
+  acepta hasta 2 MB por imagen); mismos 210 cuadros y mismo tamaño.
 
 ### Miedo de la cabra y el camello (#9, 1.20.1, 2026-12-15)
 - La cabra y el camello piensan con brain vanilla, no con goals, así que el miedo se escribe en sus
@@ -111,10 +119,10 @@ Lo mismo que se hizo en 26.3 (ver más abajo), portado a 1.20.1:
 
 ### Pose echada e ícono
 - Cabra echada revisada en servidor dedicado (2026-12-08): baja, pliega las patas dentro del pelaje y
-  se inclina al costado, sin patas atravesando el piso. Capturas en `Docs/capturas/`.
+  se inclina al costado, sin patas atravesando el piso. Capturas en `Docs/images/`.
 - Vaca, oveja y cabra se echan de costado: delanteras plegadas, traseras hacia un lado, cuerpo
   inclinado 11°. El flanco se sortea por animal. La pose se arma con `tools/poses`.
-- Ícono: `Docs/icon.gif` (256 px, 40 frames, ~720 KB) para la página del mod, y `logo.png` como
+- Ícono: `Docs/images/icon.gif` (256 px, 40 frames, ~720 KB) para la página del mod, y `logo.png` como
   `logoFile` en `mods.toml`.
 
 ### Especies

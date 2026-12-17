@@ -3,6 +3,72 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: carpeta de imágenes en inglés
+
+**Qué.** Facu pidió juntar todas las imágenes en una carpeta con nombres en inglés. `Docs/capturas/`
+pasa a `Docs/images/`, y el ícono `Docs/icon.gif` también va ahí. Renombres: `Embestida.gif` a
+`ProtectiveMother.gif`, `cabra-echada.png` a `GoatLying.png` y `cabra-parada.png` a
+`GoatStanding.png`. Las entradas anteriores de esta bitácora quedan con los nombres viejos.
+
+**CurseForge.** Las seis imágenes de la galería quedaron destacadas (con estrella), porque el
+carrusel de abajo de la descripción solo muestra las destacadas. La página pública seguía mostrando
+solo tres por la caché de CurseForge.
+
+## 2026-12-17: galería de CurseForge
+
+**Qué.** Facu notó que en CurseForge la galería estaba vacía y la descripción no tenía la foto del
+chancho embarrado, como sí la tiene Modrinth. El proyecto ya existía (ID `1862386`, con los jars
+0.1.1), así que el #12 se cierra. Desde la web de autores se subieron las seis capturas de
+`Docs/capturas/`, el chancho embarrado quedó como destacada y se insertó arriba en la descripción.
+CurseForge rechaza imágenes de más de 2 MB: `Embestida.gif` (3.7 MB) se re-codificó con Pillow a
+1 MB, con los mismos 210 cuadros, 800x448 y paleta completa (cuadro 1 idéntico al original), y
+reemplaza al anterior en el repo.
+
+Después Facu sacó las dos de la cabra en CurseForge y les puso título a las otras. Faltaban dos
+que sí están en Modrinth, "A resting herd" y "Overgrazed pasture": se bajaron del CDN de Modrinth
+a `Docs/capturas/` (`RestingHerd.png`, `OvergrazedPasture.png`), se subieron a CurseForge y se les
+puso el título y la descripción de Modrinth. La tabla de la galería quedó en `PUBLICAR.md`.
+
+**Probado.** En la consola de autores las seis imágenes tienen el mismo título y la misma
+descripción que en Modrinth. La página pública tardaba en actualizarse (seguía mostrando la galería
+anterior, por caché). El orden de la galería en CurseForge no se tocó: las dos nuevas quedaron al
+final.
+
+**Por dónde seguir.** Mergear el PR #72. Si Modrinth tiene el GIF viejo de 3.7 MB, no hace falta
+cambiarlo.
+
+## 2026-12-17: escarbado de toro y galería de Modrinth
+
+**Qué.**
+- **Escarbado.** Facu notó que la vaca escarbaba del medio hacia adelante, como tirando tierra
+  adelante. Ahora arrastra la pezuña desde abajo de ella hacia atrás, apoyada en el suelo, y la
+  vuelve adelante levantada, como un toro. `PawStroke` se rehízo (arrastre suave en la primera
+  mitad, vuelta en el aire con el ángulo sostenido en los extremos para que no patine); la tierra
+  de `RamGoal.paw()` ahora sale hacia atrás. Claves de config renombradas: `pawLift` pasa a
+  `pawRaise` (default 2.5) y `pawScrape` a `pawDrag` (default 0.55).
+- **Galería de Modrinth.** `MuddyPig.jpeg` es la imagen principal y va arriba en la descripción.
+  Se subieron también `Embestida.gif` (animación 2D pixel art: Steve golpea al ternero, la madre
+  escarba, embiste y lo hace volar; hecha con la skill Codixel), `SowLitter.png` (chancha echada
+  amamantando cuatro lechones, momento real) y `CalfNursing.png` (ternero al lado de la ubre).
+- **Escenas de captura** en `tools/bntest`: `s_ref`/`s_paw` (fondo verde para escarbar),
+  `s_nurse`, `s_pen` (corrales con pasto, flores y árboles en 280..330), `s_calf`, `s_calf2`,
+  `s_calf3`.
+
+**Decidió Facu.** Estilo de la animación: chibi pixel art tipo arte del Mob Vote, vaca basada en
+la moobloom recoloreada a marrón, Steve con cabeza de cubo y su propia cara (sin mechones).
+
+**Ojo.** `CalfNursing.png` está armada: el ternero mamó de verdad, pero a un ángulo malo, así que
+para la foto se lo congeló (NoAI) y se lo puso junto a la ubre. Si Facu prefiere solo momentos
+reales, se saca de la galería. Para que la chancha pariera camada al primer intento se puso
+`pig.dryLitterChance = 1.0` en `run/config`, ya revertido.
+
+**Probado.** `./gradlew test` pasa (123 tests). En el juego, con ráfagas de capturas: la pezuña
+arrastra hacia atrás apoyada y vuelve levantada. El cliente se cayó una vez con 0xC0000409
+(crash nativo, sin rastro del mod en el log).
+
+**Por dónde seguir.** Mergear el PR de esta rama. Después, #12: CurseForge (Facu crea el proyecto
+y pasa el ID) y subir ahí las mismas capturas (hecho, ver la entrada de arriba).
+
 ## 2026-12-15: captura del chancho embarrado
 
 **Qué.** Facu sumó `Docs/capturas/MuddyPig.jpeg` para subirla a la galería de Modrinth y

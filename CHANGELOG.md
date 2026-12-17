@@ -14,6 +14,10 @@
   away after about fifteen seconds.
 - Hitting a goat or a camel now scares its herd, as it already did for the other animals. The
   others run off with it, and none of them come for the food in your hand for a minute.
+- A cow about to charge now paws like a bull: the hoof drags from under her backwards through the
+  dirt, then comes forward lifted, and the dirt flies out behind her. The config keys
+  `animation.pawLift` and `animation.pawScrape` are now `animation.pawRaise` (how high the hoof
+  lifts on the way forward, in model units) and `animation.pawDrag` (how far back it drags).
 
 ## 0.1.0 (2026-12-08)
 
