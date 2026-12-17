@@ -9,7 +9,8 @@ Datapack para probar el mod en un mundo llano. Copiar esta carpeta a
   `t_wolf` (el lobo ataca a quien lastimó al dueño), `t_hen` (gallina cruzada que se pone clueca),
   `t_camel` (camello con hambre y solo cactus), `t_axo_breed` y después `t_axo` (cría de ajolote
   siguiendo a la madre), `t_herd` (manada que huye y le teme a la comida), `t_hand` más clic derecho
-  con trigo y `t_hand_r` (comer de la mano).
+  con trigo y `t_hand_r` (comer de la mano), `t_frog` (rana sin slimes que come bichos del piso), `s_frog` (escena para ver la lengua con cliente), `t_sp` (zorro, panda, oso polar y rana; el resultado se lee por
+  RCON con `data get entity`, porque sin jugadores `tellraw` no se ve).
 - Visuales: `v_stage` arma una fila de animales quietos sobre pasto y otra sobre vidrio; `v_bed` y
   `v_stand` los echan y los paran. `v_wallow` revuelca al chancho del corral 3.
 
