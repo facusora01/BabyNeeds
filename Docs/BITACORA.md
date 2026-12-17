@@ -17,7 +17,12 @@ Fabric.
 que NeoForge y Fabric arranquen solo en 1.21.1 y la última versión (N3); lo que hay que decidir de
 cada especie antes de hacerla (tabla de la Fase 2).
 
-**Por dónde seguir.** Mergear el PR #72 y portar el escarbado (R2).
+**Cambio de Facu (mismo día).** Se mergeó el #72, pero el escarbado no se porta todavía: primero
+todas las features nuevas en 1.20.1 (las especies), después un solo port con todo a las 10 ramas y
+recién ahí la 0.2.0. Las especies entran en la 0.2.0; ya no hay 0.3.0. El plan quedó en cinco
+fases: features, port, release, NeoForge, Fabric.
+
+**Por dónde seguir.** Fase 1: elegir la primera especie y resolver sus preguntas.
 
 ## 2026-12-17: carpeta de imágenes en inglés
 

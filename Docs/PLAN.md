@@ -5,12 +5,14 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **Fase 1, release 0.2.0.** Próximo paso: mergear el PR #72.
+- **Fase 1, especies nuevas en 1.20.1.** Escarbado de toro mergeado (PR #72). Próximo paso:
+  decidir con Facu qué especie va primero y cómo se comporta (tabla de la Fase 1).
 
 ## Pendiente
 
-Orden decidido por Facu (2026-12-17): primero sacar todo lo pendiente (release 0.2.0 y la tercera
-tanda de especies, cada cosa portada a las 11 ramas de Forge) y recién después NeoForge y Fabric.
+Orden decidido por Facu (2026-12-17): primero todas las features nuevas en 1.20.1, después
+portar todo junto a las otras 10 ramas de una sola vez, publicar, y recién ahí NeoForge y Fabric.
+No se porta feature por feature: cada port cuesta 10 PRs, así que se hace uno solo con todo.
 Las fases van en orden: no se empieza una hasta cerrar la anterior.
 
 Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
@@ -23,38 +25,45 @@ cambio se hace primero en 1.20.1 y se lleva a cada versión con una rama tempora
 Las 11 ramas: 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y
 26.3.
 
-### Fase 1: release 0.2.0 (alta)
+### Fase 1: features nuevas en 1.20.1 (alta)
 
-Lo que ya está hecho y sin publicar (`CHANGELOG.md`, sección Unreleased): barro del chancho
-(manchas, revolcón rodando, pisadas, nadar en agua honda), miedo de manada de cabra y camello, y
-escarbado de toro de la vaca. Va como 0.2.0 porque trae features nuevas. La tercera tanda de
-especies no entra: es la 0.3.0 (Fase 2), así no se demora lo que ya está listo.
-
-| # | Prioridad | Tarea | Notas |
-|---|---|---|---|
-| R1 | alta | Mergear el PR #72 (escarbado de toro y galería) | Lo mergea Facu. |
-| R2 | alta | Portar el escarbado a las otras 10 ramas | Cambia `PawStroke`, `PosedCowModel`, `RamGoal`, `Config` (claves `pawRaise` y `pawDrag`) y `PawStrokeTest`. Desde 1.21.4 el modelo lee de `EntityRenderState`, y desde 1.21.5 la vaca tiene variantes con modelo propio: el escarbado tiene que verse en todas. En cada rama `./gradlew build`; en el juego al menos 1.20.1, 1.21.1 y 26.3, como con el miedo de manada. |
-| R3 | alta | Preparar la 0.2.0 en las 11 ramas | `mod_version=0.2.0` en `gradle.properties`, fecha en el changelog, `./gradlew build` y juntar los 11 jars. Pasos en [PUBLICAR.md](PUBLICAR.md). |
-| R4 | alta | Publicar la 0.2.0 | Los 11 jars en Modrinth y CurseForge, como la 0.1.x. Tag `v0.2.0` (y `v0.2.0+<versión>` en las otras ramas, como `v0.1.0+1.21.1`). |
-
-### Fase 2: tercera tanda de especies, release 0.3.0 (media)
-
-Rana, zorro, oso panda, oso polar y abejas, que hoy crecen como en vanilla. El loro queda afuera:
-no se cruza. Cada especie se hace en 1.20.1, se prueba con `tools/bntest` y se porta a las 10
-ramas antes de pasar a la siguiente, así ninguna rama queda atrás.
+Tercera tanda de especies: rana, zorro, oso panda, oso polar y abejas, que hoy crecen como en
+vanilla. El loro queda afuera: no se cruza. Cada especie se hace en 1.20.1 y se prueba con
+`tools/bntest`. Si surge otra feature para esta versión, va acá.
 
 | # | Prioridad | Tarea | Qué hay que decidir antes (Facu) |
 |---|---|---|---|
-| E1 | media | Zorro | Qué come (bayas, presas: `onPreyKilled` como lobo y gato), si mama, si la zorra defiende o huye, si se echa (vanilla ya tiene zorro durmiendo y sentado). |
-| E2 | media | Oso panda | Come bambú (vanilla ya lo agarra del piso). Si el cachorro mama; si la madre defiende (el panda agresivo de vanilla ya ataca). |
-| E3 | media | Oso polar | Come pescado (cazar como el ajolote). La osa ya defiende al cachorro en vanilla: ver si se deja su goal o se usa el del mod. |
-| E4 | media | Rana | El renacuajo es otra entidad (`Tadpole`) que vanilla convierte en rana: decidir si las etapas son renacuajo, rana chica y adulta, y qué come el renacuajo en el agua. |
-| E5 | media | Abejas | No maman ni pastan: la cría crece en la colmena con néctar. Decidir si tiene sentido sumarlas o si quedan afuera como el loro. |
-| E6 | media | Publicar la 0.3.0 | Igual que R3 y R4. |
+| E1 | alta | Zorro | Qué come (bayas, presas: `onPreyKilled` como lobo y gato), si mama, si la zorra defiende o huye, si se echa (vanilla ya tiene zorro durmiendo y sentado). |
+| E2 | alta | Oso panda | Come bambú (vanilla ya lo agarra del piso). Si el cachorro mama; si la madre defiende (el panda agresivo de vanilla ya ataca). |
+| E3 | alta | Oso polar | Come pescado (cazar como el ajolote). La osa ya defiende al cachorro en vanilla: ver si se deja su goal o se usa el del mod. |
+| E4 | alta | Rana | El renacuajo es otra entidad (`Tadpole`) que vanilla convierte en rana: decidir si las etapas son renacuajo, rana chica y adulta, y qué come el renacuajo en el agua. |
+| E5 | alta | Abejas | No maman ni pastan: la cría crece en la colmena con néctar. Decidir si tiene sentido sumarlas o si quedan afuera como el loro. |
 
-### Fase 3: NeoForge (baja)
+### Fase 2: portar todo a las otras 10 ramas (media)
 
-Recién con las Fases 1 y 2 cerradas en las 11 ramas. Notas en [PORTS.md](PORTS.md), P7.
+Un solo port por rama con todo lo que está en 1.20.1 y no en las demás: el escarbado de toro
+(PR #72: `PawStroke`, `PosedCowModel`, `RamGoal`, `Config` con las claves `pawRaise` y `pawDrag`,
+`PawStrokeTest`) y las especies de la Fase 1. Ojo: desde 1.21.4 el modelo lee de
+`EntityRenderState`, y desde 1.21.5 la vaca tiene variantes con modelo propio; el escarbado tiene
+que verse en todas.
+
+| # | Prioridad | Tarea | Notas |
+|---|---|---|---|
+| P9 | media | Portar a las 10 ramas, en orden (1.20.4, 1.20.6, ..., 26.3) | Cada rama sale de la anterior ya portada, de a un salto de API. En cada una `./gradlew build` y tests; en el juego al menos 1.20.1, 1.21.1 y 26.3. |
+
+### Fase 3: release 0.2.0 (media)
+
+Lo que hoy está en Unreleased (barro del chancho, miedo de manada de cabra y camello, escarbado)
+más las especies nuevas. Va como 0.2.0 porque trae features nuevas.
+
+| # | Prioridad | Tarea | Notas |
+|---|---|---|---|
+| R1 | media | Preparar la 0.2.0 en las 11 ramas | `mod_version=0.2.0` en `gradle.properties`, fecha en el changelog, `./gradlew build` y juntar los 11 jars. Pasos en [PUBLICAR.md](PUBLICAR.md). |
+| R2 | media | Publicar la 0.2.0 | Los 11 jars en Modrinth y CurseForge, como la 0.1.x. Tag `v0.2.0` (y `v0.2.0+<versión>` en las otras ramas, como `v0.1.0+1.21.1`). |
+
+### Fase 4: NeoForge (baja)
+
+Recién con la 0.2.0 publicada en las 11 ramas. Notas en [PORTS.md](PORTS.md), P7.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
@@ -64,9 +73,9 @@ Recién con las Fases 1 y 2 cerradas en las 11 ramas. Notas en [PORTS.md](PORTS.
 | N4 | baja | Separar `common` y armar el módulo NeoForge, por versión elegida | Red, config, eventos y `getPersistentData` cambian de API entre Forge y NeoForge. Mundo guardado con Forge tiene que abrir en NeoForge sin perder crías, etapas ni pasto comido. |
 | N5 | baja | Publicar NeoForge | Mismo proyecto en Modrinth y CurseForge, loader `neoforge`. |
 
-### Fase 4: Fabric (baja)
+### Fase 5: Fabric (baja)
 
-Sobre el mismo `common` de la Fase 3, en las mismas versiones. Notas en [PORTS.md](PORTS.md), P8.
+Sobre el mismo `common` de la Fase 4, en las mismas versiones. Notas en [PORTS.md](PORTS.md), P8.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
