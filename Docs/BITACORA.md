@@ -3,6 +3,14 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: multi-loader en 26.1.2
+
+**Qué.** Misma división que en 1.21.1 (PR #97): `common/` + `forge/` + `neoforge/` + `fabric/`, armada con el mismo script y ajustada a las APIs de 26.1.2. NeoForge 26.1.2.130, Fabric API 0.155.5+26.1.2.
+
+**Probado.** Servidor dedicado sin cliente, `t_sp` y `t_frog` en los tres loaders: el osezno toma madre con leche, nace el cachorro de zorro y la zorra deja al husk muy herido, la osa se come el bacalao, el panda corta cañas, la rana sube. Sin errores en el log. Cliente sin probar.
+
+**Notas.** Built from the 1.21.11 multi-loader tree plus this branch's own changes. Minecraft 26.1 ships unobfuscated: Java 25, Gradle 9.9.4 (run Gradle itself on JDK 25), Fabric Loom 1.19.7 without remapping (access widener in the `official` namespace, no refmap), ForgeGradle 7 without mappings, ModDevGradle 2.0.151. Water's tint now lives on the baked fluid model, so NeoForge and Fabric wrap it with a mixin on `FluidStateModelSet.bake`; NeoForge keeps the brown fog through its fluid type extension. `LegacyDataFiles` (moves pasture and wallow data to the 26.1 folders) is now common and runs on all three loaders. Fabric API names follow Mojang's (`ServerLevelEvents`, `clientboundPlay`, `END_LEVEL_TICK`, `LivingEntityRenderLayerRegistrationCallback`). Forge's `EntityInteract` is `EntityInteractSpecific`; NeoForge's block break event is `BreakBlockEvent`. **Tests incomplete:** Forge passed the server test and its client opened; the NeoForge and Fabric server and client tests were cut short and still need to run.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro

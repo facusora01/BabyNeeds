@@ -40,6 +40,11 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### Multi-loader en 26.1.2 (2026-12-17)
+
+- El código pasa a `common/` (compila contra vanilla con NeoForm) más `forge/`, `neoforge/` (NeoForge 26.1.2.130) y `fabric/` (Fabric API 0.155.5+26.1.2), igual que en 1.21.1. Probado en servidor dedicado con `t_sp` y `t_frog` en los tres loaders.
+- Built from the 1.21.11 multi-loader tree plus this branch's own changes. Minecraft 26.1 ships unobfuscated: Java 25, Gradle 9.9.4 (run Gradle itself on JDK 25), Fabric Loom 1.19.7 without remapping (access widener in the `official` namespace, no refmap), ForgeGradle 7 without mappings, ModDevGradle 2.0.151. Water's tint now lives on the baked fluid model, so NeoForge and Fabric wrap it with a mixin on `FluidStateModelSet.bake`; NeoForge keeps the brown fog through its fluid type extension. `LegacyDataFiles` (moves pasture and wallow data to the 26.1 folders) is now common and runs on all three loaders. Fabric API names follow Mojang's (`ServerLevelEvents`, `clientboundPlay`, `END_LEVEL_TICK`, `LivingEntityRenderLayerRegistrationCallback`). Forge's `EntityInteract` is `EntityInteractSpecific`; NeoForge's block break event is `BreakBlockEvent`. **Tests incomplete:** Forge passed the server test and its client opened; the NeoForge and Fabric server and client tests were cut short and still need to run.
+
 ### Escarbado de toro y tercera tanda de especies (26.1.2, 2026-12-17)
 - Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
   entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del
