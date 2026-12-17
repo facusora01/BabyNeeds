@@ -251,8 +251,17 @@ public class RamGoal extends Goal {
         Vec3 forward = Vec3.directionFromRotation(0.0f, animal.yBodyRot);
         Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
         Vec3 hoof = animal.position().add(forward.scale(0.45)).add(right.scale(0.25));
-        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground),
-                hoof.x, hoof.y + 0.05, hoof.z, 8, 0.12, 0.05, 0.12, 0.15);
+        // Thrown back and up behind the hoof, the way the drag throws it. A count of zero makes
+        // the three offsets the particle's velocity instead of a spread.
+        BlockParticleOption dirt = new BlockParticleOption(ParticleTypes.BLOCK, ground);
+        for (int i = 0; i < 8; i++) {
+            double back = 0.15 + animal.getRandom().nextDouble() * 0.15;
+            double side = (animal.getRandom().nextDouble() - 0.5) * 0.1;
+            server.sendParticles(dirt, hoof.x, hoof.y + 0.05, hoof.z, 0,
+                    -forward.x * back + right.x * side,
+                    0.12 + animal.getRandom().nextDouble() * 0.1,
+                    -forward.z * back + right.z * side, 1.0);
+        }
         SoundType sound = ground.getSoundType(server, below, animal);
         animal.playSound(sound.getHitSound(), sound.getVolume() * 0.8f, sound.getPitch() * 0.8f);
     }

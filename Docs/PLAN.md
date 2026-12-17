@@ -15,7 +15,6 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
 
-| 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 
 ### Ports a otras versiones y loaders
 
@@ -40,6 +39,12 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Escarbado de toro y tercera tanda de especies (26.3, 2026-12-17)
+- Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
+  entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del
+  osezno en `Motherhood.tickOrphan`). Detalle en el PLAN de 1.20.1.
+- Mismo parche que 1.21.4, con los imports nuevos de 1.21.11. En `tools/bntest`, las escenas de 1.20.1 usan los nombres de 26.x (`advance_time`, `spawn_mobs`, feature `grass`). Probado en servidor dedicado (`world-server`): osezno con madre y leche; cachorro de zorro y la zorra deja al husk en 2.7 de 20; la osa se come el bacalao; el panda pasa de 30 a 51 cortando una caña, con las bases intactas; la rana sin slimes pasa de 20 a 41.9 en 2 minutos. Ojo: desde 1.21.2 el servidor se pausa tras 60 s sin jugadores (`pause-when-empty-seconds`), así que las pruebas largas necesitan un cliente conectado. Con cliente: la vaca de `s_ref` escarba con la cabeza baja y la pata derecha arrastrando hacia atrás (render de 1.21.4 en adelante).
 
 ### Miedo de la cabra y el camello (#9, 1.20.1, 2026-12-15)
 - La cabra y el camello piensan con brain vanilla, no con goals, así que el miedo se escribe en sus

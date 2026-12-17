@@ -3,6 +3,11 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: escarbado de toro y especies nuevas en 26.3
+
+**Qué.** Port desde 1.20.1 del escarbado de toro (#72) y de zorro, panda, oso polar y rana (#74),
+con el mismo parche de código. Mismo parche que 1.21.4, con los imports nuevos de 1.21.11. En `tools/bntest`, las escenas de 1.20.1 usan los nombres de 26.x (`advance_time`, `spawn_mobs`, feature `grass`). Probado en servidor dedicado (`world-server`): osezno con madre y leche; cachorro de zorro y la zorra deja al husk en 2.7 de 20; la osa se come el bacalao; el panda pasa de 30 a 51 cortando una caña, con las bases intactas; la rana sin slimes pasa de 20 a 41.9 en 2 minutos. Ojo: desde 1.21.2 el servidor se pausa tras 60 s sin jugadores (`pause-when-empty-seconds`), así que las pruebas largas necesitan un cliente conectado. Con cliente: la vaca de `s_ref` escarba con la cabeza baja y la pata derecha arrastrando hacia atrás (render de 1.21.4 en adelante).
+
 ## 2026-12-15: ramas con el nombre de la versión
 
 **Qué.** Facu pidió que en GitHub queden solo las ramas de versión, con el nombre de la versión y

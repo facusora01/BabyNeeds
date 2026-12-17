@@ -61,7 +61,7 @@ public class PeckGoal extends BlockConsumingGoal {
         // eat but how rarely the eating works. A miss takes nothing out of the patch either - the
         // ground is only worn by food that actually left it.
         if (animal.getRandom().nextDouble() >= Config.PECK_SUCCESS_CHANCE.get()) {
-            server.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));
+            scratch(server, pos, state);
             return;
         }
 
@@ -75,10 +75,15 @@ public class PeckGoal extends BlockConsumingGoal {
                 Config.MAX_ROOTS_PER_BLOCK.get());
 
         // No stripTurf, and that omission is the point: the grass stays exactly where it was.
-        server.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));
+        scratch(server, pos, state);
 
         if (food > 0.0) {
             feed(food);
         }
+    }
+
+    /** The sound and the bits of the block a hen's scratching kicks up. */
+    protected void scratch(ServerLevel server, BlockPos pos, BlockState state) {
+        server.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));
     }
 }
