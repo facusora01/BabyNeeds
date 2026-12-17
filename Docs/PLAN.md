@@ -26,7 +26,17 @@ Las 11 ramas: 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1
 
 ### Fase 4: NeoForge (baja)
 
-La 0.2.0 ya está publicada en las 11 ramas. Notas en [PORTS.md](PORTS.md), P7.
+La 0.2.0 ya está publicada en las 11 ramas.
+
+Consejo del supervisor (2026-12-17), a confirmar por Facu: estructura tipo MultiLoader-Template
+(`common/ forge/ neoforge/ fabric/` dentro de cada rama elegida), sin Architectury API, porque solo
+15 de 71 clases tocan Forge (sobre todo `AnimalEvents`, `Config`, `ModMessages`, `ModBlocks`,
+`MurkyWaterRendering`). No hacer ramas por loader (serían 22 a 33). NeoForge y Fabric en 1.21.1 y
+26.3; 1.20.1 no se porta si el jar de Forge carga en NeoForge (N1). Primer PR: en 1.21.1, solo
+mover a `common` + `forge` sin cambiar nada (el jar de Forge tiene que salir igual). Riesgo de datos:
+Forge guarda el estado en `ForgeData.BabyNeeds`, NeoForge en `NeoForgeData` y Fabric no lo tiene;
+sin un mixin que copie `ForgeData.BabyNeeds` al cargar, un mundo pasado de Forge pierde crías y
+etapas. `PastureData`/`WallowData` y el id `babyneeds:grazed_dirt` se conservan si no cambian. Notas en [PORTS.md](PORTS.md), P7.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
