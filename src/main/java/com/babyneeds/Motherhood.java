@@ -37,6 +37,8 @@ public final class Motherhood {
 
     /** How close an orphan has to get before an adult decides about it. */
     private static final double ADOPTION_RANGE = 4.0;
+    /** How far a freshly spawned polar bear cub can be from its pack's she-bear. */
+    private static final double CUB_MOTHER_RANGE = 16.0;
 
     private Motherhood() {
     }
@@ -57,6 +59,14 @@ public final class Motherhood {
         // thing - it feeds itself - so a species without an udder never goes looking for a mother.
         if (!GrowthCalculator.acceptsMilk(AnimalState.stage(baby), AnimalState.speciesOf(baby))) return;
         if (AnimalState.findMother(baby) != null) return;
+
+        // Polar bears never breed in vanilla: a cub only ever comes with the world, next to the
+        // she-bear it spawned with, and nothing records her. It is hers, not a stranger's to refuse.
+        if (AnimalState.speciesOf(baby) == Species.POLAR_BEAR && AnimalState.mother(baby) == null) {
+            Animal she = findFoster(baby, CUB_MOTHER_RANGE);
+            if (she != null) adopt(baby, she);
+            return;
+        }
 
         int cooldown = AnimalState.adoptionCooldown(baby) - AnimalEvents.TICK_STEP;
         AnimalState.setAdoptionCooldown(baby, cooldown);
@@ -100,11 +110,15 @@ public final class Motherhood {
 
     /** The nearest grown animal of the same species that has not already turned this baby away. */
     private static Animal findFoster(Animal baby) {
+        return findFoster(baby, ADOPTION_RANGE);
+    }
+
+    private static Animal findFoster(Animal baby, double range) {
         Species species = AnimalState.speciesOf(baby);
         UUID rejectedBy = AnimalState.rejectedBy(baby);
 
         List<Animal> nearby = baby.level().getEntitiesOfClass(Animal.class,
-                baby.getBoundingBox().inflate(ADOPTION_RANGE),
+                baby.getBoundingBox().inflate(range),
                 other -> other != baby
                         && AnimalState.speciesOf(other) == species
                         && AnimalState.stage(other) == GrowthStage.ADULT
