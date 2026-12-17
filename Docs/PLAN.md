@@ -52,7 +52,7 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 - Galería de Modrinth: chancho embarrado como principal (y en la descripción), GIF de la
   embestida, chancha con lechones y ternero mamando.
 - Galería de CurseForge (#12, proyecto `1862386`): las mismas seis capturas, el chancho embarrado
-  como destacada y arriba en la descripción. `Embestida.gif` se re-codificó a 1 MB (CurseForge
+  como destacada y arriba en la descripción. `ProtectiveMother.gif` se re-codificó a 1 MB (CurseForge
   acepta hasta 2 MB por imagen); mismos 210 cuadros y mismo tamaño.
 
 ### Miedo de la cabra y el camello (#9, 1.20.1, 2026-12-15)
@@ -119,10 +119,10 @@ Lo mismo que se hizo en 26.3 (ver más abajo), portado a 1.20.1:
 
 ### Pose echada e ícono
 - Cabra echada revisada en servidor dedicado (2026-12-08): baja, pliega las patas dentro del pelaje y
-  se inclina al costado, sin patas atravesando el piso. Capturas en `Docs/capturas/`.
+  se inclina al costado, sin patas atravesando el piso. Capturas en `Docs/images/`.
 - Vaca, oveja y cabra se echan de costado: delanteras plegadas, traseras hacia un lado, cuerpo
   inclinado 11°. El flanco se sortea por animal. La pose se arma con `tools/poses`.
-- Ícono: `Docs/icon.gif` (256 px, 40 frames, ~720 KB) para la página del mod, y `logo.png` como
+- Ícono: `Docs/images/icon.gif` (256 px, 40 frames, ~720 KB) para la página del mod, y `logo.png` como
   `logoFile` en `mods.toml`.
 
 ### Especies

@@ -3,6 +3,17 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: carpeta de imágenes en inglés
+
+**Qué.** Facu pidió juntar todas las imágenes en una carpeta con nombres en inglés. `Docs/capturas/`
+pasa a `Docs/images/`, y el ícono `Docs/icon.gif` también va ahí. Renombres: `Embestida.gif` a
+`ProtectiveMother.gif`, `cabra-echada.png` a `GoatLying.png` y `cabra-parada.png` a
+`GoatStanding.png`. Las entradas anteriores de esta bitácora quedan con los nombres viejos.
+
+**CurseForge.** Las seis imágenes de la galería quedaron destacadas (con estrella), porque el
+carrusel de abajo de la descripción solo muestra las destacadas. La página pública seguía mostrando
+solo tres por la caché de CurseForge.
+
 ## 2026-12-17: galería de CurseForge
 
 **Qué.** Facu notó que en CurseForge la galería estaba vacía y la descripción no tenía la foto del
