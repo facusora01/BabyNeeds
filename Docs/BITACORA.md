@@ -3,6 +3,11 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: escarbado de toro y especies nuevas en 26.1.2
+
+**Qué.** Port desde 1.20.1 del escarbado de toro (#72) y de zorro, panda, oso polar y rana (#74),
+con el mismo parche de código. Mismo parche que 1.21.4 (escarbado en `ModelPoses.paw`); los imports de las especies nuevas van a sus paquetes (`animal.fox`, `animal.panda`, `animal.polarbear`), como en 1.21.11. Probado: `./gradlew build` (tests incluidos); en el juego no.
+
 ## 2026-12-15: ramas con el nombre de la versión
 
 **Qué.** Facu pidió que en GitHub queden solo las ramas de versión, con el nombre de la versión y
