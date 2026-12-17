@@ -28,6 +28,12 @@ public class BeddingTest {
         assertTrue(Species.COW.defends());
         assertTrue(Species.WOLF.defends());
         assertFalse(Species.CAT.defends());
+        // Third batch: the vixen, the panda and the she-bear stand their ground; a frog has no
+        // young to defend.
+        assertTrue(Species.FOX.defends());
+        assertTrue(Species.PANDA.defends());
+        assertTrue(Species.POLAR_BEAR.defends());
+        assertFalse(Species.FROG.defends());
     }
 
     @Test
@@ -40,6 +46,14 @@ public class BeddingTest {
         // Hatched, not born: on their own from day one.
         assertFalse(Species.AXOLOTL.lactates());
         assertTrue(Species.AXOLOTL.babyEatsSolids());
+        assertEquals(Species.Diet.HUNTER, Species.FOX.diet());
+        assertEquals(Species.Diet.HUNTER, Species.POLAR_BEAR.diet());
+        assertEquals(Species.Diet.HUNTER, Species.FROG.diet());
+        assertEquals(Species.Diet.BAMBOO, Species.PANDA.diet());
+        // Cubs nurse; a frog is only ever met grown.
+        assertTrue(Species.PANDA.lactates());
+        assertTrue(Species.POLAR_BEAR.lactates());
+        assertFalse(Species.FROG.lactates());
     }
 
     @Test
