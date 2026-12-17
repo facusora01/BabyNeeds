@@ -40,6 +40,11 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### Multi-loader en 1.21.5 (2026-12-17)
+
+- El código pasa a `common/` (compila contra vanilla con NeoForm) más `forge/`, `neoforge/` (NeoForge 21.5.101) y `fabric/` (Fabric API 0.128.2+1.21.5), igual que en 1.21.1. Probado en servidor dedicado con `t_sp` y `t_frog` en los tres loaders.
+- Fabric Loom 1.10.5 and Gradle 8.14.3 (FCAP 21.5 needs the newer Loom). Forge Config API Port 21.5 moves the registry to fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry. CompoundTag getters return Optional from 1.21.5, so the NeoForge and Fabric EntityMixin use getCompound/getCompoundOrEmpty.
+
 ### Escarbado de toro y tercera tanda de especies (1.21.5, 2026-12-17)
 - Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
   entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del
