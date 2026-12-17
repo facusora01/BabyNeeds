@@ -3,11 +3,11 @@
 kill @e[type=!player,x=280,y=-64,z=280,dx=50,dy=20,dz=50]
 fill 280 -60 280 330 -50 330 air
 fill 280 -61 280 330 -61 330 grass_block
-place feature minecraft:patch_grass 290 -60 290
-place feature minecraft:patch_grass 300 -60 296
-place feature minecraft:patch_grass 312 -60 292
-place feature minecraft:patch_grass 320 -60 300
-place feature minecraft:patch_grass 296 -60 310
+place feature minecraft:grass 290 -60 290
+place feature minecraft:grass 300 -60 296
+place feature minecraft:grass 312 -60 292
+place feature minecraft:grass 320 -60 300
+place feature minecraft:grass 296 -60 310
 place feature minecraft:flower_plain 304 -60 290
 place feature minecraft:flower_plain 316 -60 296
 place feature minecraft:oak 292 -60 286
