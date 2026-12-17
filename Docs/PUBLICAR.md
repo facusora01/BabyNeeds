@@ -38,11 +38,18 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
 - Issues: <https://github.com/facusora01/BabyNeeds/issues>
 - Capturas sugeridas: ternero mamando, chancha echada con lechones, vaca y oveja echadas de
   costado, corral pastoreado hasta la tierra, chancho en el barro.
-- Capturas listas en `Docs/capturas/` para la galería: `cabra-echada.png` y `cabra-parada.png` (ya
-  subidas a Modrinth con la 0.1.0), `MuddyPig.jpeg` (imagen principal en Modrinth y arriba en la
-  descripción), `Embestida.gif` (animación 2D de la embestida), `SowLitter.png` (chancha con
-  lechones) y `CalfNursing.png` (ternero mamando, posado). Todas subidas a Modrinth y a
-  CurseForge el 2026-12-17. En las dos, `MuddyPig.jpeg` va arriba en la descripción.
+- Galería (igual en Modrinth y CurseForge, en este orden; título y descripción de cada imagen):
+
+  | Archivo en `Docs/capturas/` | Título | Descripción |
+  |---|---|---|
+  | `MuddyPig.jpeg` (destacada, arriba en la descripción) | Muddy pig | A pig caked in mud after a wallow, leaving muddy footprints on the grass. |
+  | `RestingHerd.png` | A resting herd | Cows, sheep and goats lie down to rest, and calves stay close to their mothers. |
+  | `OvergrazedPasture.png` | Overgrazed pasture | Animals eat the grass for real. A crowded pen wears down to bare dirt, which grows back when it gets a rest. |
+  | `Embestida.gif` | Protective mother | Hit a calf and its mother paws the ground, then charges. |
+  | `SowLitter.png` | Sow and her litter | A sow lies on her side so her piglets can nurse. |
+  | `CalfNursing.png` | Calf nursing | A calf drinks from its mother until it is old enough to graze. |
+
+  `cabra-echada.png` y `cabra-parada.png` son capturas viejas que ya no van en la galería.
 
 ## Descripción (pegar tal cual, Markdown)
 

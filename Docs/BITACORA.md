@@ -13,8 +13,15 @@ CurseForge rechaza imágenes de más de 2 MB: `Embestida.gif` (3.7 MB) se re-cod
 1 MB, con los mismos 210 cuadros, 800x448 y paleta completa (cuadro 1 idéntico al original), y
 reemplaza al anterior en el repo.
 
-**Probado.** La página pública muestra la galería con las seis imágenes y el chancho embarrado
-arriba en la descripción.
+Después Facu sacó las dos de la cabra en CurseForge y les puso título a las otras. Faltaban dos
+que sí están en Modrinth, "A resting herd" y "Overgrazed pasture": se bajaron del CDN de Modrinth
+a `Docs/capturas/` (`RestingHerd.png`, `OvergrazedPasture.png`), se subieron a CurseForge y se les
+puso el título y la descripción de Modrinth. La tabla de la galería quedó en `PUBLICAR.md`.
+
+**Probado.** En la consola de autores las seis imágenes tienen el mismo título y la misma
+descripción que en Modrinth. La página pública tardaba en actualizarse (seguía mostrando la galería
+anterior, por caché). El orden de la galería en CurseForge no se tocó: las dos nuevas quedaron al
+final.
 
 **Por dónde seguir.** Mergear el PR #72. Si Modrinth tiene el GIF viejo de 3.7 MB, no hace falta
 cambiarlo.
