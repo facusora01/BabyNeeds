@@ -3,6 +3,27 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: port del escarbado y las especies a las 10 ramas
+
+**Qué.** Un solo parche de código (el diff de `src` y `tools` desde antes del #72 hasta el #74),
+aplicado con `git apply -3` en cada rama, con los docs de cada rama al día. PRs #75 a #84.
+- Desde 1.20.6, conflictos solo donde la rama usa `DataComponents.FOOD`: se tomó lo de la rama
+  con `AnimalState.eats` en vez de `isFood`.
+- Desde 1.21.1, las funciones de `tools/bntest` van en `function/` y el ítem usa `count`.
+- Desde 1.21.4 no hay `PosedCowModel`: el escarbado va en `ModelPoses.paw`, y el pivote de la pata
+  lo repone el `resetPose` del modelo en cada cuadro.
+- Desde 1.21.11, zorro, panda, oso polar y rana están en paquetes propios (`animal.fox`, ...), y
+  las gamerules tienen nombres nuevos (`advance_time`, `spawn_mobs`); en 26.x la feature de pasto
+  es `grass`. Las escenas de 1.20.1 que se portaron se ajustaron.
+
+**Probado.** `./gradlew build` con tests en las 10 ramas. En el juego (servidor dedicado, `t_sp` y
+`t_frog`): 1.21.1 y 26.3, todo como en 1.20.1. En 26.3, con cliente, la vaca escarba con la cabeza
+baja y la pata arrastrando hacia atrás. Ojo: desde 1.21.2 el servidor se pausa a los 60 s sin
+jugadores (`pause-when-empty-seconds`); la primera prueba de la rana en 26.3 salió congelada por
+eso, y se repitió con el cliente conectado. En 1.21.11 la feature de pasto de `s_pen` no se probó.
+
+**Por dónde seguir.** Facu mergea #73, #74 y #75 a #84. Después, Fase 3: la 0.2.0.
+
 ## 2026-12-17: zorro, panda, oso polar y rana
 
 **Qué.** Arranca la Fase 1. Facu eligió cómo entra cada especie: la zorra defiende al cachorro,

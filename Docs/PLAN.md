@@ -5,8 +5,9 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **Fase 2, portar todo a las 10 ramas.** La Fase 1 quedó cerrada (2026-12-17): Facu no suma más
-  features a la 0.2.0.
+- **Fase 2, portar todo a las 10 ramas.** Portado (2026-12-17), falta mergear: PRs #75 (1.20.4),
+  #76 (1.20.6), #77 (1.21.1), #78 (1.21.4), #79 (1.21.5), #80 (1.21.8), #81 (1.21.10),
+  #82 (1.21.11), #83 (26.1.2) y #84 (26.3). Antes, #73 y #74 en 1.20.1. Después, Fase 3.
 
 ## Pendiente
 
