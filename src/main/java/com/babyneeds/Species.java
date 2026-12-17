@@ -33,7 +33,15 @@ public enum Species {
     CAT   ("cat",     0.90,   0.60,  false, 10,    0.0,  false, true,  false),
     // Born from eggs and on their own from the first day: no milk, no nursing.
     AXOLOTL("axolotl", 0.60,  0.00,  false, 10,    0.0,  false, false, true),
-    TURTLE("turtle",  0.40,   0.00,  false, 12,    0.0,  false, false, true);
+    TURTLE("turtle",  0.40,   0.00,  false, 12,    0.0,  false, false, true),
+    // Third batch. The fox and the polar bear are hunters like the wolf; the polar bear never breeds
+    // in vanilla, so its cubs only ever come with the world and are given to the nearest she-bear
+    // (Motherhood.tickOrphan). The panda lives on bamboo. The frog is only ever an adult here: its
+    // young is a tadpole, a fish to the game, which has no stages and no mother.
+    FOX   ("fox",     1.05,   0.70,  false, 12,    0.0,  false, true,  false),
+    PANDA ("panda",   1.20,   0.80,  false, 12,    0.0,  false, true,  false),
+    POLAR_BEAR("polar_bear", 0.80, 0.90, false, 16, 0.0, false, true,  false),
+    FROG  ("frog",    0.30,   0.00,  false, 10,    0.0,  false, false, true);
 
     /** How an animal of this kind feeds itself, which decides the feeding goal it gets. */
     public enum Diet {
@@ -45,10 +53,12 @@ public enum Species {
         ROOTER,
         /** The chicken: pecks without taking the turf. */
         PECKER,
-        /** Wolf, cat, axolotl: lives on what it kills and, on land, on meat or fish lying about. */
+        /** Wolf, cat, axolotl, fox, polar bear, frog: lives on what it kills and, on land, on meat or fish lying about. */
         HUNTER,
         /** The turtle: grazes seagrass. */
-        SEAGRASS
+        SEAGRASS,
+        /** The panda: bamboo, off the ground and off the stalk. */
+        BAMBOO
     }
 
     private final String key;
@@ -121,7 +131,8 @@ public enum Species {
             case LLAMA -> 12.0 / 16.0;
             // The pig sits and lies on its flank; a rabbit's model already crouches; the camel, the
             // wolf and the cat lie down by vanilla's own means; the axolotl and the turtle do not.
-            case PIG, RABBIT, CAMEL, WOLF, CAT, AXOLOTL, TURTLE -> 0.0;
+            // The fox, the panda and the polar bear sit and sleep by vanilla's own means too.
+            case PIG, RABBIT, CAMEL, WOLF, CAT, AXOLOTL, TURTLE, FOX, PANDA, POLAR_BEAR, FROG -> 0.0;
         };
     }
 
@@ -145,7 +156,8 @@ public enum Species {
         return switch (this) {
             case PIG -> Diet.ROOTER;
             case CHICKEN -> Diet.PECKER;
-            case WOLF, CAT, AXOLOTL -> Diet.HUNTER;
+            case WOLF, CAT, AXOLOTL, FOX, POLAR_BEAR, FROG -> Diet.HUNTER;
+            case PANDA -> Diet.BAMBOO;
             case TURTLE -> Diet.SEAGRASS;
             case CAMEL -> Diet.BROWSER;
             default -> Diet.GRAZER;
@@ -159,7 +171,8 @@ public enum Species {
     public boolean defends() {
         return switch (this) {
             // Prey, a camel that would rather sit on you, a cat, and the cold-blooded two.
-            case RABBIT, CAMEL, CAT, AXOLOTL, TURTLE -> false;
+            // The frog has no young to defend: its tadpoles are on their own.
+            case RABBIT, CAMEL, CAT, AXOLOTL, TURTLE, FROG -> false;
             default -> true;
         };
     }

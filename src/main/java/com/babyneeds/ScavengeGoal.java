@@ -105,7 +105,7 @@ public class ScavengeGoal extends Goal {
     private boolean wouldEat(ItemStack stack) {
         Species species = AnimalState.speciesOf(animal);
         if (species != null && species.omnivore()) return stack.isEdible();
-        return animal.isFood(stack);
+        return AnimalState.eats(animal, stack);
     }
 
     private ItemEntity findScrap() {
