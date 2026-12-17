@@ -3,6 +3,23 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: multi-loader, paso 1 (common + forge) en 1.21.1
+
+**Qué.** Facu eligió `common` + un módulo por loader, en las 11 versiones. Empieza por 1.21.1.
+El código pasa a `common/` (compila contra vanilla con NeoForm, sin loader) y `forge/` (entrada
+`BabyNeedsForge`, red, config, puente de eventos, agua turbia). La config se arma con un
+`ConfigBuilder` que cada loader implementa; los datos de la entidad, la red y el bloque
+`grazed_dirt` pasan por `Platform`/`ModBlocks`. Wrapper a Gradle 8.8. Único cambio de
+comportamiento: el sonido de pisar al embestir y al echarse usa `getSoundType()` vanilla en vez
+de la variante con contexto de Forge.
+
+**Probado.** 123 tests verdes. Servidor dedicado Forge sin cliente sobre `world-1211` (mundo de
+la 0.2.0): `t_sp` y `t_frog` dan lo mismo que antes (osezno con madre y leche, la zorra deja al
+husk en 2.7, la osa se come el bacalao, el panda corta cañas, la rana sube a 35.9). Sin errores en
+el log. Sin probar en el cliente.
+
+**Sigue.** Módulo `neoforge/`, con la migración de `ForgeData.BabyNeeds`.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro

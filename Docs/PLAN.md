@@ -5,7 +5,11 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- Nada. Lo próximo sale de la tabla de pendientes.
+- **P7/P8: multi-loader en 1.21.1** (rama `feat/multiloader-1.21.1`). Paso 1 hecho: el código
+  está en `common/` (compila contra vanilla con NeoForm) y `forge/` (entrada, red, config, eventos,
+  agua turbia). Falta: módulo `neoforge/` (con migración de `ForgeData.BabyNeeds`), módulo `fabric/`
+  (mixins para los eventos que Fabric API no tiene, Forge Config API Port, datos persistentes
+  propios), y repetir en las otras 10 ramas.
 
 ## Pendiente
 

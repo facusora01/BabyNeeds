@@ -9,6 +9,14 @@ la cría depende de la madre, la madre del pasto, y el pasto de cuántos animale
 
 ## Decisiones que importan
 
+- **Un `common/` y un módulo por loader** (decisión de Facu, 2026-12-17; sin Architectury). En
+  `common/` va todo lo que es Minecraft vanilla: la lógica, los goals, los renderers. Lo que pide el
+  loader pasa por `Platform` (datos persistentes de la entidad, red, config), que cada módulo
+  implementa y registra en `META-INF/services`. Los eventos del juego entran por una clase puente
+  por loader (`forge/ForgeEvents`, `ForgeClientEvents`) que llama a métodos comunes con argumentos
+  planos. `Mob.goalSelector` se abre con un access transformer en `common`. Gradle corre con JDK 21
+  (`JAVA_HOME`); el jar de Forge sale de `./gradlew :forge:build`.
+
 - **La edad vanilla es una salida, no un dato.** El estado real (etapa, nutrición, leche) vive en
   `AnimalState`; la edad vanilla se fija según la etapa para que el render y el cruce de vanilla
   sigan funcionando.
