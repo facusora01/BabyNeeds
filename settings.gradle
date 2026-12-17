@@ -14,4 +14,4 @@ plugins {
 }
 
 rootProject.name = 'BabyNeeds'
-include 'common', 'forge'
+include 'common', 'forge', 'neoforge'

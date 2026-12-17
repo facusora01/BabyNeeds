@@ -5,9 +5,10 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **P7/P8: multi-loader en 1.21.1** (rama `feat/multiloader-1.21.1`). Paso 1 hecho: el código
-  está en `common/` (compila contra vanilla con NeoForm) y `forge/` (entrada, red, config, eventos,
-  agua turbia). Falta: módulo `neoforge/` (con migración de `ForgeData.BabyNeeds`), módulo `fabric/`
+- **P7/P8: multi-loader en 1.21.1** (rama `feat/multiloader-1.21.1`). Pasos 1 y 2 hechos:
+  `common/` (compila contra vanilla con NeoForm), `forge/` y `neoforge/` (con la migración de
+  `ForgeData.BabyNeeds`, probada en servidor). Falta: probar NeoForge en el cliente (poses, capa de
+  barro, agua turbia, red), módulo `fabric/`
   (mixins para los eventos que Fabric API no tiene, Forge Config API Port, datos persistentes
   propios), y repetir en las otras 10 ramas.
 

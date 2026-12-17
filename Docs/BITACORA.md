@@ -18,7 +18,15 @@ la 0.2.0): `t_sp` y `t_frog` dan lo mismo que antes (osezno con madre y leche, l
 husk en 2.7, la osa se come el bacalao, el panda corta cañas, la rana sube a 35.9). Sin errores en
 el log. Sin probar en el cliente.
 
-**Sigue.** Módulo `neoforge/`, con la migración de `ForgeData.BabyNeeds`.
+**NeoForge (paso 2).** Módulo `neoforge/` sobre NeoForge 21.1.268: entrada `BabyNeedsNeoForge`,
+config con `ModConfigSpec`, paquete `StagePacket` (opcional: un cliente sin el mod puede entrar),
+puente de eventos (`LivingIncomingDamageEvent` hace de `LivingAttackEvent` y `LivingDamageEvent.Pre`
+de `LivingHurtEvent`), agua turbia por reflexión sobre `ClientExtensionsManager`, y un mixin que
+copia `ForgeData.BabyNeeds` a `NeoForgeData`. Probado en servidor dedicado sin cliente sobre una
+copia de `world-1211` jugada con Forge: el osezno conserva madre, etapa y progreso; `t_sp` y
+`t_frog` pasan igual que en Forge (el husk queda en 0.8, la rana sube a 72.9). Sin errores en el log.
+
+**Sigue.** Probar NeoForge en el cliente cuando Facu preste la pantalla; módulo `fabric/`.
 
 ## 2026-12-17: versión 0.2.0
 
