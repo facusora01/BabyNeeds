@@ -5,46 +5,86 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- Nada. Lo próximo sale de la tabla de pendientes.
+- **Fase 1, release 0.2.0.** Próximo paso: mergear el PR #72.
 
 ## Pendiente
 
+Orden decidido por Facu (2026-12-17): primero sacar todo lo pendiente (release 0.2.0 y la tercera
+tanda de especies, cada cosa portada a las 11 ramas de Forge) y recién después NeoForge y Fabric.
+Las fases van en orden: no se empieza una hasta cerrar la anterior.
+
 Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
+
+Ramas: cada versión vive en su rama (`1.20.1`, la rama por defecto, `1.20.4`, ..., `26.3`). Un
+cambio se hace primero en 1.20.1 y se lleva a cada versión con una rama temporal
+(`feat/x-1.21.4`) y un PR a esa rama. Cómo portar y qué archivos dependen de la versión:
+[PORTS.md](PORTS.md).
+
+Las 11 ramas: 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y
+26.3.
+
+### Fase 1: release 0.2.0 (alta)
+
+Lo que ya está hecho y sin publicar (`CHANGELOG.md`, sección Unreleased): barro del chancho
+(manchas, revolcón rodando, pisadas, nadar en agua honda), miedo de manada de cabra y camello, y
+escarbado de toro de la vaca. Va como 0.2.0 porque trae features nuevas. La tercera tanda de
+especies no entra: es la 0.3.0 (Fase 2), así no se demora lo que ya está listo.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
+| R1 | alta | Mergear el PR #72 (escarbado de toro y galería) | Lo mergea Facu. |
+| R2 | alta | Portar el escarbado a las otras 10 ramas | Cambia `PawStroke`, `PosedCowModel`, `RamGoal`, `Config` (claves `pawRaise` y `pawDrag`) y `PawStrokeTest`. Desde 1.21.4 el modelo lee de `EntityRenderState`, y desde 1.21.5 la vaca tiene variantes con modelo propio: el escarbado tiene que verse en todas. En cada rama `./gradlew build`; en el juego al menos 1.20.1, 1.21.1 y 26.3, como con el miedo de manada. |
+| R3 | alta | Preparar la 0.2.0 en las 11 ramas | `mod_version=0.2.0` en `gradle.properties`, fecha en el changelog, `./gradlew build` y juntar los 11 jars. Pasos en [PUBLICAR.md](PUBLICAR.md). |
+| R4 | alta | Publicar la 0.2.0 | Los 11 jars en Modrinth y CurseForge, como la 0.1.x. Tag `v0.2.0` (y `v0.2.0+<versión>` en las otras ramas, como `v0.1.0+1.21.1`). |
 
-### Ports a otras versiones y loaders
+### Fase 2: tercera tanda de especies, release 0.3.0 (media)
 
-Facu decidió (2026-12-05): primero subir la versión de Minecraft **solo en Forge**, y recién
-después portar a NeoForge y Fabric. Cómo hacer cada fase, y qué archivos toca: [PORTS.md](PORTS.md).
-Cada fase sale de la anterior en su propia rama
-(que se llama como la versión: `1.20.4`, `26.3`); la 1.20.1 vive en la rama `1.20.1`, la rama por
-defecto.
+Rana, zorro, oso panda, oso polar y abejas, que hoy crecen como en vanilla. El loro queda afuera:
+no se cruza. Cada especie se hace en 1.20.1, se prueba con `tools/bntest` y se porta a las 10
+ramas antes de pasar a la siguiente, así ninguna rama queda atrás.
 
-NeoForge y Fabric quedan para el futuro (Facu, 2026-12-08): no se empiezan hasta terminar las
-versiones de Forge.
-
-Versiones que se publican: 1.20.1 (actual), 1.21.1 (la que más usan los modpacks) y la más nueva.
-Las intermedias se atraviesan para portar de a un salto de API por vez, pero no se publican.
-
-| Fase | Prioridad | Destino | Qué rompe (lo que hay que tocar en este mod) |
+| # | Prioridad | Tarea | Qué hay que decidir antes (Facu) |
 |---|---|---|---|
-| P1 | media | Forge 1.20.4 (Forge 49) | Red de Forge (`ModMessages`, `SimpleChannel` pasa a `ChannelBuilder`), `SavedData.Factory` (`PastureData`, `WallowData`). Java 17. |
-| P2 | media | Forge 1.20.6 (Forge 50) | Java 21. El mod no guarda datos en ítems, así que los componentes de ítem no lo tocan. Revisar datos sincronizados de entidades. |
-| P3 | media | Forge 1.21.1 (Forge 52) | `new ResourceLocation(...)` pasa a `ResourceLocation.fromNamespaceAndPath`. Carpetas de datos en singular (`loot_table`, `tags/block`). Se publica. |
-| P4 | media | Forge 1.21.4 | El salto grande del cliente: los renderers usan `EntityRenderState`, así que hay que rehacer todos los `Posed*Model`/`Posed*Renderer`, `LegFold`, `ClientRenderEvents` y la capa de barro. En el servidor, `hurt` pasa a `hurtServer(ServerLevel, …)` y cambia la creación de entidades. |
-| P5 | media | Forge 1.21.5 – 1.21.11 | Variantes de vaca, chancho y gallina (cálida/fría) con modelos propios: hay una pose por modelo. `CompoundTag.getX` devuelve `Optional`; desde 1.21.6 el guardado va por `ValueInput`/`ValueOutput` (`AnimalState`, `PastureData`). Render por nodos en 1.21.9. Forge corta en 1.21.10/11: confirmar hasta dónde llega. |
-| P6 | media | Última versión (26.1.x) | Java 25, juego sin ofuscar. Si Forge no la soporta, esta fase va directo en NeoForge y se suma a P7. Se publica. |
-| P7 | baja | NeoForge | Separar el código en `common` + un módulo por loader (plantilla MultiLoader o Architectury). Empezar por 1.21.1 y la última; 1.20.1 en NeoForge probablemente carga el jar de Forge (probarlo antes de portar). |
-| P8 | baja | Fabric | Sobre el mismo `common`. Lo que Forge da y Fabric no: eventos de entidades (mixins o Fabric API), config (`babyneeds-common.toml`, usar Forge Config API Port), red, `getPersistentData` (`AnimalState`, pasa a la Data Attachment API) y el agua turbia (`FluidRenderHandler`). |
+| E1 | media | Zorro | Qué come (bayas, presas: `onPreyKilled` como lobo y gato), si mama, si la zorra defiende o huye, si se echa (vanilla ya tiene zorro durmiendo y sentado). |
+| E2 | media | Oso panda | Come bambú (vanilla ya lo agarra del piso). Si el cachorro mama; si la madre defiende (el panda agresivo de vanilla ya ataca). |
+| E3 | media | Oso polar | Come pescado (cazar como el ajolote). La osa ya defiende al cachorro en vanilla: ver si se deja su goal o se usa el del mod. |
+| E4 | media | Rana | El renacuajo es otra entidad (`Tadpole`) que vanilla convierte en rana: decidir si las etapas son renacuajo, rana chica y adulta, y qué come el renacuajo en el agua. |
+| E5 | media | Abejas | No maman ni pastan: la cría crece en la colmena con néctar. Decidir si tiene sentido sumarlas o si quedan afuera como el loro. |
+| E6 | media | Publicar la 0.3.0 | Igual que R3 y R4. |
 
-Antes de cada fase: correr los tests, probar en el juego con `tools/bntest` y anotar en la
-bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con la anterior sin
-perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
+### Fase 3: NeoForge (baja)
+
+Recién con las Fases 1 y 2 cerradas en las 11 ramas. Notas en [PORTS.md](PORTS.md), P7.
+
+| # | Prioridad | Tarea | Notas |
+|---|---|---|---|
+| N1 | baja | Probar el jar de Forge 1.20.1 en NeoForge 1.20.1 | Si carga y anda (poses, red, config), esa versión no necesita port. |
+| N2 | baja | Elegir la estructura multi-loader | MultiLoader-Template o Architectury: el código pasa a `common` + un módulo por loader. Comparar cuál sigue mantenido. Pasar por el `supervisor` antes de decidir: es difícil de revertir. |
+| N3 | baja | Decidir en qué versiones va NeoForge | Facu. Propuesta: 1.21.1 (la de los modpacks) y la última, y sumar otras si alguien las pide. Separar las 11 ramas en `common` es mucho trabajo para versiones que nadie usa en NeoForge. |
+| N4 | baja | Separar `common` y armar el módulo NeoForge, por versión elegida | Red, config, eventos y `getPersistentData` cambian de API entre Forge y NeoForge. Mundo guardado con Forge tiene que abrir en NeoForge sin perder crías, etapas ni pasto comido. |
+| N5 | baja | Publicar NeoForge | Mismo proyecto en Modrinth y CurseForge, loader `neoforge`. |
+
+### Fase 4: Fabric (baja)
+
+Sobre el mismo `common` de la Fase 3, en las mismas versiones. Notas en [PORTS.md](PORTS.md), P8.
+
+| # | Prioridad | Tarea | Notas |
+|---|---|---|---|
+| F1 | baja | Módulo Fabric | Lo que Forge da y Fabric no: eventos de entidades (mixins o Fabric API), config (`babyneeds-common.toml`, con Forge Config API Port), red, `getPersistentData` (`AnimalState`, pasa a la Data Attachment API) y el agua turbia (`FluidRenderHandler`). |
+| F2 | baja | Probar en el juego y publicar Fabric | Loader `fabric` en Modrinth y CurseForge. Requiere Fabric API como dependencia. |
+
+En cada fase: correr los tests, probar en el juego con `tools/bntest` y anotar en la bitácora qué
+se vio y qué no. Cada versión nueva tiene que abrir un mundo guardado con la anterior sin perder
+crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Ports de Forge, P1 a P6 (2026-12-08 a 2026-12-15)
+- Forge 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y 26.3, cada uno en
+  su rama. Qué rompió cada salto (red, `SavedData.Factory`, `ResourceLocation`, `EntityRenderState`,
+  variantes de vaca, chancho y gallina, `ValueInput`/`ValueOutput`): [PORTS.md](PORTS.md) y la
+  bitácora de cada rama.
+- Publicadas: la 0.1.0 de 1.20.1 a 1.21.8 y la 0.1.1 de 1.21.10 en adelante (8 y 9 de diciembre).
 
 ### Escarbado de toro y galería (1.20.1, 2026-12-17)
 - La vaca escarba hacia atrás: arrastra la pezuña apoyada y la vuelve levantada; la tierra sale

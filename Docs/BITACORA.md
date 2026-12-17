@@ -3,6 +3,22 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: plan por fases hasta NeoForge y Fabric
+
+**Qué.** El plan tenía los ports P1 a P6 todavía en Pendiente, aunque las 11 ramas de Forge ya
+estaban hechas y publicadas, y no tenía una tarea para el próximo release. Se rehízo `PLAN.md` en
+cuatro fases: release 0.2.0 (lo que está en Unreleased más el escarbado portado a las 10 ramas),
+tercera tanda de especies como 0.3.0, NeoForge y Fabric. P1 a P6 pasaron a Hecho.
+
+**Decidió Facu.** Primero cerrar todo lo pendiente en Forge (en las 11 ramas) y después NeoForge y
+Fabric.
+
+**Propuesto, a confirmar por Facu.** Que las especies nuevas vayan en la 0.3.0 y no demoren la 0.2.0;
+que NeoForge y Fabric arranquen solo en 1.21.1 y la última versión (N3); lo que hay que decidir de
+cada especie antes de hacerla (tabla de la Fase 2).
+
+**Por dónde seguir.** Mergear el PR #72 y portar el escarbado (R2).
+
 ## 2026-12-17: carpeta de imágenes en inglés
 
 **Qué.** Facu pidió juntar todas las imágenes en una carpeta con nombres en inglés. `Docs/capturas/`
