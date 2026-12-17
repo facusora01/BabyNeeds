@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.EatBlockGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
@@ -529,8 +530,11 @@ public class AnimalEvents {
         List<Goal> vanillaEating = new ArrayList<>();
         List<WrappedGoal> vanillaPanic = new ArrayList<>();
         List<WrappedGoal> vanillaTempt = new ArrayList<>();
+        boolean ownAttack = false;
         for (WrappedGoal wrapped : animal.goalSelector.getAvailableGoals()) {
             Goal goal = wrapped.getGoal();
+            // A wolf's bite, a fox's pounce, a panda's or a polar bear's swipe, a llama's spit.
+            ownAttack |= goal instanceof MeleeAttackGoal || goal instanceof RangedAttackGoal;
             if (goal instanceof EatBlockGoal) {
                 vanillaEating.add(goal);
             } else if (goal instanceof PanicGoal) {
@@ -565,10 +569,10 @@ public class AnimalEvents {
             if (species == Species.COW || species == Species.GOAT) {
                 animal.goalSelector.addGoal(1, new RamGoal(animal));
             }
-            // A llama already spits at whatever she is targeting, through her own vanilla goal; a
-            // melee chase on top would only take her legs away from it.
-            // The wolf has its own bite, through its own vanilla goal, and does not need ours.
-            if (species != Species.LLAMA && species != Species.WOLF) {
+            // An animal that already attacks whatever it targets - the wolf, the fox, the panda and the
+            // polar bear bite or swipe, the llama spits - does it with its own vanilla goal. A
+            // melee chase on top would only fight it for her legs.
+            if (!ownAttack) {
                 animal.goalSelector.addGoal(2, new MeleeAttackGoal(animal, Config.DEFEND_SPEED.get(), true));
             }
         }
@@ -608,8 +612,17 @@ public class AnimalEvents {
                 if (species != Species.AXOLOTL) {
                     animal.goalSelector.addGoal(5, new ScavengeGoal(animal));
                 }
+                // A frog's small slimes are rare away from a swamp: it lives on bugs off the ground.
+                if (species == Species.FROG) {
+                    animal.goalSelector.addGoal(6, new SnapGoal(animal, species));
+                }
             }
             case SEAGRASS -> animal.goalSelector.addGoal(5, new SeagrassGoal(animal, species));
+            case BAMBOO -> {
+                // Bamboo lying about first, then a stalk to break.
+                animal.goalSelector.addGoal(5, new ScavengeGoal(animal));
+                animal.goalSelector.addGoal(6, new BambooGoal(animal, species));
+            }
             case BROWSER -> {
                 // Grass when there is some, the desert's own food when there is not.
                 animal.goalSelector.addGoal(5, new GrazeGoal(animal, species));
@@ -683,7 +696,7 @@ public class AnimalEvents {
             return;
         }
 
-        if (animal.isFood(stack) || (isOmnivore(animal) && stack.has(DataComponents.FOOD))) {
+        if (AnimalState.eats(animal, stack) || (isOmnivore(animal) && stack.has(DataComponents.FOOD))) {
             handleFeeding(event, player, animal, stack, stage);
         }
     }
@@ -707,7 +720,7 @@ public class AnimalEvents {
                                 AnimalState.speciesOf(animal)))
                 || (stack.is(Items.BUCKET) && (animal instanceof Cow || animal instanceof Goat))
                 || (stack.is(Items.SHEARS) && Config.RESTRICT_PRODUCE_TO_ADULTS.get())
-                || animal.isFood(stack) || (isOmnivore(animal) && stack.has(DataComponents.FOOD));
+                || AnimalState.eats(animal, stack) || (isOmnivore(animal) && stack.has(DataComponents.FOOD));
         if (governed) {
             cancel(event);
         }
@@ -716,7 +729,7 @@ public class AnimalEvents {
     /** Hand feeding: a rescue for a hungry animal, never a shortcut past a stage. */
     private static void handleFeeding(PlayerInteractEvent.EntityInteract event, Player player,
                                       Animal animal, ItemStack stack, GrowthStage stage) {
-        boolean breedingItem = animal.isFood(stack);
+        boolean breedingItem = AnimalState.eats(animal, stack);
 
         if (stage == GrowthStage.ADULT) {
             // Horses and llamas eat far more than they court with: wheat, sugar, apples and hay are
@@ -724,7 +737,10 @@ public class AnimalEvents {
             // one eats from the hand like any meal; a full one is left to vanilla, which heals it
             // and counts the food towards taming - and declines it when there is nothing to gain,
             // which is what stops a full horse eating the same wheat for free forever.
-            if (animal instanceof AbstractHorse && breedingItem && !isCourtshipFood(animal, stack)) {
+            // A polar bear's fish is the same: food it eats that vanilla does nothing with.
+            boolean feedOnly = !animal.isFood(stack)
+                    || (animal instanceof AbstractHorse && !isCourtshipFood(animal, stack));
+            if (breedingItem && feedOnly) {
                 if (AnimalState.nutrition(animal) < HungerCalculator.MAX_NUTRITION) {
                     cancel(event);
                     consumeFromHand(player, animal, stack);

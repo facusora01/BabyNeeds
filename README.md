@@ -5,7 +5,7 @@ with the real thing: a newborn depends on its mother, its mother depends on the 
 pasture depends on how many animals you crammed into it.
 
 Supported species in this version: **cow (and mooshroom), sheep, pig, goat, chicken, horse (and
-donkey and mule), llama, rabbit, camel, wolf, cat, axolotl, turtle**.
+donkey and mule), llama, rabbit, camel, wolf, cat, axolotl, turtle, fox, panda, polar bear, frog**.
 
 ## The idea
 
@@ -230,6 +230,25 @@ pool, a beach - and each gets a way of feeding that fits where it lives.
 
 Parrots are left to vanilla: they never breed, so there is nothing to raise.
 
+## Foxes, pandas, polar bears and frogs
+
+- **Foxes** hunt like wolves: every kill feeds them, and they eat sweet berries from your hand or
+  off the ground. Kits nurse, and a vixen bites whoever hurts her kit.
+- **Pandas** live on bamboo. They take it off the ground, and they break a stalk they can reach,
+  eating the piece they bite through: the rest of the stalk falls as bamboo, and the bottom segment
+  stays to grow it back. Cubs nurse, and a mother fights for her cub.
+- **Polar bears** eat fish: what they catch, raw cod or salmon from your hand, or fish lying on the
+  ground. Vanilla never breeds them, so a cub only ever comes with the world: it is given to the
+  nearest she-bear, which comes into milk for it. She defends it as vanilla's polar bears do.
+- **Frogs** are only ever adults here: a tadpole is a fish to the game, with no stages and no
+  mother. A frog gets hungry slowly and lives on bugs: it flicks its tongue at grass, dirt, mud,
+  moss or a lily pad, and now and then catches something. A patch it has worked over needs time to
+  recover, as with a hen. It also eats the small slimes and magma cubes it catches, and slimeballs
+  from your hand.
+
+Bees are left to vanilla: a bee larva grows in the hive on nectar, with nobody to nurse it and no
+pasture to graze.
+
 ## Orphans, foster mothers and angry cows
 
 An orphan trails after any grown animal of its kind, which is vanilla behaviour and looks exactly
@@ -386,8 +405,7 @@ v0.1.0 - first playable version. Known limits:
 - The pig's lying and wallowing are whole-body transforms, which is what they genuinely are.
 - Vanilla grass spread speed is untouched. Rotation pressure comes from trampled ground compacting
   into coarse dirt instead, which needs no mixin. Slowing vanilla regrowth itself would.
-- Frogs, foxes, pandas, polar bears and bees still use vanilla growth. Parrots stay out: they do
-  not breed in vanilla.
+- Bees and parrots still use vanilla growth: bees grow in the hive, and parrots do not breed.
 - A wallow's water is ordinary vanilla water; lava, farmland hydration, source forming and
   everything else reacts exactly as vanilla does, because it is vanilla water. Colouring it needs
   reflection into a private Forge field, so a second mod that recolours water will conflict, and a

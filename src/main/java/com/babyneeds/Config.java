@@ -652,15 +652,15 @@ public class Config {
             .comment("How far the hind legs slide forwards (negative) or backwards (positive).")
             .defineInRange("animation.sitHindShift", -3.8, -8.0, 8.0);
 
-    public static final ForgeConfigSpec.DoubleValue PAW_LIFT = BUILDER
-            .comment("How far a cow swings her front hoof forward and up while pawing before a charge,",
-                    "in radians. A leg is one straight box, so swinging it forward is what lifts it.")
-            .defineInRange("animation.pawLift", 0.7, 0.0, 1.5);
+    public static final ForgeConfigSpec.DoubleValue PAW_RAISE = BUILDER
+            .comment("How high a cow lifts her front hoof, in model units (16 to a block), while she",
+                    "carries it forward between two drags when pawing before a charge.")
+            .defineInRange("animation.pawRaise", 2.5, 0.0, 6.0);
 
-    public static final ForgeConfigSpec.DoubleValue PAW_SCRAPE = BUILDER
-            .comment("How far back past upright the hoof rakes the ground, in radians. Past about 0.25",
-                    "the hoof visibly sinks into the dirt.")
-            .defineInRange("animation.pawScrape", 0.2, 0.0, 1.0);
+    public static final ForgeConfigSpec.DoubleValue PAW_DRAG = BUILDER
+            .comment("How far back from straight under her the hoof is dragged through the dirt, in",
+                    "radians. The hoof stays on the ground the whole drag.")
+            .defineInRange("animation.pawDrag", 0.55, 0.0, 1.0);
 
     public static final ForgeConfigSpec.DoubleValue PAW_HEAD_DROP = BUILDER
             .comment("How far a pawing cow lowers her head, in radians.")
