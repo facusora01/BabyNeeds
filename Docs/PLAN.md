@@ -5,9 +5,8 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **Fase 2, portar todo a las 10 ramas.** Portado (2026-12-17), falta mergear: PRs #75 (1.20.4),
-  #76 (1.20.6), #77 (1.21.1), #78 (1.21.4), #79 (1.21.5), #80 (1.21.8), #81 (1.21.10),
-  #82 (1.21.11), #83 (26.1.2) y #84 (26.3). Antes, #73 y #74 en 1.20.1. Después, Fase 3.
+- **Fase 3, release 0.2.0.** Versión subida y jars armados en las 11 ramas; falta publicar en
+  Modrinth y CurseForge y poner los tags.
 
 ## Pendiente
 
@@ -26,31 +25,6 @@ cambio se hace primero en 1.20.1 y se lleva a cada versión con una rama tempora
 Las 11 ramas: 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y
 26.3.
 
-### Fase 1: features nuevas en 1.20.1 (alta)
-
-Tercera tanda de especies: rana, zorro, oso panda, oso polar y abejas, que hoy crecen como en
-vanilla. El loro queda afuera: no se cruza. Cada especie se hace en 1.20.1 y se prueba con
-`tools/bntest`. Si surge otra feature para esta versión, va acá.
-
-Decisiones de Facu (2026-12-17): la zorra defiende al cachorro; al osezno se le asigna madre al
-generarse; el panda come bambú del piso y de la caña, el cachorro mama y la madre defiende; la rana
-entra solo adulta y las abejas quedan afuera. Todo hecho (ver Hecho).
-
-| # | Prioridad | Tarea | Notas |
-|---|---|---|---|
-
-### Fase 2: portar todo a las otras 10 ramas (media)
-
-Un solo port por rama con todo lo que está en 1.20.1 y no en las demás: el escarbado de toro
-(PR #72: `PawStroke`, `PosedCowModel`, `RamGoal`, `Config` con las claves `pawRaise` y `pawDrag`,
-`PawStrokeTest`) y las especies de la Fase 1. Ojo: desde 1.21.4 el modelo lee de
-`EntityRenderState`, y desde 1.21.5 la vaca tiene variantes con modelo propio; el escarbado tiene
-que verse en todas.
-
-| # | Prioridad | Tarea | Notas |
-|---|---|---|---|
-| P9 | media | Portar a las 10 ramas, en orden (1.20.4, 1.20.6, ..., 26.3) | Cada rama sale de la anterior ya portada, de a un salto de API. En cada una `./gradlew build` y tests; en el juego al menos 1.20.1, 1.21.1 y 26.3. |
-
 ### Fase 3: release 0.2.0 (media)
 
 Lo que hoy está en Unreleased (barro del chancho, miedo de manada de cabra y camello, escarbado)
@@ -58,8 +32,7 @@ más las especies nuevas. Va como 0.2.0 porque trae features nuevas.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| R1 | media | Preparar la 0.2.0 en las 11 ramas | `mod_version=0.2.0` en `gradle.properties`, fecha en el changelog, `./gradlew build` y juntar los 11 jars. Pasos en [PUBLICAR.md](PUBLICAR.md). |
-| R2 | media | Publicar la 0.2.0 | Los 11 jars en Modrinth y CurseForge, como la 0.1.x. Tag `v0.2.0` (y `v0.2.0+<versión>` en las otras ramas, como `v0.1.0+1.21.1`). |
+| R2 | alta | Publicar la 0.2.0 | Los 11 jars en Modrinth y CurseForge, como la 0.1.x. Versión `0.2.0+<versión>` en las 11 (Modrinth ya tiene `0.1.1+26.3`, etc.) y tag `v0.2.0+<versión>` en cada rama. |
 
 ### Fase 4: NeoForge (baja)
 
@@ -87,6 +60,15 @@ se vio y qué no. Cada versión nueva tiene que abrir un mundo guardado con la a
 crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Release 0.2.0 preparada (2026-12-17)
+- `mod_version=0.2.0` y changelog con fecha en las 11 ramas; jar de cada una con `./gradlew build`.
+
+### Fases 1 y 2: features nuevas y port a las 10 ramas (2026-12-17)
+- Fase 1 en 1.20.1: zorro, panda, oso polar y rana (PR #74), con las decisiones de Facu; las
+  abejas quedan afuera.
+- Fase 2: el escarbado de toro (#72) y las especies, portados a las 10 ramas (PRs #75 a #84),
+  mergeados el 2026-12-17. Probado en el juego en 1.20.1, 1.21.1 y 26.3; detalle en la bitácora.
 
 ### Zorro, panda, oso polar y rana (1.20.1, 2026-12-17)
 - Entran al sistema (`Species.FOX`, `PANDA`, `POLAR_BEAR`, `FROG`). Zorro, oso polar y rana cazan

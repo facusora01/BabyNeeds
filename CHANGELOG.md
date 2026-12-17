@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-17)
 
 - Foxes, pandas, polar bears and frogs join the nursery. Fox kits, panda cubs and polar bear cubs
   nurse, and their mothers defend them. Foxes and polar bears hunt; polar bears eat fish from your
