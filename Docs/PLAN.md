@@ -28,7 +28,7 @@ Las 11 ramas: 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1
 
 La 0.2.0 ya está publicada en las 11 ramas.
 
-Consejo del supervisor (2026-12-17), a confirmar por Facu: estructura tipo MultiLoader-Template
+Decisión de Facu (2026-12-17): estructura `common` + un módulo por loader, como aconsejó el supervisor, y NeoForge y Fabric en **las 11 versiones** (no solo 1.21.1 y 26.3). Consejo del supervisor: estructura tipo MultiLoader-Template
 (`common/ forge/ neoforge/ fabric/` dentro de cada rama elegida), sin Architectury API, porque solo
 15 de 71 clases tocan Forge (sobre todo `AnimalEvents`, `Config`, `ModMessages`, `ModBlocks`,
 `MurkyWaterRendering`). No hacer ramas por loader (serían 22 a 33). NeoForge y Fabric en 1.21.1 y
@@ -41,8 +41,8 @@ etapas. `PastureData`/`WallowData` y el id `babyneeds:grazed_dirt` se conservan 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | N1 | alta | Probar el jar de Forge 1.20.1 en NeoForge 1.20.1 | Servidor: hecho (2026-12-17), anda igual que en Forge (ver Hecho). Falta el cliente (poses, capa de barro, agua turbia, red) y, si anda, marcar los archivos 0.2.0+1.20.1 con el loader `neoforge` en Modrinth y CurseForge. |
-| N2 | baja | Elegir la estructura multi-loader | MultiLoader-Template o Architectury: el código pasa a `common` + un módulo por loader. Comparar cuál sigue mantenido. Pasar por el `supervisor` antes de decidir: es difícil de revertir. |
-| N3 | baja | Decidir en qué versiones va NeoForge | Facu. Propuesta: 1.21.1 (la de los modpacks) y la última, y sumar otras si alguien las pide. Separar las 11 ramas en `common` es mucho trabajo para versiones que nadie usa en NeoForge. |
+| N2 | alta | Estructura multi-loader | Decidido: `common/` + `forge/`, `neoforge/`, `fabric/` en cada rama, sin Architectury. Base: MultiLoader-Template de la versión. |
+| N3 | alta | Versiones | Decidido: las 11. Orden: 1.21.1 primero (molde), después el resto de a una. En 1.20.1 NeoForge ya carga el jar de Forge, pero igual entra en la estructura para Fabric. |
 | N4 | baja | Separar `common` y armar el módulo NeoForge, por versión elegida | Red, config, eventos y `getPersistentData` cambian de API entre Forge y NeoForge. Mundo guardado con Forge tiene que abrir en NeoForge sin perder crías, etapas ni pasto comido. |
 | N5 | baja | Publicar NeoForge | Mismo proyecto en Modrinth y CurseForge, loader `neoforge`. |
 
