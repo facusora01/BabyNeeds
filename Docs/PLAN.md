@@ -5,8 +5,7 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **Fase 3, release 0.2.0.** Versión subida y jars armados en las 11 ramas; falta publicar en
-  Modrinth y CurseForge y poner los tags.
+- **Fase 4, NeoForge.** Facu pidió arrancar NeoForge y Fabric (2026-12-17). Primero N1 a N3.
 
 ## Pendiente
 
@@ -25,18 +24,9 @@ cambio se hace primero en 1.20.1 y se lleva a cada versión con una rama tempora
 Las 11 ramas: 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y
 26.3.
 
-### Fase 3: release 0.2.0 (media)
-
-Lo que hoy está en Unreleased (barro del chancho, miedo de manada de cabra y camello, escarbado)
-más las especies nuevas. Va como 0.2.0 porque trae features nuevas.
-
-| # | Prioridad | Tarea | Notas |
-|---|---|---|---|
-| R2 | alta | Publicar la 0.2.0 | Los 11 jars en Modrinth y CurseForge, como la 0.1.x. Versión `0.2.0+<versión>` en las 11 (Modrinth ya tiene `0.1.1+26.3`, etc.) y tag `v0.2.0+<versión>` en cada rama. |
-
 ### Fase 4: NeoForge (baja)
 
-Recién con la 0.2.0 publicada en las 11 ramas. Notas en [PORTS.md](PORTS.md), P7.
+La 0.2.0 ya está publicada en las 11 ramas. Notas en [PORTS.md](PORTS.md), P7.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
@@ -61,8 +51,14 @@ crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
-### Release 0.2.0 preparada (2026-12-17)
-- `mod_version=0.2.0` y changelog con fecha en las 11 ramas; jar de cada una con `./gradlew build`.
+### Release 0.2.0 (2026-12-17)
+- `mod_version=0.2.0` y changelog con fecha en las 11 ramas (PRs #85 a #95); jar de cada una con
+  `./gradlew build`, revisado: versión 0.2.0 y las clases nuevas adentro.
+- Publicada en Modrinth y CurseForge como `0.2.0+<versión>` en las 11 versiones (también
+  `0.2.0+1.20.1`: la 0.1.0 de 1.20.1 había salido como `0.1.0` a secas). Tags `v0.2.0+<versión>`.
+- Límite: en 1.21.11 y 26.x la primera compilación después de cambiar de rama sale vacía (el jar
+  sin clases, y los tests fallan con "package Species does not exist"); la segunda sale bien. Antes
+  de subir un jar, contar sus clases.
 
 ### Fases 1 y 2: features nuevas y port a las 10 ramas (2026-12-17)
 - Fase 1 en 1.20.1: zorro, panda, oso polar y rana (PR #74), con las decisiones de Facu; las
