@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Where the mod meets the game. Everything here runs server-side on live animals: adopting them
@@ -394,31 +395,50 @@ public class AnimalEvents {
      */
     /** Runs before any other mod scales the drops, so it scales only the animal's own loot. */
     public static void onLivingDrops(LivingEntity entity, DamageSource source, Collection<ItemEntity> dropList) {
-        if (Config.UNINSTALL_MODE.get()) return;
-        if (!Config.CONDITION_AFFECTS_DROPS.get()) return;
-        if (!(entity instanceof Animal animal) || !AnimalState.isSupported(animal)) return;
-        if (!AnimalState.isInitialized(animal)) return;
+        double multiplier = carcassMultiplier(entity, source);
+        if (multiplier >= 1.0) return;
 
-        double multiplier = LootCalculator.carcassYield(
+        Iterator<ItemEntity> drops = dropList.iterator();
+        while (drops.hasNext()) {
+            ItemStack stack = drops.next().getItem();
+            if (!scaleDrop(stack, multiplier, entity)) drops.remove();
+        }
+    }
+
+    /**
+     * The same scaling for a loader that hands over the loot as it rolls, item by item, before it is
+     * dropped: what comes out of the returned consumer is the thin carcass.
+     */
+    public static Consumer<ItemStack> scaleLoot(LivingEntity entity, DamageSource source, Consumer<ItemStack> out) {
+        double multiplier = carcassMultiplier(entity, source);
+        if (multiplier >= 1.0) return out;
+        return stack -> {
+            if (scaleDrop(stack, multiplier, entity)) out.accept(stack);
+        };
+    }
+
+    /** What share of its loot this body is worth, 1.0 when the mod has nothing to say about it. */
+    private static double carcassMultiplier(LivingEntity entity, DamageSource source) {
+        if (Config.UNINSTALL_MODE.get()) return 1.0;
+        if (!Config.CONDITION_AFFECTS_DROPS.get()) return 1.0;
+        if (!(entity instanceof Animal animal) || !AnimalState.isSupported(animal)) return 1.0;
+        if (!AnimalState.isInitialized(animal)) return 1.0;
+
+        return LootCalculator.carcassYield(
                 AnimalState.stage(animal),
                 AnimalState.nutrition(animal),
                 source.is(DamageTypes.STARVE),
                 Config.FULL_CONDITION_NUTRITION.get(),
                 Config.STARVED_DROP_MULTIPLIER.get(),
                 Config.JUVENILE_YIELD.get());
-        if (multiplier >= 1.0) return;
+    }
 
-        Iterator<ItemEntity> drops = dropList.iterator();
-        while (drops.hasNext()) {
-            ItemStack stack = drops.next().getItem();
-            int scaled = LootCalculator.scaleCount(stack.getCount(), multiplier,
-                    animal.getRandom().nextDouble());
-            if (scaled <= 0) {
-                drops.remove();
-            } else {
-                stack.setCount(scaled);
-            }
-        }
+    /** Scales one stack in place; false when nothing of it is left. */
+    private static boolean scaleDrop(ItemStack stack, double multiplier, LivingEntity entity) {
+        int scaled = LootCalculator.scaleCount(stack.getCount(), multiplier, entity.getRandom().nextDouble());
+        if (scaled <= 0) return false;
+        stack.setCount(scaled);
+        return true;
     }
 
     /**

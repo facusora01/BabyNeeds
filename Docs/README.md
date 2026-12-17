@@ -15,7 +15,14 @@ la cría depende de la madre, la madre del pasto, y el pasto de cuántos animale
   implementa y registra en `META-INF/services`. Los eventos del juego entran por una clase puente
   por loader (`ForgeEvents`/`ForgeClientEvents`, `NeoForgeEvents`/`NeoForgeClientEvents`) que llama a métodos comunes con argumentos
   planos. `Mob.goalSelector` se abre con un access transformer en `common`. Gradle corre con JDK 21
-  (`JAVA_HOME`); los jars salen de `./gradlew :forge:build` y `:neoforge:build`.
+  (`JAVA_HOME`); los jars salen de `./gradlew build` (`forge/`, `neoforge/` y `fabric/build/libs`).
+- **En Fabric, lo que Fabric API no da entra por mixins** (`fabric/.../mixin`): nacimientos
+  (`Animal.spawnChildFromBreeding` y el `FoxBreedGoal` del zorro), el tick de las entidades vivas,
+  el botín (escalado a medida que sale de la tabla), el daño de ataque de todos los animales, el
+  render antes y después del cuerpo, y los datos guardados de la entidad. Esos datos se guardan
+  bajo `ForgeData`, igual que en Forge, así un mundo pasa entre Fabric y Forge sin perder crías; un
+  mundo de NeoForge (`NeoForgeData`) también se lee. La config usa Forge Config API Port (va
+  adentro del jar) y es el mismo `babyneeds-common.toml`.
 - **Un mundo de Forge abre en NeoForge sin perder nada.** Forge guarda el estado en
   `ForgeData.BabyNeeds` y NeoForge lee solo `NeoForgeData`; un mixin en `Entity.load`
   (`neoforge/.../EntityMixin`) copia el primero al segundo si falta. El bloque `babyneeds:grazed_dirt`

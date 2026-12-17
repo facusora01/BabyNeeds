@@ -26,7 +26,20 @@ copia `ForgeData.BabyNeeds` a `NeoForgeData`. Probado en servidor dedicado sin c
 copia de `world-1211` jugada con Forge: el osezno conserva madre, etapa y progreso; `t_sp` y
 `t_frog` pasan igual que en Forge (el husk queda en 0.8, la rana sube a 72.9). Sin errores en el log.
 
-**Sigue.** Probar NeoForge en el cliente cuando Facu preste la pantalla; módulo `fabric/`.
+**Fabric (paso 3).** Módulo `fabric/` (Loom 1.7.4, Fabric API 0.116.19, Forge Config API Port
+21.1.6 adentro del jar). Eventos de Fabric API donde hay (carga de entidad, tracking, uso sobre
+entidad, daño, muerte, comandos, ticks, romper bloque) y mixins para el resto. La primera corrida
+falló con el zorro: no nacía el cachorro de la mod y la zorra no defendía, porque el zorro cría en
+su propio `FoxBreedGoal` sin pasar por `Animal`; se agregó un mixin ahí.
+
+**Probado.** Servidor dedicado sobre copias de `world-1211` (mundo jugado con Forge): en Fabric el
+osezno conserva madre y progreso; `t_sp` y `t_frog` pasan en Fabric y en NeoForge. Con la PC libre
+(Facu la liberó), cliente en Fabric y en NeoForge conectado a ese servidor: vaca echada, ternero,
+toro escarbando y chanchos sentados se ven bien; el chancho embarrado muestra la capa de barro; el
+agua sobre barro se tiñe marrón con degradé. En Fabric no hay niebla marrón bajo el agua (falta
+gancho en Fabric API, anotado en el plan). Gradle corre con JDK 21.
+
+**Sigue.** PR de la rama; después repetir la estructura en las otras 10 versiones.
 
 ## 2026-12-17: versión 0.2.0
 
