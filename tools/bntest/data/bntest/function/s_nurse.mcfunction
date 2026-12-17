@@ -1,6 +1,6 @@
 # Corral para las capturas de galeria: vacas y chanchos en celo, alimentados, sobre pasto.
-gamerule doDaylightCycle false
-gamerule doMobSpawning false
+gamerule advance_time false
+gamerule spawn_mobs false
 time set 3000
 weather clear
 kill @e[type=!player,x=96,y=-64,z=36,dx=40,dy=20,dz=30]

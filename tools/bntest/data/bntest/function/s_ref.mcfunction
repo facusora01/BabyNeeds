@@ -1,5 +1,5 @@
 # Fondo verde liso para sacar referencias de perfil (galeria, Codixel). Origen fijo en x=100.
-gamerule doDaylightCycle false
+gamerule advance_time false
 time set 6000
 weather clear
 kill @e[type=!player,x=96,y=-64,z=-4,dx=40,dy=20,dz=32]
