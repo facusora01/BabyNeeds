@@ -3,6 +3,44 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: multi-loader, paso 1 (common + forge) en 1.21.1
+
+**Qué.** Facu eligió `common` + un módulo por loader, en las 11 versiones. Empieza por 1.21.1.
+El código pasa a `common/` (compila contra vanilla con NeoForm, sin loader) y `forge/` (entrada
+`BabyNeedsForge`, red, config, puente de eventos, agua turbia). La config se arma con un
+`ConfigBuilder` que cada loader implementa; los datos de la entidad, la red y el bloque
+`grazed_dirt` pasan por `Platform`/`ModBlocks`. Wrapper a Gradle 8.8. Único cambio de
+comportamiento: el sonido de pisar al embestir y al echarse usa `getSoundType()` vanilla en vez
+de la variante con contexto de Forge.
+
+**Probado.** 123 tests verdes. Servidor dedicado Forge sin cliente sobre `world-1211` (mundo de
+la 0.2.0): `t_sp` y `t_frog` dan lo mismo que antes (osezno con madre y leche, la zorra deja al
+husk en 2.7, la osa se come el bacalao, el panda corta cañas, la rana sube a 35.9). Sin errores en
+el log. Sin probar en el cliente.
+
+**NeoForge (paso 2).** Módulo `neoforge/` sobre NeoForge 21.1.268: entrada `BabyNeedsNeoForge`,
+config con `ModConfigSpec`, paquete `StagePacket` (opcional: un cliente sin el mod puede entrar),
+puente de eventos (`LivingIncomingDamageEvent` hace de `LivingAttackEvent` y `LivingDamageEvent.Pre`
+de `LivingHurtEvent`), agua turbia por reflexión sobre `ClientExtensionsManager`, y un mixin que
+copia `ForgeData.BabyNeeds` a `NeoForgeData`. Probado en servidor dedicado sin cliente sobre una
+copia de `world-1211` jugada con Forge: el osezno conserva madre, etapa y progreso; `t_sp` y
+`t_frog` pasan igual que en Forge (el husk queda en 0.8, la rana sube a 72.9). Sin errores en el log.
+
+**Fabric (paso 3).** Módulo `fabric/` (Loom 1.7.4, Fabric API 0.116.19, Forge Config API Port
+21.1.6 adentro del jar). Eventos de Fabric API donde hay (carga de entidad, tracking, uso sobre
+entidad, daño, muerte, comandos, ticks, romper bloque) y mixins para el resto. La primera corrida
+falló con el zorro: no nacía el cachorro de la mod y la zorra no defendía, porque el zorro cría en
+su propio `FoxBreedGoal` sin pasar por `Animal`; se agregó un mixin ahí.
+
+**Probado.** Servidor dedicado sobre copias de `world-1211` (mundo jugado con Forge): en Fabric el
+osezno conserva madre y progreso; `t_sp` y `t_frog` pasan en Fabric y en NeoForge. Con la PC libre
+(Facu la liberó), cliente en Fabric y en NeoForge conectado a ese servidor: vaca echada, ternero,
+toro escarbando y chanchos sentados se ven bien; el chancho embarrado muestra la capa de barro; el
+agua sobre barro se tiñe marrón con degradé. En Fabric no hay niebla marrón bajo el agua (falta
+gancho en Fabric API, anotado en el plan). Gradle corre con JDK 21.
+
+**Sigue.** PR de la rama; después repetir la estructura en las otras 10 versiones.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro

@@ -5,7 +5,13 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- Nada. Lo próximo sale de la tabla de pendientes.
+- **P7/P8: multi-loader en 1.21.1** (rama `feat/multiloader-1.21.1`). Hecho: `common/`
+  (compila contra vanilla con NeoForm), `forge/`, `neoforge/` y `fabric/`, probados en servidor y
+  en cliente. Falta: abrir el PR, publicar los jars de NeoForge y Fabric, y repetir en las otras
+  10 ramas.
+- Límites conocidos de Fabric: sin niebla marrón bajo el agua turbia (solo el tinte; Fabric API no
+  tiene gancho de niebla), y el agua se actualiza al romper bloques pero no al ponerlos (lo cubre el
+  barrido cada 2 s alrededor de cada jugador).
 
 ## Pendiente
 
