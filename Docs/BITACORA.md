@@ -32,7 +32,10 @@ agarra bichos del piso. Facu escuchó el sonido de pasto al comer: venía del `l
 heredado de la gallina, y se sacó para la rana (`PeckGoal.scratch`, vacío en `SnapGoal`). Eso
 último no se volvió a probar en el juego, solo compila.
 
-**Por dónde seguir.** Facu decide cómo se ve la rana comiendo (E6). Si Facu no quiere otra feature en la 0.2.0,
+**Decidió Facu.** La lengua queda como en vanilla, sin moscas ni modelo propio. No hay más
+features para la 0.2.0: la Fase 1 se cierra y arranca el port a las 10 ramas.
+
+**Por dónde seguir.** Fase 2: portar el escarbado y las especies a 1.20.4 y siguientes. Si Facu no quiere otra feature en la 0.2.0,
 Fase 2: portar todo a las 10 ramas.
 
 ## 2026-12-17: plan por fases hasta NeoForge y Fabric
