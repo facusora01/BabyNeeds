@@ -15,7 +15,6 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
 | 17 | media | Miedo de la cabra en las demás versiones | Hecho en 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10 y 1.21.11. Falta 26.1.2 y 26.3. |
-| 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 
 ### Ports a otras versiones y loaders
 
@@ -40,6 +39,12 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Escarbado de toro y tercera tanda de especies (1.21.11, 2026-12-17)
+- Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
+  entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del
+  osezno en `Motherhood.tickOrphan`). Detalle en el PLAN de 1.20.1.
+- Mismo parche que 1.21.4 (escarbado en `ModelPoses.paw`); además los imports de zorro, panda, oso polar y rana van a sus paquetes nuevos (`animal.fox`, `animal.panda`, `animal.polarbear`). Probado: `./gradlew build` (tests incluidos); en el juego no.
 
 ### Miedo de la cabra y el camello (#9, 1.20.1, 2026-12-15)
 - La cabra y el camello piensan con brain vanilla, no con goals, así que el miedo se escribe en sus

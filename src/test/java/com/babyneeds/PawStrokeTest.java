@@ -10,47 +10,76 @@ import static org.junit.Assert.*;
  */
 public class PawStrokeTest {
 
-    private static final double LIFT = 0.7;
-    private static final double SCRAPE = 0.2;
+    private static final double RAISE = 2.5;
+    private static final double DRAG = 0.55;
     private static final int FRAMES = 400;
+
+    private static double angle(int frame) {
+        return PawStroke.angle(frame / (double) FRAMES % 1.0, DRAG);
+    }
+
+    private static double raise(int frame) {
+        return PawStroke.raise(frame / (double) FRAMES % 1.0, RAISE);
+    }
 
     @Test
     public void strokeStartsAndEndsAtRestSoItLoops() {
-        assertEquals(0.0, PawStroke.angle(0.0, LIFT, SCRAPE), 1e-9);
-        assertEquals(0.0, PawStroke.angle(0.999999, LIFT, SCRAPE), 1e-4);
+        assertEquals(0.0, PawStroke.angle(0.0, DRAG), 1e-9);
+        assertEquals(0.0, PawStroke.angle(0.999999, DRAG), 1e-4);
+        assertEquals(0.0, PawStroke.raise(0.999999, RAISE), 1e-4);
     }
 
     @Test
     public void legNeverJumpsBetweenFrames() {
-        // The seams between lift, scrape and return must not show as a pop.
-        double previous = PawStroke.angle(0.0, LIFT, SCRAPE);
+        // The seams between the drag and the return must not show as a pop.
         for (int i = 1; i <= FRAMES; i++) {
-            double angle = PawStroke.angle(i / (double) FRAMES % 1.0, LIFT, SCRAPE);
-            assertTrue("jump at frame " + i, Math.abs(angle - previous) < 0.03);
-            previous = angle;
+            assertTrue("angle jumps at frame " + i, Math.abs(angle(i) - angle(i - 1)) < 0.03);
+            assertTrue("hoof jumps at frame " + i, Math.abs(raise(i) - raise(i - 1)) < 0.1);
         }
     }
 
     @Test
-    public void hoofClearsTheGroundAndBarelyDigsIn() {
-        double highest = Double.NEGATIVE_INFINITY;
-        double lowest = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < FRAMES; i++) {
-            double height = PawStroke.hoofHeight(PawStroke.angle(i / (double) FRAMES, LIFT, SCRAPE));
-            highest = Math.max(highest, height);
-            lowest = Math.min(lowest, height);
+    public void hoofOnlyEverGoesBackwardsOnTheGround() {
+        // The complaint this was written for: a hoof that moves forward along the ground reads as
+        // kicking dirt ahead of her, not as pawing. On the ground it may only go back.
+        for (int i = 1; i <= FRAMES; i++) {
+            boolean grounded = raise(i) < 0.5 && raise(i - 1) < 0.5;
+            if (grounded) assertTrue("hoof slides forward at frame " + i, angle(i) >= angle(i - 1) - 1e-9);
         }
-        // Lifted far enough to read as a lift at the distance a player watches from...
-        assertTrue("hoof only rises " + highest, highest > 1.0);
-        // ...and the rake goes into the dirt a little, as raking does, but does not bury the hoof.
-        assertTrue("hoof sinks " + -lowest, lowest > -0.25);
+    }
+
+    @Test
+    public void dragStartsUnderHerAndEndsWellBehind() {
+        double furthest = 0.0;
+        for (int i = 0; i < FRAMES; i++) {
+            assertTrue("hoof goes ahead of her at frame " + i, angle(i) >= -1e-9);
+            furthest = Math.max(furthest, angle(i));
+        }
+        assertEquals(DRAG, furthest, 0.01);
+    }
+
+    @Test
+    public void hoofIsLiftedForTheWayForward() {
+        double highest = 0.0;
+        for (int i = 0; i < FRAMES; i++) highest = Math.max(highest, raise(i));
+        assertTrue("hoof only rises " + highest, highest > 2.0);
+    }
+
+    @Test
+    public void pivotShiftPutsTheHoofWhereTheStrokeSays() {
+        // Moving the pivot by the shift must land the hoof at the stroke's height for any angle.
+        for (int i = 0; i < FRAMES; i++) {
+            double shift = PawStroke.pivotShift(angle(i), raise(i));
+            // +y is down: shifting the pivot by s lowers the hoof by s.
+            assertEquals(raise(i), PawStroke.hoofHeight(angle(i)) - shift, 1e-9);
+        }
     }
 
     @Test
     public void hoofIsInTheDirtWhenTheServerKicksItUp() {
-        double atScrape = PawStroke.angle(PawStroke.SCRAPE_PHASE, LIFT, SCRAPE);
-        assertTrue("leg is not back yet: " + atScrape, atScrape > 0.0);
-        assertTrue(PawStroke.hoofHeight(atScrape) < 0.1);
+        double atScrape = PawStroke.angle(PawStroke.SCRAPE_PHASE, DRAG);
+        assertTrue("leg is not going back yet: " + atScrape, atScrape > 0.1);
+        assertEquals(0.0, PawStroke.raise(PawStroke.SCRAPE_PHASE, RAISE), 1e-9);
     }
 
     @Test

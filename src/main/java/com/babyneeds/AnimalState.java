@@ -1,5 +1,11 @@
 package com.babyneeds;
 
+import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.animal.panda.Panda;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.minecraft.world.entity.animal.frog.Frog;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
 import java.util.UUID;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -90,6 +96,10 @@ public final class AnimalState {
         if (entity instanceof Axolotl) return Species.AXOLOTL;
         if (entity instanceof Turtle) return Species.TURTLE;
         if (entity instanceof Camel) return Species.CAMEL;
+        if (entity instanceof Fox) return Species.FOX;
+        if (entity instanceof Panda) return Species.PANDA;
+        if (entity instanceof PolarBear) return Species.POLAR_BEAR;
+        if (entity instanceof Frog) return Species.FROG;
         // Llama before horse: it is a horse to the class hierarchy. Trader llamas are left alone -
         // they come and go with the trader and never breed.
         if (entity instanceof TraderLlama) return null;
@@ -99,6 +109,15 @@ public final class AnimalState {
         if (entity instanceof SkeletonHorse || entity instanceof ZombieHorse) return null;
         if (entity instanceof AbstractHorse) return Species.HORSE;
         return null;
+    }
+
+    /**
+     * What an animal eats, from the hand or off the ground. Vanilla's breeding food, except for the
+     * polar bear, which vanilla never breeds and so gives no food at all: it eats fish.
+     */
+    public static boolean eats(Animal animal, ItemStack stack) {
+        if (animal instanceof PolarBear) return stack.is(ItemTags.FISHES);
+        return animal.isFood(stack);
     }
 
     public static boolean isSupported(Entity entity) {
