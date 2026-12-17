@@ -611,6 +611,10 @@ public class AnimalEvents {
                 if (species != Species.AXOLOTL) {
                     animal.goalSelector.addGoal(5, new ScavengeGoal(animal));
                 }
+                // A frog's small slimes are rare away from a swamp: it lives on bugs off the ground.
+                if (species == Species.FROG) {
+                    animal.goalSelector.addGoal(6, new SnapGoal(animal, species));
+                }
             }
             case SEAGRASS -> animal.goalSelector.addGoal(5, new SeagrassGoal(animal, species));
             case BAMBOO -> {

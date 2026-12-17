@@ -241,8 +241,10 @@ Parrots are left to vanilla: they never breed, so there is nothing to raise.
   ground. Vanilla never breeds them, so a cub only ever comes with the world: it is given to the
   nearest she-bear, which comes into milk for it. She defends it as vanilla's polar bears do.
 - **Frogs** are only ever adults here: a tadpole is a fish to the game, with no stages and no
-  mother. A frog gets hungry slowly and feeds on the small slimes and magma cubes it catches, or a
-  slimeball from your hand.
+  mother. A frog gets hungry slowly and lives on bugs: it flicks its tongue at grass, dirt, mud,
+  moss or a lily pad, and now and then catches something. A patch it has worked over needs time to
+  recover, as with a hen. It also eats the small slimes and magma cubes it catches, and slimeballs
+  from your hand.
 
 Bees are left to vanilla: a bee larva grows in the hive on nectar, with nobody to nurse it and no
 pasture to graze.
@@ -405,9 +407,6 @@ v0.1.0 - first playable version. Known limits:
 - Vanilla grass spread speed is untouched. Rotation pressure comes from trampled ground compacting
   into coarse dirt instead, which needs no mixin. Slowing vanilla regrowth itself would.
 - Bees and parrots still use vanilla growth: bees grow in the hive, and parrots do not breed.
-- A frog finds its small slimes only where they spawn, so a frog far from a swamp or a slime chunk
-  goes hungry unless it is fed slimeballs. Hunger never kills it outright (see
-  `hunger.starvationDeathTicks`).
 - A wallow's water is ordinary vanilla water; lava, farmland hydration, source forming and
   everything else reacts exactly as vanilla does, because it is vanilla water. Colouring it needs
   reflection into a private Forge field, so a second mod that recolours water will conflict, and a

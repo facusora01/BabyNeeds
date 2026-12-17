@@ -15,8 +15,18 @@ jugadores conectados `tellraw` no queda en el log. Todo pasó: ver Hecho. La ran
 de vidrio de 3 y salía del corral: el corral ahora tiene techo. La rana tarda un par de minutos en
 ir por el slime. No se probó con cliente (no hay cambios de render), ni darle comida de la mano.
 
-**Por dónde seguir.** Si Facu no quiere otra feature en la 0.2.0, Fase 2: portar todo a las 10
-ramas.
+**Rana que come bichos.** La rana lejos de un pantano no tenía qué cazar. Facu pidió que tire la
+lengua al piso como si agarrara bichitos; dudaba de sumar una textura de moscas (como las hojas de
+los árboles). Se hizo sin textura nueva: `SnapGoal` hereda el picoteo de la gallina y usa la pose
+`USING_TONGUE` y el sonido de vanilla. La propuesta fue no dibujar las moscas, porque vanilla no
+tiene una partícula de insecto y habría que hacer textura y partícula propias en las 11 ramas; queda
+como opción si la lengua sola no se entiende (E6). Probado en servidor: sin slimes, en un corral de
+pasto, la rana pasó de 20 a 35.9 en 2 minutos. El primer intento del test le había puesto un piso de
+vidrio encima del pasto y la rana comía igual a través del vidrio (el alcance mide del bloque de la
+rana al de abajo); el test se corrigió. No se vio con cliente.
+
+**Por dónde seguir.** Ver la lengua con cliente (E6). Si Facu no quiere otra feature en la 0.2.0,
+Fase 2: portar todo a las 10 ramas.
 
 ## 2026-12-17: plan por fases hasta NeoForge y Fabric
 
