@@ -3,13 +3,42 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
-## 2026-12-17: multi-loader en 26.1.2
+## 2026-12-17: multi-loader en 1.21.5 – 26.1.2, y cómo seguir
 
-**Qué.** Misma división que en 1.21.1 (PR #97): `common/` + `forge/` + `neoforge/` + `fabric/`, armada con el mismo script y ajustada a las APIs de 26.1.2. NeoForge 26.1.2.130, Fabric API 0.155.5+26.1.2.
+**Qué.** Facu dijo "sí, mergeá y arrancá con las otras versiones": se mergeó 1.21.1 (#97) y se
+abrió un PR por versión con la división `common/` + `forge/` + `neoforge/` + `fabric/`:
+#98 (1.20.6), #99 (1.21.4), #100 (1.21.5), #101 (1.21.8), #102 (1.21.10), #103 (1.21.11) y
+#104 (26.1.2). Ninguno está mergeado: el merge lo hace Facu.
 
-**Probado.** Servidor dedicado sin cliente, `t_sp` y `t_frog` en los tres loaders: el osezno toma madre con leche, nace el cachorro de zorro y la zorra deja al husk muy herido, la osa se come el bacalao, el panda corta cañas, la rana sube. Sin errores en el log. Cliente sin probar.
+**Probado.** 1.20.6 a 1.21.11: servidor (`t_sp`, `t_frog`) y cliente (poses, cerdo embarrado, agua
+turbia) en los tres loaders. 26.1.2: compila en los tres; Forge pasó el servidor y abrió el
+cliente; **NeoForge y Fabric quedaron sin probar** (Facu tuvo que apagar la PC). El agua turbia de
+NeoForge y Fabric en 26.1.2 es código nuevo (mixin en `FluidStateModelSet.bake`): mirarla en el
+cliente antes de mergear #104.
 
-**Notas.** Built from the 1.21.11 multi-loader tree plus this branch's own changes. Minecraft 26.1 ships unobfuscated: Java 25, Gradle 9.9.4 (run Gradle itself on JDK 25), Fabric Loom 1.19.7 without remapping (access widener in the `official` namespace, no refmap), ForgeGradle 7 without mappings, ModDevGradle 2.0.151. Water's tint now lives on the baked fluid model, so NeoForge and Fabric wrap it with a mixin on `FluidStateModelSet.bake`; NeoForge keeps the brown fog through its fluid type extension. `LegacyDataFiles` (moves pasture and wallow data to the 26.1 folders) is now common and runs on all three loaders. Fabric API names follow Mojang's (`ServerLevelEvents`, `clientboundPlay`, `END_LEVEL_TICK`, `LivingEntityRenderLayerRegistrationCallback`). Forge's `EntityInteract` is `EntityInteractSpecific`; NeoForge's block break event is `BreakBlockEvent`. **Tests incomplete:** Forge passed the server test and its client opened; the NeoForge and Fabric server and client tests were cut short and still need to run.
+**Cambios por versión** (detalle en cada PR y en PLAN, sección Hecho):
+- 1.21.5: Loom 1.10.5 y Gradle 8.14.3 (FCAP 21.5 lo pide); FCAP pasa a `fabric.api.v5.ConfigRegistry`; `CompoundTag` devuelve `Optional`.
+- 1.21.8: Forge pasa a EventBus 7 (`BusGroup`, eventos cancelables devuelven `boolean`, ticks `.Post`); `EntityMixin` por `ValueInput`/`ValueOutput`; niebla de NeoForge sobre `FogData`.
+- 1.21.10: Loom 1.11.8; ticks de Forge son records; la capa de barro se agrega en el bus del juego; Fabric engancha `LivingEntityRenderer.submit` y el `dropFromLootTable` de cinco argumentos.
+- 1.21.11: Gradle 9.5, ForgeGradle 7, Loom 1.13.6, `ResourceLocation` pasa a `Identifier`, animales en subpaquetes (`animal.fox.Fox$FoxBreedGoal`).
+- 26.1.2: juego sin ofuscar, Java 25, Gradle 9.9.4 (Gradle mismo corre con JDK 25), Loom 1.19.7 sin remapeo, `LegacyDataFiles` pasa a `common`.
+
+**Cómo seguir.** Los scripts están en `tools/multiloader/` (ver su README). Orden:
+1. Terminar las pruebas de 26.1.2 desde la rama `feat/multiloader-26.1.2`, con
+   `JDK="C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"` antes de `lt.sh`/`lc.sh`.
+2. 26.3: `tools/multiloader/carry.sh 26.1.2 26.3` (deja la rama `feat/multiloader-26.3` con el
+   árbol de 26.1.2 y el diff propio de 26.3), resolver conflictos (en `common/` va el código sin
+   Forge: lo de Forge pasa a `forge/.../ForgeEvents`), `props.sh` con las versiones de NeoForge,
+   Fabric API y FCAP para 26.3, compilar, probar, PR a `26.3`. Ojo: `carry.sh` sale de
+   `feat/multiloader-26.1.2`, que todavía no está mergeada.
+3. 1.20.4 y 1.20.1 hacia atrás, desde 1.20.6 (#98). 1.20.1 usa Java 17 y las APIs viejas de red
+   y config; probar antes si NeoForge 1.20.1 carga el jar de Forge tal cual.
+
+**Notas.** El ruido de netty `kqueue`/`epoll` en el log de Forge 61+ en Windows no es del mod. El
+bacalao a veces no se lo come la osa en una corrida de NeoForge: es azar, en la siguiente sí.
+Un cliente de prueba que queda abierto escribe el mismo `babyneeds-common.toml` y hace que el
+servidor lo "corrija" en bucle: cerrar los clientes de prueba antes de otra corrida (`lc.sh` ya lo
+hace).
 
 ## 2026-12-17: versión 0.2.0
 

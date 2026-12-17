@@ -5,7 +5,14 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- Nada. Lo próximo sale de la tabla de pendientes.
+- **Multi-loader (P7 + P8) en todas las versiones.** Hecho 1.21.1 (mergeado, #97). PRs abiertos
+  para Facu: #98 (1.20.6), #99 (1.21.4), #100 (1.21.5), #101 (1.21.8), #102 (1.21.10),
+  #103 (1.21.11), #104 (26.1.2). Falta, en este orden:
+  1. 26.1.2: probar NeoForge y Fabric en servidor y cliente (sobre todo el agua turbia nueva).
+  2. 26.3, con `tools/multiloader/carry.sh 26.1.2 26.3`.
+  3. 1.20.4 y 1.20.1 (Java 17; probar antes si NeoForge 1.20.1 carga el jar de Forge).
+  4. Publicar los jars de NeoForge y Fabric en Modrinth y CurseForge (decisión de Facu).
+  Cómo: última entrada de [BITACORA.md](BITACORA.md) y `tools/multiloader/README.md`.
 
 ## Pendiente
 
