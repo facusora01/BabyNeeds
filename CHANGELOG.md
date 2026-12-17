@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Foxes, pandas, polar bears and frogs join the nursery. Fox kits, panda cubs and polar bear cubs
+  nurse, and their mothers defend them. Foxes and polar bears hunt; polar bears eat fish from your
+  hand or off the ground. Pandas eat bamboo off the ground and break stalks, leaving the bottom to
+  grow back. A polar bear cub that comes with the world is given to the nearest she-bear. Frogs get
+  hungry and catch bugs off the ground with their tongue, besides the small slimes and magma cubes
+  they hunt and slimeballs from your hand.
 - Muddy pigs now wear real mud: wet splotches with a little relief, caked on the legs, belly and
   snout and only splashed on the back, for adults and piglets.
 - Getting into muddy water now coats a pig too. Rolling in mud and muddy water are the only two

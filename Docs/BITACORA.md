@@ -3,6 +3,62 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: port del escarbado y las especies a las 10 ramas
+
+**Qué.** Un solo parche de código (el diff de `src` y `tools` desde antes del #72 hasta el #74),
+aplicado con `git apply -3` en cada rama, con los docs de cada rama al día. PRs #75 a #84.
+- Desde 1.20.6, conflictos solo donde la rama usa `DataComponents.FOOD`: se tomó lo de la rama
+  con `AnimalState.eats` en vez de `isFood`.
+- Desde 1.21.1, las funciones de `tools/bntest` van en `function/` y el ítem usa `count`.
+- Desde 1.21.4 no hay `PosedCowModel`: el escarbado va en `ModelPoses.paw`, y el pivote de la pata
+  lo repone el `resetPose` del modelo en cada cuadro.
+- Desde 1.21.11, zorro, panda, oso polar y rana están en paquetes propios (`animal.fox`, ...), y
+  las gamerules tienen nombres nuevos (`advance_time`, `spawn_mobs`); en 26.x la feature de pasto
+  es `grass`. Las escenas de 1.20.1 que se portaron se ajustaron.
+
+**Probado.** `./gradlew build` con tests en las 10 ramas. En el juego (servidor dedicado, `t_sp` y
+`t_frog`): 1.21.1 y 26.3, todo como en 1.20.1. En 26.3, con cliente, la vaca escarba con la cabeza
+baja y la pata arrastrando hacia atrás. Ojo: desde 1.21.2 el servidor se pausa a los 60 s sin
+jugadores (`pause-when-empty-seconds`); la primera prueba de la rana en 26.3 salió congelada por
+eso, y se repitió con el cliente conectado. En 1.21.11 la feature de pasto de `s_pen` no se probó.
+
+**Por dónde seguir.** Facu mergea #73, #74 y #75 a #84. Después, Fase 3: la 0.2.0.
+
+## 2026-12-17: zorro, panda, oso polar y rana
+
+**Qué.** Arranca la Fase 1. Facu eligió cómo entra cada especie: la zorra defiende al cachorro,
+al osezno se le asigna madre al generarse (vanilla no cruza osos polares), el panda come bambú del
+piso y de la caña, y la rana entra solo adulta. Las abejas quedan afuera. Detalle en PLAN.md, Hecho.
+
+**Probado.** Servidor dedicado con `world-1201` (el `world-server` lo guardó una versión más nueva
+y 1.20.1 ya no lo abre) y `/function bntest:t_sp`; los resultados se leyeron por RCON, porque sin
+jugadores conectados `tellraw` no queda en el log. Todo pasó: ver Hecho. La rana saltaba las paredes
+de vidrio de 3 y salía del corral: el corral ahora tiene techo. La rana tarda un par de minutos en
+ir por el slime. No se probó con cliente (no hay cambios de render), ni darle comida de la mano.
+
+**Rana que come bichos.** La rana lejos de un pantano no tenía qué cazar. Facu pidió que tire la
+lengua al piso como si agarrara bichitos; dudaba de sumar una textura de moscas (como las hojas de
+los árboles). Se hizo sin textura nueva: `SnapGoal` hereda el picoteo de la gallina y usa la pose
+`USING_TONGUE` y el sonido de vanilla. La propuesta fue no dibujar las moscas, porque vanilla no
+tiene una partícula de insecto y habría que hacer textura y partícula propias en las 11 ramas; queda
+como opción si la lengua sola no se entiende (E6). Probado en servidor: sin slimes, en un corral de
+pasto, la rana pasó de 20 a 35.9 en 2 minutos. El primer intento del test le había puesto un piso de
+vidrio encima del pasto y la rana comía igual a través del vidrio (el alcance mide del bloque de la
+rana al de abajo); el test se corrigió. No se vio con cliente.
+
+**Con cliente.** Escena `s_frog` (corral de barreras, cámara de costado) y 300 capturas con
+`PrintWindow`; los cuadros con lengua se encontraron contando píxeles rosados. La lengua sale recta
+hacia adelante y un poco hacia arriba, un bloque o más: parece que caza algo en el aire, no que
+agarra bichos del piso. Facu escuchó el sonido de pasto al comer: venía del `levelEvent 2001`
+heredado de la gallina, y se sacó para la rana (`PeckGoal.scratch`, vacío en `SnapGoal`). Eso
+último no se volvió a probar en el juego, solo compila.
+
+**Decidió Facu.** La lengua queda como en vanilla, sin moscas ni modelo propio. No hay más
+features para la 0.2.0: la Fase 1 se cierra y arranca el port a las 10 ramas.
+
+**Por dónde seguir.** Fase 2: portar el escarbado y las especies a 1.20.4 y siguientes. Si Facu no quiere otra feature en la 0.2.0,
+Fase 2: portar todo a las 10 ramas.
+
 ## 2026-12-17: plan por fases hasta NeoForge y Fabric
 
 **Qué.** El plan tenía los ports P1 a P6 todavía en Pendiente, aunque las 11 ramas de Forge ya
