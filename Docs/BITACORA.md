@@ -25,7 +25,14 @@ pasto, la rana pasó de 20 a 35.9 en 2 minutos. El primer intento del test le ha
 vidrio encima del pasto y la rana comía igual a través del vidrio (el alcance mide del bloque de la
 rana al de abajo); el test se corrigió. No se vio con cliente.
 
-**Por dónde seguir.** Ver la lengua con cliente (E6). Si Facu no quiere otra feature en la 0.2.0,
+**Con cliente.** Escena `s_frog` (corral de barreras, cámara de costado) y 300 capturas con
+`PrintWindow`; los cuadros con lengua se encontraron contando píxeles rosados. La lengua sale recta
+hacia adelante y un poco hacia arriba, un bloque o más: parece que caza algo en el aire, no que
+agarra bichos del piso. Facu escuchó el sonido de pasto al comer: venía del `levelEvent 2001`
+heredado de la gallina, y se sacó para la rana (`PeckGoal.scratch`, vacío en `SnapGoal`). Eso
+último no se volvió a probar en el juego, solo compila.
+
+**Por dónde seguir.** Facu decide cómo se ve la rana comiendo (E6). Si Facu no quiere otra feature en la 0.2.0,
 Fase 2: portar todo a las 10 ramas.
 
 ## 2026-12-17: plan por fases hasta NeoForge y Fabric

@@ -37,7 +37,7 @@ entra solo adulta y las abejas quedan afuera. Todo hecho (ver Hecho).
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| E6 | alta | Ver la lengua de la rana con cliente | La animación vanilla saca la lengua hacia adelante, no hacia abajo; ver si hacia el bloque del piso se entiende. Si no, inclinar la rana o sumar partículas de bichos. |
+| E6 | alta | Decidir cómo se ve la rana comiendo | Visto con cliente: la lengua vanilla sale recta hacia adelante y algo hacia arriba, larga (un bloque o más), como cazando algo en el aire; no apunta al piso. Opciones: dejarla así, sumar moscas (partícula propia) para que tenga a qué tirarle, o bajar la lengua con un modelo propio de rana (render nuevo en las 11 ramas). Facu decide. |
 | E7 | alta | Otra feature para la 0.2.0, si Facu quiere | Si no hay, cerrar la Fase 1. |
 
 ### Fase 2: portar todo a las otras 10 ramas (media)
@@ -106,8 +106,8 @@ crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
   41.4). Sin cliente: el render no cambia.
 - La rana come bichos del piso (`SnapGoal`, pedido de Facu): mira un bloque de pasto, tierra, barro,
   musgo o un nenúfar y le tira la lengua con la animación y el sonido vanilla (`Pose.USING_TONGUE`).
-  Es el picoteo de la gallina: la mayoría falla y el bloque se agota. Los bichos no se dibujan, solo
-  saltan pedacitos del bloque. Sin slimes, en pasto, pasó de 20 a 35.9 de nutrición en 2 minutos.
+  Es el picoteo de la gallina: la mayoría falla y el bloque se agota. Los bichos no se dibujan, y el
+  bloque no suena ni suelta pedacitos (Facu: el ruido de pasto no tenía sentido, no come pasto). Sin slimes, en pasto, pasó de 20 a 35.9 de nutrición en 2 minutos.
 
 ### Ports de Forge, P1 a P6 (2026-12-08 a 2026-12-15)
 - Forge 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y 26.3, cada uno en

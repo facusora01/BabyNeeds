@@ -1,6 +1,7 @@
 package com.babyneeds;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.Animal;
@@ -9,8 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * A frog catching bugs off the ground: it faces a patch of grass, mud or moss and flicks its
- * tongue at it, vanilla's own tongue animation. The bugs are not drawn; the bits flying off the
- * block are the catch. Everything else is the hen's pecking: most flicks miss, and a patch worked
+ * tongue at it, vanilla's own tongue animation and sound. The bugs are not drawn, and the block
+ * makes no sound and sheds nothing: the frog takes bugs, not grass. Everything else is the hen's pecking: most flicks miss, and a patch worked
  * over has nothing left until it recovers, so a frog has to keep moving. Without it, a frog far from
  * the small slimes it hunts would have nothing at all to eat.
  */
@@ -45,6 +46,11 @@ public class SnapGoal extends PeckGoal {
     protected void consume(BlockPos pos, BlockState state) {
         animal.setPose(Pose.STANDING);
         super.consume(pos, state);
+    }
+
+    /** No crunch of grass and no bits of block: only the tongue, which has its own sound. */
+    @Override
+    protected void scratch(ServerLevel server, BlockPos pos, BlockState state) {
     }
 
     @Override
