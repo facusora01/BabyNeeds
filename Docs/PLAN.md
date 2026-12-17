@@ -15,7 +15,6 @@ Prioridad: **alta** = lo próximo, **media** = después, **baja** = algún día.
 |---|---|---|---|
 | 12 | alta | Publicar la 0.1.0 (Forge 1.20.1) | Antes de P1, decisión de Facu (2026-12-07). Listo: fecha en `CHANGELOG.md`, jar de `./gradlew build` y textos en `Docs/PUBLICAR.md`. Falta que Facu cree los proyectos en Modrinth y CurseForge, suba el jar y ponga el tag `v0.1.0`. |
 | 17 | media | Miedo de la cabra en las demás versiones | Hecho en 1.20.1, 1.20.4, 1.20.6 y 1.21.1. Falta 1.21.4 a 26.3. |
-| 6 | baja | Más especies, tercera tanda | Rana (renacuajo en agua), zorro, oso panda, oso polar, abejas: siguen con crecimiento vanilla. El loro queda afuera: no se cruza. |
 
 ### Ports a otras versiones y loaders
 
@@ -41,6 +40,12 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Escarbado de toro y tercera tanda de especies (1.21.1, 2026-12-17)
+- Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
+  entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del
+  osezno en `Motherhood.tickOrphan`). Detalle en el PLAN de 1.20.1.
+- Conflictos solo donde 1.21.1 usa `DataComponents.FOOD`; las funciones de `tools/bntest` van en `function/` y el ítem del test usa `count`. Probado en servidor dedicado (`world-1211`, `t_sp` y `t_frog`): el osezno toma a la osa como madre y ella tiene leche; nace un cachorro de zorro y la zorra deja al husk en 4.6 de 20; la osa se come el bacalao; el panda pasa de 30 a 45 cortando una caña, con las bases intactas; la rana sin slimes pasa de 20 a 29.9 en 2 minutos. Sin cliente.
 
 ### Miedo de la cabra y el camello (#9, 1.20.1, 2026-12-15)
 - La cabra y el camello piensan con brain vanilla, no con goals, así que el miedo se escribe en sus
