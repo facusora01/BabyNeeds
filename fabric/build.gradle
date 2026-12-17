@@ -1,0 +1,50 @@
+plugins {
+    id 'multiloader-loader'
+    id 'fabric-loom' version '1.13.6'
+}
+
+repositories {
+    maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    // NeoForge's config API on Fabric, so the config file is the same babyneeds-common.toml.
+    modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+    include "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/babyneeds.accesswidener')
+    mixin {
+        defaultRefmapName = 'babyneeds.refmap.json'
+    }
+    runs {
+        client {
+            client()
+            runDir '../run'
+        }
+        server {
+            server()
+            runDir '../run'
+        }
+    }
+}
+
+processResources {
+    var props = [
+            minecraft_version            : minecraft_version,
+            fabric_loader_version        : fabric_loader_version,
+            mod_id                       : mod_id,
+            mod_name                     : mod_name,
+            mod_license                  : mod_license,
+            mod_version                  : mod_version,
+            mod_authors                  : mod_authors,
+            mod_description              : mod_description,
+    ]
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
+}
