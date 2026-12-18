@@ -3,6 +3,30 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-18: multi-loader en 26.3
+
+**Qué.** Se mergeó #104 (26.1.2) y se armó `feat/multiloader-26.3` con el árbol de 26.1.2 y el diff
+propio de 26.3. Un solo conflicto (`ClientRenderEvents`: la capa de barro ya vive en cada loader).
+Cambios de API en PLAN, sección Hecho.
+
+**Probado.** `./gradlew build` en los tres loaders, 123 tests en verde. Servidor dedicado, `t_sp` y
+`t_frog` en los tres: el osezno toma madre con leche, nace el cachorro de zorro y el husk queda en 0.8
+(NeoForge) y 2.7 (Fabric y Forge) de 20, el bacalao desaparece, las bases del bambú quedan y la rana
+pasa de 20 a 47.9, 35.9 y 41.9. En NeoForge el panda de `t_sp` no comió en 100 s; seis pandas con
+hambre comieron todos en el primer minuto, así que era azar.
+
+**Mundos.** NeoForge y Fabric abrieron un mundo guardado con su jar de 26.1.2; Forge, el de Fabric. Se
+conservan etapa, madre, progreso y nutrición de la vaca de prueba, `grazed_dirt` y la config
+cambiada (`muddyWater = false`). En NeoForge también el registro de pasto comido (`pasture.dat`).
+Límite: Forge no lee `NeoForgeData`, así que un mundo que pasa de NeoForge a Forge pierde el estado
+de los animales.
+
+**Sin probar.** El cliente de los tres loaders (poses, capa de barro, agua turbia, niebla).
+
+**Ojo.** `carry.sh` compara las dos ramas de Forge: si la versión anterior ya tiene mergeado el
+multi-loader, usar el commit de antes del merge (`<merge>^1`). Y la primera vez que Gradle prepara
+Forge en una carpeta nueva no pueden correr dos a la vez.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro

@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.babyneeds.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["AnimalMixin", "EntityMixin", "FoxBreedGoalMixin", "LivingEntityMixin"],
+  "client": ["FluidStateModelSetMixin", "LivingEntityRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

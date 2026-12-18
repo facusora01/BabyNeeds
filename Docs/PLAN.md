@@ -5,7 +5,12 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- Nada. Lo próximo sale de la tabla de pendientes.
+- **Multi-loader (P7 + P8) en todas las versiones.** Mergeados: 1.21.1 (#97), 1.21.4 (#99), 1.21.5
+  (#100), 1.21.8 (#101), 1.21.10 (#102), 1.21.11 (#103) y 26.1.2 (#104). Abierto: #98 (1.20.6; su
+  bitácora dice cliente sin probar, la de 26.1.2 dice probado: confirmarlo). Falta, en este orden:
+  1. 26.3 (esta rama): probar el cliente de los tres loaders. El servidor ya pasó.
+  2. 1.20.4 y 1.20.1, desde 1.20.6 (Java 17).
+  3. Publicar los jars de NeoForge y Fabric en Modrinth y CurseForge (decisión de Facu).
 
 ## Pendiente
 
@@ -39,6 +44,14 @@ bitácora qué se vio y qué no. Cada fase tiene que abrir un mundo guardado con
 perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Multi-loader en 26.3 (2026-12-18)
+- El código pasa a `common/` (NeoForm 26.3-2) más `forge/`, `neoforge/` (NeoForge 26.3.0.119) y
+  `fabric/` (Fabric API 0.170.0+26.3, Forge Config API Port 26.3.1), igual que en 26.1.2.
+- NeoForge 26.3 cambia `ModConfig.Type.COMMON` por `LOCAL`, que por defecto usaría
+  `babyneeds-local.toml`: se registra con el nombre `babyneeds-common.toml` para no perder la config
+  de nadie. La capa sobre la pantalla dentro del agua pasa de `renderOverlay` a `extractOverlay`.
+- Servidor probado en los tres loaders, con mundos guardados en 26.1.2. Cliente sin probar.
 
 ### Escarbado de toro y tercera tanda de especies (26.3, 2026-12-17)
 - Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
