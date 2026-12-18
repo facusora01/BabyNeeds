@@ -40,6 +40,11 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### Multi-loader en 1.21.4 (2026-12-17)
+
+- El código pasa a `common/` (compila contra vanilla con NeoForm) más `forge/`, `neoforge/` (NeoForge 21.4.161) y `fabric/` (Fabric API 0.119.4+1.21.4), igual que en 1.21.1. Probado en servidor dedicado con `t_sp` y `t_frog` en los tres loaders.
+- Los mixins de modelos (poses) son de Minecraft vanilla y pasan a `common/` (`babyneeds.mixins.json`), que los tres loaders cargan. El bloque se construye con su id (`createGrazedDirt(ResourceKey)`, desde 1.21.2). En NeoForge 21.4 el color de la niebla es `Vector4f`. En Fabric, `dropFromLootTable` recibe `ServerLevel`. Probado también en el cliente de los tres loaders con capturas F2: poses, barro del chancho y agua turbia.
+
 ### Escarbado de toro y tercera tanda de especies (1.21.4, 2026-12-17)
 - Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
   entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del
