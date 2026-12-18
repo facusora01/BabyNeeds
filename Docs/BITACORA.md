@@ -3,6 +3,31 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-18: multi-loader en 1.20.4
+
+**Qué.** Misma división que en 1.20.6: `common/` + `forge/` + `neoforge/` + `fabric/`, armada desde ese
+árbol. NeoForge 20.4.253, Fabric API 0.97.3+1.20.4, Forge Config API Port 20.4.3, Java 17.
+
+**Probado.** `./gradlew build` con 123 tests en verde. Servidor dedicado con `t_sp` y `t_frog` en los tres
+loaders: osezno con madre y leche, cachorro de zorro, husk herido, bambú cortado, rana comiendo. Los jars
+finales, instalados en un servidor real de cada loader: arrancan, `t_sp` anda, y el estado de los animales
+y `grazed_dirt` siguen después de reiniciar. Cliente en los tres, con capturas: vaca acostada y escarbando,
+chancho sentado, capa de barro y agua turbia. La niebla marrón anda en Forge y NeoForge; Fabric no la tiene
+(#97). Una vaca con `ForgeData.BabyNeeds` conserva su estado en los tres.
+
+**Notas.**
+- El `forge/build.gradle` de 1.20.6 trae `reobf = false`. En 1.20.4 hay que sacarlo: Forge corre con
+  nombres SRG hasta 1.20.4, y sin remapear el jar compila y anda en desarrollo pero no en un juego real.
+- `ItemStack.getFoodProperties(entity)` es de Forge y NeoForge, no de vanilla: pasa por
+  `Platform.foodProperties`. En Fabric se usa el valor del ítem.
+- NeoForge 20.4 usa `META-INF/mods.toml`, `Mod.EventBusSubscriber`, `TickEvent` y
+  `RegisterPayloadHandlerEvent`. Fabric usa `FabricPacket`/`PacketType`.
+
+**Límites.** Forge no lee `NeoForgeData`: un mundo que pasa de NeoForge a Forge pierde el estado de los
+animales. NeoForge 20.4 escribe un aviso en el log por cada paquete a un jugador que no tiene el mod (el
+paquete no se manda); no se probó con un cliente vanilla. La caja de golpe sigue sin achicarse con la etapa
+en 1.20.4, como antes.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro
