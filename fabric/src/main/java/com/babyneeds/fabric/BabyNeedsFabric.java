@@ -1,0 +1,71 @@
+package com.babyneeds.fabric;
+
+import com.babyneeds.AnimalEvents;
+import com.babyneeds.BabyNeeds;
+import com.babyneeds.Config;
+import com.babyneeds.ModBlocks;
+import com.babyneeds.ModCommands;
+import com.babyneeds.Motherhood;
+import com.babyneeds.PastureRegrowth;
+import com.babyneeds.WallowEvents;
+import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.fml.config.ModConfig;
+
+/**
+ * Fabric entry point. What Fabric API has an event for is wired here; the rest (births, the living
+ * tick, loot, attack damage, the saved entity data) comes in through the mixins.
+ */
+public class BabyNeedsFabric implements ModInitializer {
+
+    @Override
+    public void onInitialize() {
+        ForgeConfigRegistry.INSTANCE.register(BabyNeeds.MODID, ModConfig.Type.COMMON, (ForgeConfigSpec) Config.SPEC);
+
+        Block grazedDirt = Registry.register(BuiltInRegistries.BLOCK,
+                new ResourceLocation(BabyNeeds.MODID, ModBlocks.GRAZED_DIRT_ID),
+                ModBlocks.createGrazedDirt());
+        ModBlocks.GRAZED_DIRT = () -> grazedDirt;
+
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> AnimalEvents.onEntityJoinLevel(level, entity));
+        EntityTrackingEvents.START_TRACKING.register((target, player) -> AnimalEvents.onStartTracking(player, target));
+
+        // Fabric calls this once for the right-click on the entity (no hit result) and once more for
+        // the click on a point of it; Forge's EntityInteract is the first one only.
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
+            if (hitResult != null) return InteractionResult.PASS;
+            AnimalEvents.Interaction interaction =
+                    new AnimalEvents.Interaction(player, entity, player.getItemInHand(hand));
+            AnimalEvents.onEntityInteract(interaction);
+            return interaction.isCanceled() ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        });
+
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            if (AnimalEvents.onCactus(entity, source)) return false;
+            Motherhood.onDefenderAttacks(entity, source);
+            return true;
+        });
+        // Forge's LivingHurtEvent (a mother defends, the herd panics) comes from LivingEntityMixin.actuallyHurt.
+        ServerLivingEntityEvents.AFTER_DEATH.register(AnimalEvents::onPreyKilled);
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> ModCommands.register(dispatcher));
+        ServerTickEvents.END_WORLD_TICK.register(PastureRegrowth::onLevelTick);
+        ServerTickEvents.END_SERVER_TICK.register(WallowEvents::onServerTick);
+        // ponytail: no block-place hook in Fabric API; the sweep around players every 2 s covers it.
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) ->
+                WallowEvents.onBlockChanged(level, pos));
+    }
+}

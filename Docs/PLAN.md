@@ -5,7 +5,8 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **Fase 4, NeoForge.** Facu pidió arrancar NeoForge y Fabric (2026-12-17). Primero N1 a N3.
+- **Fases 4 y 5, NeoForge y Fabric.** El código está en las 11 versiones (2026-12-18). Falta N1 (cliente) y
+  publicar (N5, F2).
 
 ## Pendiente
 
@@ -41,9 +42,6 @@ etapas. `PastureData`/`WallowData` y el id `babyneeds:grazed_dirt` se conservan 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
 | N1 | alta | Probar el jar de Forge 1.20.1 en NeoForge 1.20.1 | Servidor: hecho (2026-12-17), anda igual que en Forge (ver Hecho). Falta el cliente (poses, capa de barro, agua turbia, red) y, si anda, marcar los archivos 0.2.0+1.20.1 con el loader `neoforge` en Modrinth y CurseForge. |
-| N2 | alta | Estructura multi-loader | Decidido: `common/` + `forge/`, `neoforge/`, `fabric/` en cada rama, sin Architectury. Base: MultiLoader-Template de la versión. |
-| N3 | alta | Versiones | Decidido: las 11. Orden: 1.21.1 primero (molde), después el resto de a una. En 1.20.1 NeoForge ya carga el jar de Forge, pero igual entra en la estructura para Fabric. |
-| N4 | baja | Separar `common` y armar el módulo NeoForge, por versión elegida | Red, config, eventos y `getPersistentData` cambian de API entre Forge y NeoForge. Mundo guardado con Forge tiene que abrir en NeoForge sin perder crías, etapas ni pasto comido. |
 | N5 | baja | Publicar NeoForge | Mismo proyecto en Modrinth y CurseForge, loader `neoforge`. |
 
 ### Fase 5: Fabric (baja)
@@ -52,7 +50,6 @@ Sobre el mismo `common` de la Fase 4, en las mismas versiones. Notas en [PORTS.m
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| F1 | baja | Módulo Fabric | Lo que Forge da y Fabric no: eventos de entidades (mixins o Fabric API), config (`babyneeds-common.toml`, con Forge Config API Port), red, `getPersistentData` (`AnimalState`, pasa a la Data Attachment API) y el agua turbia (`FluidRenderHandler`). |
 | F2 | baja | Probar en el juego y publicar Fabric | Loader `fabric` en Modrinth y CurseForge. Requiere Fabric API como dependencia. |
 
 En cada fase: correr los tests, probar en el juego con `tools/bntest` y anotar en la bitácora qué
@@ -60,6 +57,11 @@ se vio y qué no. Cada versión nueva tiene que abrir un mundo guardado con la a
 crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### Multi-loader en 1.20.1 y en las 11 versiones (N2, N3, N4, F1, 2026-12-18)
+- `common/` + `forge/` + `fabric/` en 1.20.1; en las demás, también `neoforge/`. En 1.20.1 NeoForge usa el jar
+  de Forge. Probado en servidor y cliente de Forge y Fabric, y con los jars finales en servidores reales
+  (NeoForge incluido). Límite: Fabric no tiene la niebla marrón bajo el agua (#97).
 
 ### El jar de Forge 1.20.1 en servidor NeoForge 1.20.1 (N1, 2026-12-17)
 - Servidor NeoForge 47.1.106 (con Java 17) en la carpeta temporal, sin ventana, con
