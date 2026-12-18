@@ -3,7 +3,7 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
-## 2026-12-18: servidor de NeoForge y Fabric en 26.1.2
+## 2026-12-18: servidor y cliente de NeoForge y Fabric en 26.1.2
 
 **Qué.** Facu aprobó mergear #96 y #99 a #103, y seguir con las pruebas de 26.1.2 (#104). Sin
 cambios de código.
@@ -16,12 +16,16 @@ bacalao desaparece, el panda corta caña y las bases quedan, y la rana pasa de 2
 etapa, madre, progreso, nutrición y barro en los dos, también después de guardar y reiniciar el
 servidor. Sin errores del mod en el log.
 
-**Sin probar.** El cliente de NeoForge y Fabric: el agua turbia es código nuevo, mirarla antes de
-mergear #104.
+**Cliente.** NeoForge y Fabric, con capturas F2: vaca escarbando y acostada, chancho sentado, capa de
+barro del chancho y agua turbia con su degradé, iguales en los dos; el agua lejos del barro sigue
+azul. En NeoForge la niebla marrón bajo el agua cierra la vista a ras de un piso de barro. En Fabric
+no hay niebla, solo el tinte (límite conocido desde 1.21.1, #97). Sin errores del mod en el log.
 
 **Notas.** El panda muerde cualquier segmento a su alcance, no siempre el segundo: para ver si comió,
 mirar toda la caña. El estado de prueba tiene que llevar `Init:1b`; sin eso el mod lo toma por un animal
-nuevo y le pone la nutrición en 75.
+nuevo y le pone la nutrición en 75. La niebla se mide a la altura de los ojos y un bloque abajo: para
+verla, la cámara va en el bloque de agua que toca el barro. El cliente de prueba se conecta a
+`127.0.0.1`, no a `localhost`, si el servidor tiene `server-ip=127.0.0.1`.
 
 ## 2026-12-17: multi-loader en 1.21.5 – 26.1.2, y cómo seguir
 
