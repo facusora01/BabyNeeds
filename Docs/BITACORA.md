@@ -3,6 +3,28 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-18: cliente de 1.20.6 en los tres loaders
+
+**Qué.** La entrada de abajo dice "cliente sin probar" y la bitácora de 26.1.2 decía lo contrario: se
+probó de nuevo. Sin cambios de código.
+
+**Probado.** `./gradlew build` con 123 tests en verde. Cliente de Forge, NeoForge y Fabric con
+capturas: vaca acostada y escarbando, chancho sentado, capa de barro y agua turbia con su degradé,
+iguales en los tres; el agua limpia sigue azul. La niebla marrón a ras de un piso de barro anda en
+Forge y NeoForge; Fabric no la tiene (#97). Una vaca con `ForgeData.BabyNeeds` conserva etapa, madre,
+progreso y nutrición en los tres; con `NeoForgeData`, en NeoForge y Fabric. Sin errores del mod.
+
+**Límite.** Forge no lee `NeoForgeData`: un mundo que pasa de NeoForge a Forge pierde el estado de los
+animales.
+
+## 2026-12-17: multi-loader en 1.20.6
+
+**Qué.** Misma división que en 1.21.1 (PR #97): `common/` + `forge/` + `neoforge/` + `fabric/`, armada con el mismo script y ajustada a las APIs de 1.20.6. NeoForge 20.6.144, Fabric API 0.100.8+1.20.6.
+
+**Probado.** Servidor dedicado sin cliente, `t_sp` y `t_frog` en los tres loaders: el osezno toma madre con leche, nace el cachorro de zorro y la zorra deja al husk muy herido, la osa se come el bacalao, el panda corta cañas, la rana sube. Sin errores en el log. Cliente sin probar.
+
+**Notas.** En 1.20.6 no existe `ResourceLocation.fromNamespaceAndPath` (se usa `new ResourceLocation`); NeoForge 20.6 todavía tiene `LivingAttackEvent`/`LivingHurtEvent` y guarda el render del agua en `FluidType.renderProperties` (como Forge); Fabric API de 1.20.6 no tiene `AFTER_DAMAGE`, así que el golpe que defiende la madre entra por un mixin en `LivingEntity.actuallyHurt`.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro

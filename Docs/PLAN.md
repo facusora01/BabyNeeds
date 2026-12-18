@@ -42,6 +42,11 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### Multi-loader en 1.20.6 (2026-12-17)
+
+- El código pasa a `common/` (compila contra vanilla con NeoForm) más `forge/`, `neoforge/` (NeoForge 20.6.144) y `fabric/` (Fabric API 0.100.8+1.20.6), igual que en 1.21.1. Probado en servidor dedicado con `t_sp` y `t_frog` en los tres loaders.
+- En 1.20.6 no existe `ResourceLocation.fromNamespaceAndPath` (se usa `new ResourceLocation`); NeoForge 20.6 todavía tiene `LivingAttackEvent`/`LivingHurtEvent` y guarda el render del agua en `FluidType.renderProperties` (como Forge); Fabric API de 1.20.6 no tiene `AFTER_DAMAGE`, así que el golpe que defiende la madre entra por un mixin en `LivingEntity.actuallyHurt`.
+
 ### Escarbado de toro y tercera tanda de especies (1.20.6, 2026-12-17)
 - Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
   entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del

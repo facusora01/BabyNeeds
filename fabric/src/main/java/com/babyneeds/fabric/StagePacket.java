@@ -1,0 +1,22 @@
+package com.babyneeds.fabric;
+
+import com.babyneeds.BabyNeeds;
+import com.babyneeds.StageSyncPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+
+/** The stage sync message, wrapped as the payload Fabric sends. */
+public record StagePacket(StageSyncPayload payload) implements CustomPacketPayload {
+    public static final Type<StagePacket> TYPE =
+            new Type<>(new ResourceLocation(BabyNeeds.MODID, "stage_sync"));
+    public static final StreamCodec<FriendlyByteBuf, StagePacket> CODEC = StreamCodec.of(
+            (buf, packet) -> packet.payload().toBytes(buf),
+            buf -> new StagePacket(new StageSyncPayload(buf)));
+
+    @Override
+    public Type<StagePacket> type() {
+        return TYPE;
+    }
+}
