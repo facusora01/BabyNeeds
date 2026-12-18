@@ -1,0 +1,4 @@
+*.log
+lc-build.bak
+sptest-*.sh
+*.png

@@ -3,6 +3,67 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-18: servidor y cliente de NeoForge y Fabric en 26.1.2
+
+**Qué.** Facu aprobó mergear #96 y #99 a #103, y seguir con las pruebas de 26.1.2 (#104). Sin
+cambios de código.
+
+**Probado.** `:common:build :neoforge:build :fabric:build` con 123 tests en verde. Servidor dedicado
+con un mundo llano nuevo, `t_sp` y `t_frog`, en los dos loaders: el osezno toma a la osa como madre y
+hay leche, nace el cachorro de zorro y el husk queda en 2.7 (NeoForge) y 4.6 (Fabric) de 20, el
+bacalao desaparece, el panda corta caña y las bases quedan, y la rana pasa de 20 a 41.9 (NeoForge) y
+35.9 (Fabric). Una vaca con `ForgeData.BabyNeeds` y otra con `NeoForgeData.BabyNeeds` conservan
+etapa, madre, progreso, nutrición y barro en los dos, también después de guardar y reiniciar el
+servidor. Sin errores del mod en el log.
+
+**Cliente.** NeoForge y Fabric, con capturas F2: vaca escarbando y acostada, chancho sentado, capa de
+barro del chancho y agua turbia con su degradé, iguales en los dos; el agua lejos del barro sigue
+azul. En NeoForge la niebla marrón bajo el agua cierra la vista a ras de un piso de barro. En Fabric
+no hay niebla, solo el tinte (límite conocido desde 1.21.1, #97). Sin errores del mod en el log.
+
+**Notas.** El panda muerde cualquier segmento a su alcance, no siempre el segundo: para ver si comió,
+mirar toda la caña. El estado de prueba tiene que llevar `Init:1b`; sin eso el mod lo toma por un animal
+nuevo y le pone la nutrición en 75. La niebla se mide a la altura de los ojos y un bloque abajo: para
+verla, la cámara va en el bloque de agua que toca el barro. El cliente de prueba se conecta a
+`127.0.0.1`, no a `localhost`, si el servidor tiene `server-ip=127.0.0.1`.
+
+## 2026-12-17: multi-loader en 1.21.5 – 26.1.2, y cómo seguir
+
+**Qué.** Facu dijo "sí, mergeá y arrancá con las otras versiones": se mergeó 1.21.1 (#97) y se
+abrió un PR por versión con la división `common/` + `forge/` + `neoforge/` + `fabric/`:
+#98 (1.20.6), #99 (1.21.4), #100 (1.21.5), #101 (1.21.8), #102 (1.21.10), #103 (1.21.11) y
+#104 (26.1.2). Ninguno está mergeado: el merge lo hace Facu.
+
+**Probado.** 1.20.6 a 1.21.11: servidor (`t_sp`, `t_frog`) y cliente (poses, cerdo embarrado, agua
+turbia) en los tres loaders. 26.1.2: compila en los tres; Forge pasó el servidor y abrió el
+cliente; **NeoForge y Fabric quedaron sin probar** (Facu tuvo que apagar la PC). El agua turbia de
+NeoForge y Fabric en 26.1.2 es código nuevo (mixin en `FluidStateModelSet.bake`): mirarla en el
+cliente antes de mergear #104.
+
+**Cambios por versión** (detalle en cada PR y en PLAN, sección Hecho):
+- 1.21.5: Loom 1.10.5 y Gradle 8.14.3 (FCAP 21.5 lo pide); FCAP pasa a `fabric.api.v5.ConfigRegistry`; `CompoundTag` devuelve `Optional`.
+- 1.21.8: Forge pasa a EventBus 7 (`BusGroup`, eventos cancelables devuelven `boolean`, ticks `.Post`); `EntityMixin` por `ValueInput`/`ValueOutput`; niebla de NeoForge sobre `FogData`.
+- 1.21.10: Loom 1.11.8; ticks de Forge son records; la capa de barro se agrega en el bus del juego; Fabric engancha `LivingEntityRenderer.submit` y el `dropFromLootTable` de cinco argumentos.
+- 1.21.11: Gradle 9.5, ForgeGradle 7, Loom 1.13.6, `ResourceLocation` pasa a `Identifier`, animales en subpaquetes (`animal.fox.Fox$FoxBreedGoal`).
+- 26.1.2: juego sin ofuscar, Java 25, Gradle 9.9.4 (Gradle mismo corre con JDK 25), Loom 1.19.7 sin remapeo, `LegacyDataFiles` pasa a `common`.
+
+**Cómo seguir.** Los scripts están en `tools/multiloader/` (ver su README). Orden:
+1. Terminar las pruebas de 26.1.2 desde la rama `feat/multiloader-26.1.2`, con
+   `JDK="C:\Program Files\Eclipse Adoptium\jdk-25.0.4.101-hotspot"` antes de `lt.sh`/`lc.sh`.
+2. 26.3: `tools/multiloader/carry.sh 26.1.2 26.3` (deja la rama `feat/multiloader-26.3` con el
+   árbol de 26.1.2 y el diff propio de 26.3), resolver conflictos (en `common/` va el código sin
+   Forge: lo de Forge pasa a `forge/.../ForgeEvents`), `props.sh` con las versiones de NeoForge,
+   Fabric API y FCAP para 26.3, compilar, probar, PR a `26.3`. Ojo: `carry.sh` sale de
+   `feat/multiloader-26.1.2`, que todavía no está mergeada.
+3. 1.20.4 y 1.20.1 hacia atrás, desde 1.20.6 (#98). 1.20.1 usa Java 17 y las APIs viejas de red
+   y config; probar antes si NeoForge 1.20.1 carga el jar de Forge tal cual.
+
+**Notas.** El ruido de netty `kqueue`/`epoll` en el log de Forge 61+ en Windows no es del mod. El
+bacalao a veces no se lo come la osa en una corrida de NeoForge: es azar, en la siguiente sí.
+Un cliente de prueba que queda abierto escribe el mismo `babyneeds-common.toml` y hace que el
+servidor lo "corrija" en bucle: cerrar los clientes de prueba antes de otra corrida (`lc.sh` ya lo
+hace).
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro
