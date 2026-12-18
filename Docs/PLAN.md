@@ -24,9 +24,16 @@ cambio se hace primero en 1.20.1 y se lleva a cada versión con una rama tempora
 Las 11 ramas: 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y
 26.3.
 
-### Fase 4: NeoForge (baja)
+### Futuras versiones (baja)
 
-La 0.2.0 ya está publicada en las 11 ramas.
+Facu las dejó para más adelante (2026-12-18). Ninguna frena la 0.2.0, que ya está publicada.
+
+| # | Prioridad | Tarea | Notas |
+|---|---|---|---|
+| N6 | baja | Entrar a un servidor desde un cliente NeoForge 1.20.1 | La conexión directa al arrancar da timeout también sin el mod. Falta probar desde la lista de servidores. |
+| F3 | baja | Niebla marrón bajo el agua en Fabric | Ver #97. |
+
+### Estructura multi-loader (fases 4 y 5, cerradas)
 
 Decisión de Facu (2026-12-17): estructura `common` + un módulo por loader, como aconsejó el supervisor, y NeoForge y Fabric en **las 11 versiones** (no solo 1.21.1 y 26.3). Consejo del supervisor: estructura tipo MultiLoader-Template
 (`common/ forge/ neoforge/ fabric/` dentro de cada rama elegida), sin Architectury API, porque solo
@@ -37,18 +44,6 @@ mover a `common` + `forge` sin cambiar nada (el jar de Forge tiene que salir igu
 Forge guarda el estado en `ForgeData.BabyNeeds`, NeoForge en `NeoForgeData` y Fabric no lo tiene;
 sin un mixin que copie `ForgeData.BabyNeeds` al cargar, un mundo pasado de Forge pierde crías y
 etapas. `PastureData`/`WallowData` y el id `babyneeds:grazed_dirt` se conservan si no cambian. Notas en [PORTS.md](PORTS.md), P7.
-
-| # | Prioridad | Tarea | Notas |
-|---|---|---|---|
-| N6 | baja | Entrar a un servidor desde un cliente NeoForge 1.20.1 | La conexión directa al arrancar da timeout también sin el mod. Falta probar desde la lista de servidores. |
-
-### Fase 5: Fabric (baja)
-
-Sobre el mismo `common` de la Fase 4, en las mismas versiones. Notas en [PORTS.md](PORTS.md), P8.
-
-| # | Prioridad | Tarea | Notas |
-|---|---|---|---|
-| F3 | baja | Niebla marrón bajo el agua en Fabric | Ver #97. |
 
 En cada fase: correr los tests, probar en el juego con `tools/bntest` y anotar en la bitácora qué
 se vio y qué no. Cada versión nueva tiene que abrir un mundo guardado con la anterior sin perder
