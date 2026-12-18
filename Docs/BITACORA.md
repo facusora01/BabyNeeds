@@ -3,6 +3,26 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-18: servidor de NeoForge y Fabric en 26.1.2
+
+**Qué.** Facu aprobó mergear #96 y #99 a #103, y seguir con las pruebas de 26.1.2 (#104). Sin
+cambios de código.
+
+**Probado.** `:common:build :neoforge:build :fabric:build` con 123 tests en verde. Servidor dedicado
+con un mundo llano nuevo, `t_sp` y `t_frog`, en los dos loaders: el osezno toma a la osa como madre y
+hay leche, nace el cachorro de zorro y el husk queda en 2.7 (NeoForge) y 4.6 (Fabric) de 20, el
+bacalao desaparece, el panda corta caña y las bases quedan, y la rana pasa de 20 a 41.9 (NeoForge) y
+35.9 (Fabric). Una vaca con `ForgeData.BabyNeeds` y otra con `NeoForgeData.BabyNeeds` conservan
+etapa, madre, progreso, nutrición y barro en los dos, también después de guardar y reiniciar el
+servidor. Sin errores del mod en el log.
+
+**Sin probar.** El cliente de NeoForge y Fabric: el agua turbia es código nuevo, mirarla antes de
+mergear #104.
+
+**Notas.** El panda muerde cualquier segmento a su alcance, no siempre el segundo: para ver si comió,
+mirar toda la caña. El estado de prueba tiene que llevar `Init:1b`; sin eso el mod lo toma por un animal
+nuevo y le pone la nutrición en 75.
+
 ## 2026-12-17: multi-loader en 1.21.5 – 26.1.2, y cómo seguir
 
 **Qué.** Facu dijo "sí, mergeá y arrancá con las otras versiones": se mergeó 1.21.1 (#97) y se
