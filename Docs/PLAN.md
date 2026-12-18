@@ -43,6 +43,11 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### Multi-loader en 1.20.4 (2026-12-18)
+
+- El código pasa a `common/` (compila contra vanilla con NeoForm) más `forge/`, `neoforge/` (NeoForge 20.4.253) y `fabric/` (Fabric API 0.97.3+1.20.4), igual que en 1.20.6. Probado en servidor y cliente en los tres loaders, y con los jars finales en servidores reales.
+- El jar de Forge se remapea a SRG (sin `reobf = false`, que solo vale desde 1.20.6).
+
 ### Escarbado de toro y tercera tanda de especies (1.20.4, 2026-12-17)
 - Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
   entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del

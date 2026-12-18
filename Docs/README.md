@@ -9,6 +9,12 @@ la cría depende de la madre, la madre del pasto, y el pasto de cuántos animale
 
 ## Decisiones que importan
 
+- **Un `common/` y un módulo por loader** (decisión de Facu, 2026-12-17; sin Architectury). En
+  `common/` va todo lo que es Minecraft vanilla; lo que pide el loader pasa por `Platform` (datos
+  de la entidad, red, config, valor de la comida), que cada módulo implementa en `META-INF/services`.
+  Los eventos entran por una clase puente por loader; en Fabric, lo que Fabric API no trae entra por
+  mixins. Un mundo de Forge abre en NeoForge (un mixin copia `ForgeData.BabyNeeds` a `NeoForgeData`) y
+  en Fabric (que guarda bajo `ForgeData`). Gradle corre con JDK 17; los jars salen de `./gradlew build`.
 - **La edad vanilla es una salida, no un dato.** El estado real (etapa, nutrición, leche) vive en
   `AnimalState`; la edad vanilla se fija según la etapa para que el render y el cruce de vanilla
   sigan funcionando.
