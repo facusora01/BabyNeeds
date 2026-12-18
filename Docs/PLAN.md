@@ -40,6 +40,11 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### Multi-loader en 1.21.10 (2026-12-17)
+
+- El código pasa a `common/` (compila contra vanilla con NeoForm) más `forge/`, `neoforge/` (NeoForge 21.10.64) y `fabric/` (Fabric API 0.138.4+1.21.10), igual que en 1.21.1. Probado en servidor dedicado con `t_sp` y `t_frog` en los tres loaders.
+- Built from the 1.21.8 multi-loader tree plus this branch's own changes. Fabric Loom 1.11.8. Forge tick events are records now (`event.level()`, `event.server()`), and the pig mud layer is added from `ForgeClientEvents` because `EntityRenderersEvent.AddLayers` moved to the game bus. Fabric: the render hook targets `LivingEntityRenderer.submit` and the loot hook targets the five-argument `dropFromLootTable`.
+
 ### Escarbado de toro y tercera tanda de especies (1.21.10, 2026-12-17)
 - Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
   entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del
