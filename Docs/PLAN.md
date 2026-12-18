@@ -5,8 +5,7 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **Fases 4 y 5, NeoForge y Fabric.** El código está en las 11 versiones (2026-12-18). Falta N1 (cliente) y
-  publicar (N5, F2).
+- Nada. NeoForge y Fabric se publicaron el 2026-12-18 (fases 4 y 5).
 
 ## Pendiente
 
@@ -41,8 +40,7 @@ etapas. `PastureData`/`WallowData` y el id `babyneeds:grazed_dirt` se conservan 
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| N1 | alta | Probar el jar de Forge 1.20.1 en NeoForge 1.20.1 | Servidor: hecho (2026-12-17), anda igual que en Forge (ver Hecho). Falta el cliente (poses, capa de barro, agua turbia, red) y, si anda, marcar los archivos 0.2.0+1.20.1 con el loader `neoforge` en Modrinth y CurseForge. |
-| N5 | baja | Publicar NeoForge | Mismo proyecto en Modrinth y CurseForge, loader `neoforge`. |
+| N6 | baja | Entrar a un servidor desde un cliente NeoForge 1.20.1 | La conexión directa al arrancar da timeout también sin el mod. Falta probar desde la lista de servidores. |
 
 ### Fase 5: Fabric (baja)
 
@@ -50,13 +48,21 @@ Sobre el mismo `common` de la Fase 4, en las mismas versiones. Notas en [PORTS.m
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| F2 | baja | Probar en el juego y publicar Fabric | Loader `fabric` en Modrinth y CurseForge. Requiere Fabric API como dependencia. |
+| F3 | baja | Niebla marrón bajo el agua en Fabric | Ver #97. |
 
 En cada fase: correr los tests, probar en el juego con `tools/bntest` y anotar en la bitácora qué
 se vio y qué no. Cada versión nueva tiene que abrir un mundo guardado con la anterior sin perder
 crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
+
+### NeoForge y Fabric publicados (N1, N5, F2, 2026-12-18)
+- 21 archivos 0.2.0 en Modrinth y CurseForge: NeoForge en 10 versiones y Fabric en las 11. El archivo de
+  Forge 1.20.1 quedó marcado también como NeoForge.
+- Cada jar final se probó en un servidor real con reinicio y en un cliente real. NeoForge 1.20.1 se probó
+  en servidor y, el cliente, en un jugador.
+- Fabric de 1.21.8, 1.21.10 y 1.21.11 no arrancaba con el Fabric Loader mínimo que declaraba: lo pedía más
+  nuevo Forge Config API Port, que va dentro del jar. Mínimo corregido (PRs #108 a #110).
 
 ### Multi-loader en 1.20.1 y en las 11 versiones (N2, N3, N4, F1, 2026-12-18)
 - `common/` + `forge/` + `fabric/` en 1.20.1; en las demás, también `neoforge/`. En 1.20.1 NeoForge usa el jar

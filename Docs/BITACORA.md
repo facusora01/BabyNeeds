@@ -3,6 +3,22 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-18: 0.2.0 publicada para NeoForge y Fabric
+
+**Qué.** 21 archivos nuevos en Modrinth y CurseForge, con la misma versión 0.2.0 (decisión de Facu). El
+archivo de Forge 1.20.1 se marcó también como NeoForge.
+
+**Probado.** Los jars finales en servidores y clientes reales de cada versión y loader: estado y
+`grazed_dirt` después de reiniciar, poses, barro y agua turbia, con capturas.
+
+**Arreglado.** Fabric de 1.21.8, 1.21.10 y 1.21.11 declaraba Fabric Loader 0.16.14 y no arrancaba:
+Forge Config API Port pide 0.17.0 (0.18.0 en 1.21.11). No se veía en desarrollo, solo con una instalación real.
+
+**Ojo.** `/babyneeds pose lying` es la pose de la chancha que amamanta y acuesta a cualquier animal a 90
+grados. Para ver descansar a una vaca, oveja o cabra se usa `pose bedded`.
+
+**Por dónde seguir.** Modrinth todavía revisa el proyecto. Quedan N6 y F3, las dos de prioridad baja.
+
 ## 2026-12-18: multi-loader en 1.20.1, la última versión
 
 **Qué.** `common/` + `forge/` + `fabric/`, armada desde el árbol de 1.20.4. No hay módulo `neoforge/`:
