@@ -40,6 +40,11 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### Multi-loader en 1.21.8 (2026-12-17)
+
+- El código pasa a `common/` (compila contra vanilla con NeoForm) más `forge/`, `neoforge/` (NeoForge 21.8.57) y `fabric/` (Fabric API 0.136.1+1.21.8), igual que en 1.21.1. Probado en servidor dedicado con `t_sp` y `t_frog` en los tres loaders.
+- Built from the 1.21.5 multi-loader tree plus this branch's own changes, since Forge 58 moved to EventBus 7. Forge: `BusGroup` for the mod bus, `listener.SubscribeEvent`/`Priority`, cancellable events return `boolean`, tick events use `.Post`. NeoForge: `EventBusSubscriber` loses `bus`; fluid fog edits `FogData` in place. Both `EntityMixin`s read and write through `ValueInput`/`ValueOutput` (`Entity.load`/`saveWithoutId` since 1.21.6).
+
 ### Escarbado de toro y tercera tanda de especies (1.21.8, 2026-12-17)
 - Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
   entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del
