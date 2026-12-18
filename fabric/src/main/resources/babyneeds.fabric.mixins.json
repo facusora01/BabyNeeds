@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.babyneeds.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "babyneeds.refmap.json",
+  "mixins": ["AnimalMixin", "EntityMixin", "FoxBreedGoalMixin", "LivingEntityMixin"],
+  "client": ["LiquidBlockRendererMixin", "LivingEntityRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

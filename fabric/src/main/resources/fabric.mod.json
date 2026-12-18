@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "icon": "logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.babyneeds.fabric.BabyNeedsFabric"],
+    "client": ["com.babyneeds.fabric.BabyNeedsFabricClient"]
+  },
+  "mixins": ["babyneeds.fabric.mixins.json"],
+  "accessWidener": "babyneeds.accesswidener",
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=17",
+    "forgeconfigapiport": "*"
+  }
+}

@@ -3,6 +3,31 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-18: multi-loader en 1.20.1, la última versión
+
+**Qué.** `common/` + `forge/` + `fabric/`, armada desde el árbol de 1.20.4. No hay módulo `neoforge/`:
+NeoForge 1.20.1 carga el jar de Forge. Fabric API 0.92.13+1.20.1, Forge Config API Port 8.0.3. Con esto las
+11 versiones tienen la estructura nueva.
+
+**Probado.** `./gradlew build` con 123 tests en verde. Servidor dedicado con `t_sp` y `t_frog` en Forge y
+Fabric. Los jars finales en servidores reales de Forge 47.4.10, NeoForge 47.1.106 (con el jar de Forge) y
+Fabric: `t_sp` anda, el estado y `grazed_dirt` siguen después de reiniciar, y la caja de golpe mide lo mismo
+en los tres para cada etapa. Cliente de Forge y Fabric con capturas: poses, capa de barro y agua turbia. La
+niebla marrón anda en Forge; Fabric no la tiene (#97).
+
+**Notas.**
+- `common/` compila con `net.neoforged.moddev.legacyforge` y `mcpVersion`: no hay NeoForm para 1.20.1. Su
+  access transformer va con nombres SRG (`f_21345_`).
+- En Fabric API de 1.20.1 el render del agua se registra en cada carga de recursos y pisa el del mod: el tinte
+  se instala justo después, en `LiquidBlockRendererMixin`. Probado también con F3+T.
+- En Fabric los datos del animal se leen antes de `readAdditionalSaveData`, porque la edad refresca la caja y
+  la caja pregunta la etapa (`StageSize`).
+
+**Ojo.** Una de las pruebas del cliente de Fabric se cortó en el login, sin error en ningún log. La siguiente,
+con el mismo jar, entró bien. No se sabe la causa.
+
+**Por dónde seguir.** El cliente de NeoForge 1.20.1 (N1) y decidir cuándo publicar NeoForge y Fabric (N5, F2).
+
 ## 2026-12-17: Forge 1.20.1 en NeoForge 1.20.1 (N1)
 
 **Qué.** Facu dio permiso para bajar y ejecutar el instalador oficial de NeoForge 1.20.1

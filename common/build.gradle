@@ -1,0 +1,27 @@
+// Plain Minecraft, no loader: everything here must compile against vanilla alone.
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+legacyForge {
+    // Minecraft alone: 1.20.1 has no NeoForm, so this takes the MCP data.
+    mcpVersion = minecraft_version
+    // Forge already opens these up; the common code needs to see them too.
+    accessTransformers.from(file('src/main/resources/META-INF/accesstransformer.cfg'))
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:5.2.0'
+}
+
+configurations {
+    commonJava { canBeResolved = false; canBeConsumed = true }
+    commonResources { canBeResolved = false; canBeConsumed = true }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+}

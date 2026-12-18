@@ -383,9 +383,9 @@ default implies in real minutes. The headline knobs:
 ## Building
 
 ```
-./gradlew build      # jar in build/libs
+./gradlew build      # one jar per loader, in forge/build/libs and fabric/build/libs
 ./gradlew test       # balance logic unit tests
-./gradlew runClient  # dev client
+./gradlew :forge:runClient  # dev client (or :fabric:runClient)
 ```
 
 Requires JDK 17. The balance logic (`GrowthCalculator`, `HungerCalculator`,
