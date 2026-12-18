@@ -3,6 +3,35 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: Forge 1.20.1 en NeoForge 1.20.1 (N1)
+
+**Qué.** Facu dio permiso para bajar y ejecutar el instalador oficial de NeoForge 1.20.1
+(47.1.106). Servidor en la carpeta temporal con el jar de la 0.2.0 tal cual. Con Java 25 no arranca
+("Unsupported class file major version 69"): se usó la JDK 17 que Gradle ya tenía en
+`~/.gradle/jdks`. El supervisor recomendó la estructura multi-loader (anotada en Fase 4).
+
+**Probado.** Solo servidor, sin ventana (Facu está usando la computadora): carga limpio, `t_sp` y
+`t_frog` igual que en Forge. No se probó el cliente de NeoForge.
+
+**Por dónde seguir.** Facu confirma la estructura (N2) y las versiones (N3). El cliente NeoForge
+1.20.1 se prueba cuando Facu pueda prestar la pantalla.
+
+## 2026-12-17: 0.2.0 publicada
+
+**Qué.** PRs #85 a #95 mergeados (versión 0.2.0 en las 11 ramas), tags `v0.2.0+<versión>`
+pusheados, y los 11 jars subidos a Modrinth (como `0.2.0+<versión>`, cliente y servidor) y a
+CurseForge (archivos 10380854 a 10380866), con las notas del changelog de cada rama. Facu aprobó
+mergear y publicar.
+
+**Probado.** Modrinth lista las 11 versiones, `listed`, con `client_and_server`. CurseForge aceptó
+los 11 archivos; no se revisó la página pública (CurseForge los procesa antes de mostrarlos).
+
+**Ojo.** Al armar los jars, 1.21.11 y 26.1.2 salieron sin clases en la primera compilación
+después de cambiar de rama. Se rearmaron y se contaron las clases de los 11 antes de subir.
+
+**Por dónde seguir.** Fase 4, NeoForge. Facu pidió que las pruebas en el juego no le tomen la
+pantalla: solo servidor dedicado, sin abrir el cliente.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro

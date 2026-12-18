@@ -5,8 +5,7 @@ lo implementa. Lo que surja nuevo va a **Pendiente**.
 
 ## En curso
 
-- **Fase 3, release 0.2.0.** Versión subida y jars armados en las 11 ramas; falta publicar en
-  Modrinth y CurseForge y poner los tags.
+- **Fase 4, NeoForge.** Facu pidió arrancar NeoForge y Fabric (2026-12-17). Primero N1 a N3.
 
 ## Pendiente
 
@@ -25,24 +24,25 @@ cambio se hace primero en 1.20.1 y se lleva a cada versión con una rama tempora
 Las 11 ramas: 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y
 26.3.
 
-### Fase 3: release 0.2.0 (media)
-
-Lo que hoy está en Unreleased (barro del chancho, miedo de manada de cabra y camello, escarbado)
-más las especies nuevas. Va como 0.2.0 porque trae features nuevas.
-
-| # | Prioridad | Tarea | Notas |
-|---|---|---|---|
-| R2 | alta | Publicar la 0.2.0 | Los 11 jars en Modrinth y CurseForge, como la 0.1.x. Versión `0.2.0+<versión>` en las 11 (Modrinth ya tiene `0.1.1+26.3`, etc.) y tag `v0.2.0+<versión>` en cada rama. |
-
 ### Fase 4: NeoForge (baja)
 
-Recién con la 0.2.0 publicada en las 11 ramas. Notas en [PORTS.md](PORTS.md), P7.
+La 0.2.0 ya está publicada en las 11 ramas.
+
+Decisión de Facu (2026-12-17): estructura `common` + un módulo por loader, como aconsejó el supervisor, y NeoForge y Fabric en **las 11 versiones** (no solo 1.21.1 y 26.3). Consejo del supervisor: estructura tipo MultiLoader-Template
+(`common/ forge/ neoforge/ fabric/` dentro de cada rama elegida), sin Architectury API, porque solo
+15 de 71 clases tocan Forge (sobre todo `AnimalEvents`, `Config`, `ModMessages`, `ModBlocks`,
+`MurkyWaterRendering`). No hacer ramas por loader (serían 22 a 33). NeoForge y Fabric en 1.21.1 y
+26.3; 1.20.1 no se porta si el jar de Forge carga en NeoForge (N1). Primer PR: en 1.21.1, solo
+mover a `common` + `forge` sin cambiar nada (el jar de Forge tiene que salir igual). Riesgo de datos:
+Forge guarda el estado en `ForgeData.BabyNeeds`, NeoForge en `NeoForgeData` y Fabric no lo tiene;
+sin un mixin que copie `ForgeData.BabyNeeds` al cargar, un mundo pasado de Forge pierde crías y
+etapas. `PastureData`/`WallowData` y el id `babyneeds:grazed_dirt` se conservan si no cambian. Notas en [PORTS.md](PORTS.md), P7.
 
 | # | Prioridad | Tarea | Notas |
 |---|---|---|---|
-| N1 | baja | Probar el jar de Forge 1.20.1 en NeoForge 1.20.1 | Si carga y anda (poses, red, config), esa versión no necesita port. |
-| N2 | baja | Elegir la estructura multi-loader | MultiLoader-Template o Architectury: el código pasa a `common` + un módulo por loader. Comparar cuál sigue mantenido. Pasar por el `supervisor` antes de decidir: es difícil de revertir. |
-| N3 | baja | Decidir en qué versiones va NeoForge | Facu. Propuesta: 1.21.1 (la de los modpacks) y la última, y sumar otras si alguien las pide. Separar las 11 ramas en `common` es mucho trabajo para versiones que nadie usa en NeoForge. |
+| N1 | alta | Probar el jar de Forge 1.20.1 en NeoForge 1.20.1 | Servidor: hecho (2026-12-17), anda igual que en Forge (ver Hecho). Falta el cliente (poses, capa de barro, agua turbia, red) y, si anda, marcar los archivos 0.2.0+1.20.1 con el loader `neoforge` en Modrinth y CurseForge. |
+| N2 | alta | Estructura multi-loader | Decidido: `common/` + `forge/`, `neoforge/`, `fabric/` en cada rama, sin Architectury. Base: MultiLoader-Template de la versión. |
+| N3 | alta | Versiones | Decidido: las 11. Orden: 1.21.1 primero (molde), después el resto de a una. En 1.20.1 NeoForge ya carga el jar de Forge, pero igual entra en la estructura para Fabric. |
 | N4 | baja | Separar `common` y armar el módulo NeoForge, por versión elegida | Red, config, eventos y `getPersistentData` cambian de API entre Forge y NeoForge. Mundo guardado con Forge tiene que abrir en NeoForge sin perder crías, etapas ni pasto comido. |
 | N5 | baja | Publicar NeoForge | Mismo proyecto en Modrinth y CurseForge, loader `neoforge`. |
 
@@ -61,8 +61,22 @@ crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
-### Release 0.2.0 preparada (2026-12-17)
-- `mod_version=0.2.0` y changelog con fecha en las 11 ramas; jar de cada una con `./gradlew build`.
+### El jar de Forge 1.20.1 en servidor NeoForge 1.20.1 (N1, 2026-12-17)
+- Servidor NeoForge 47.1.106 (con Java 17) en la carpeta temporal, sin ventana, con
+  `babyneeds-0.2.0+1.20.1.jar` tal cual: carga sin errores ni excepciones, registra el datapack del
+  mod, crea `babyneeds-common.toml` y los comandos andan. `t_sp` y `t_frog` dieron lo mismo que en
+  Forge (osezno con madre y leche, la zorra defiende, la osa come el bacalao, el panda corta caña sin
+  tocar la base, la rana sin slimes pasa de 20 a 41.9). NeoForge 1.20.1 sigue guardando en
+  `ForgeData`, así que un mundo de Forge abre igual.
+
+### Release 0.2.0 (2026-12-17)
+- `mod_version=0.2.0` y changelog con fecha en las 11 ramas (PRs #85 a #95); jar de cada una con
+  `./gradlew build`, revisado: versión 0.2.0 y las clases nuevas adentro.
+- Publicada en Modrinth y CurseForge como `0.2.0+<versión>` en las 11 versiones (también
+  `0.2.0+1.20.1`: la 0.1.0 de 1.20.1 había salido como `0.1.0` a secas). Tags `v0.2.0+<versión>`.
+- Límite: en 1.21.11 y 26.x la primera compilación después de cambiar de rama sale vacía (el jar
+  sin clases, y los tests fallan con "package Species does not exist"); la segunda sale bien. Antes
+  de subir un jar, contar sus clases.
 
 ### Fases 1 y 2: features nuevas y port a las 10 ramas (2026-12-17)
 - Fase 1 en 1.20.1: zorro, panda, oso polar y rana (PR #74), con las decisiones de Facu; las
