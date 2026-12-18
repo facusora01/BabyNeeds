@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 for NeoForge and Fabric (2026-12-18)
+
+- First release for NeoForge and Fabric on Minecraft 1.20.6, with the same features as the Forge
+  version. Worlds played with BabyNeeds on Forge keep their animals and pasture.
+- Fabric needs Fabric API and Fabric Loader 0.16.14 or later.
+- Fabric has no brown fog under muddy water.
+- Going back from NeoForge to Forge loses the growth stage, mother and milk of the animals.
+
 ## 0.2.0 (2026-12-17)
 
 - Muddy pigs now wear real mud: wet splotches with a little relief, caked on the legs, belly and
