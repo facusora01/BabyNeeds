@@ -3,6 +3,14 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: multi-loader en 1.21.11
+
+**Qué.** Misma división que en 1.21.1 (PR #97): `common/` + `forge/` + `neoforge/` + `fabric/`, armada con el mismo script y ajustada a las APIs de 1.21.11. NeoForge 21.11.48, Fabric API 0.141.7+1.21.11.
+
+**Probado.** Servidor dedicado sin cliente, `t_sp` y `t_frog` en los tres loaders: el osezno toma madre con leche, nace el cachorro de zorro y la zorra deja al husk muy herido, la osa se come el bacalao, el panda corta cañas, la rana sube. Sin errores en el log. Cliente sin probar.
+
+**Notas.** Built from the 1.21.10 multi-loader tree plus this branch's own changes. Gradle 9.5, ForgeGradle 7 for the Forge module (`minecraft.dependency`, mavenizer repos, merged source sets), Fabric Loom 1.13.6. `ResourceLocation` is `Identifier` everywhere, the animal classes moved to sub-packages, so the Fabric fox mixin targets `animal.fox.Fox$FoxBreedGoal`, and the NeoForge camera reads `position()`. Forge 61 logs two harmless netty `kqueue`/`epoll` errors on Windows.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro

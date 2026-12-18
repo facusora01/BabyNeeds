@@ -40,6 +40,11 @@ perder crías, etapas ni pasto comido (decisión de Facu, 2026-12-07).
 
 ## Hecho
 
+### Multi-loader en 1.21.11 (2026-12-17)
+
+- El código pasa a `common/` (compila contra vanilla con NeoForm) más `forge/`, `neoforge/` (NeoForge 21.11.48) y `fabric/` (Fabric API 0.141.7+1.21.11), igual que en 1.21.1. Probado en servidor dedicado con `t_sp` y `t_frog` en los tres loaders.
+- Built from the 1.21.10 multi-loader tree plus this branch's own changes. Gradle 9.5, ForgeGradle 7 for the Forge module (`minecraft.dependency`, mavenizer repos, merged source sets), Fabric Loom 1.13.6. `ResourceLocation` is `Identifier` everywhere, the animal classes moved to sub-packages, so the Fabric fox mixin targets `animal.fox.Fox$FoxBreedGoal`, and the NeoForge camera reads `position()`. Forge 61 logs two harmless netty `kqueue`/`epoll` errors on Windows.
+
 ### Escarbado de toro y tercera tanda de especies (1.21.11, 2026-12-17)
 - Portado desde 1.20.1 (PRs #72 y #74): la vaca escarba hacia atrás (`pawRaise`, `pawDrag`), y
   entran zorro, panda, oso polar y rana (`BambooGoal`, `SnapGoal`, `AnimalState.eats`, madre del
