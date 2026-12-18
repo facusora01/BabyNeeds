@@ -23,12 +23,17 @@ Cómo se subió la 0.1.0. Para las siguientes, lo mismo con la versión y el cha
 - CurseForge: proyecto `babyneeds`, ID `1862386`. Versión nueva:
   `POST https://minecraft.curseforge.com/api/projects/1862386/upload-file` con `X-Api-Token`, multipart
   con `metadata` (JSON: `changelog`, `changelogType: markdown`, `displayName`, `releaseType`,
-  `gameVersions`) y el jar. IDs de `gameVersions` (de `/api/game/versions`): Forge 7498, Client 9638,
-  Server 9639; 1.20.1 9990, 1.20.4 10407, 1.20.6 11198, 1.21.1 11779, 1.21.4 12281, 1.21.5 12934,
+  `gameVersions`) y el jar. IDs de `gameVersions` (de `/api/game/versions`): Forge 7498, NeoForge 10150,
+  Fabric 7499, Client 9638, Server 9639; 1.20.1 9990, 1.20.4 10407, 1.20.6 11198, 1.21.1 11779, 1.21.4 12281, 1.21.5 12934,
   1.21.8 13620, 1.21.10 13964, 1.21.11 14406, 26.1.2 16082, 26.3 17045.
 - Nombre de cada versión (desde la 0.2.0): `0.2.0+<versión de Minecraft>`, archivo
   `babyneeds-0.2.0+<versión>.jar`, tag `v0.2.0+<versión>` en la rama de esa versión. Notas: la
   sección de esa versión en el `CHANGELOG.md` de su rama (cambia un poco entre ramas).
+- NeoForge y Fabric: versión `0.2.0+<versión>-<loader>`, archivo
+  `babyneeds-<loader>-0.2.0+<versión>.jar` (de `<loader>/build/libs/`). Fabric lleva Fabric API como
+  dependencia requerida (Modrinth `P7dR8mSH`, CurseForge `fabric-api`). En 1.20.1 el archivo de Forge
+  va marcado también como NeoForge.
+- Antes de publicar Fabric, probar el jar con el Fabric Loader mínimo que declara `fabric.mod.json`.
 - Galería y descripción de CurseForge: solo por la web (authors.curseforge.com, pestañas Media y
   Description). Imágenes de hasta 2 MB cada una. El carrusel bajo la descripción muestra solo las
   destacadas (con estrella), así que van todas destacadas. La descripción guardada está en modo WYSIWYG.

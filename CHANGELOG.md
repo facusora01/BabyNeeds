@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 for NeoForge and Fabric (2026-12-18)
+
+- First release for Fabric on Minecraft 1.20.1, with the same features as the Forge version. Worlds
+  played with BabyNeeds on Forge keep their animals and pasture.
+- NeoForge 1.20.1 runs the Forge file, which is now marked for both loaders.
+- Fabric needs Fabric API and Fabric Loader 0.16.14 or later.
+- Fabric has no brown fog under muddy water.
+
 ## 0.2.0 (2026-12-17)
 
 - Foxes, pandas, polar bears and frogs join the nursery. Fox kits, panda cubs and polar bear cubs
