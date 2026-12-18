@@ -21,7 +21,13 @@ cambiada (`muddyWater = false`). En NeoForge también el registro de pasto comid
 Límite: Forge no lee `NeoForgeData`, así que un mundo que pasa de NeoForge a Forge pierde el estado
 de los animales.
 
-**Sin probar.** El cliente de los tres loaders (poses, capa de barro, agua turbia, niebla).
+**Cliente.** Los tres loaders, con capturas: vaca acostada y escarbando, chancho sentado, capa de
+barro y agua turbia con su degradé, iguales en los tres; el agua limpia sigue azul. La niebla marrón
+a ras de un piso de barro anda en Forge y NeoForge; Fabric no la tiene (#97).
+
+**Para probar el cliente.** El servidor de 26.3 crea `server.properties` con `white-list=true` y echa
+al cliente de prueba: ponerlo en `false`. En Forge 26.3 la tecla F2 enviada a la ventana no saca
+captura; se capturó la ventana con `PrintWindow`.
 
 **Ojo.** `carry.sh` compara las dos ramas de Forge: si la versión anterior ya tiene mergeado el
 multi-loader, usar el commit de antes del merge (`<merge>^1`). Y la primera vez que Gradle prepara
