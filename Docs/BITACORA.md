@@ -3,6 +3,14 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-17: multi-loader en 1.21.5
+
+**Qué.** Misma división que en 1.21.1 (PR #97): `common/` + `forge/` + `neoforge/` + `fabric/`, armada con el mismo script y ajustada a las APIs de 1.21.5. NeoForge 21.5.101, Fabric API 0.128.2+1.21.5.
+
+**Probado.** Servidor dedicado sin cliente, `t_sp` y `t_frog` en los tres loaders: el osezno toma madre con leche, nace el cachorro de zorro y la zorra deja al husk muy herido, la osa se come el bacalao, el panda corta cañas, la rana sube. Sin errores en el log. Cliente sin probar.
+
+**Notas.** Fabric Loom 1.10.5 and Gradle 8.14.3 (FCAP 21.5 needs the newer Loom). Forge Config API Port 21.5 moves the registry to fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry. CompoundTag getters return Optional from 1.21.5, so the NeoForge and Fabric EntityMixin use getCompound/getCompoundOrEmpty.
+
 ## 2026-12-17: versión 0.2.0
 
 **Qué.** `mod_version=0.2.0` y la sección Unreleased del changelog pasa a 0.2.0 con fecha: barro
