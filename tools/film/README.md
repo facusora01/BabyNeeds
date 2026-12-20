@@ -51,5 +51,8 @@ normalmente depende del azar pase siempre en la toma:
 | `ramChanceNear`, `ramChanceFar` | 1.0 | La vaca siempre embiste (`charge`) |
 | `clutchMin` / `clutchMax` | 3 / 4 | Nacen varios pollitos (`hen`) |
 
+Además, `MudPrintsMixin` y `MudPrintMixin` alargan el barro solo en el rodaje: el chancho ensucia durante 40 segundos (en
+el mod, 5) y cada huella dura un minuto (en el mod, 15 segundos). Así el rastro llega hasta la cama.
+
 El momento exacto del golpe en `charge` puede variar entre rodajes. Buscar el primer `entity.player.hurt` en
 `charge.sounds.json` y ajustar el cartel en `edit.json`.

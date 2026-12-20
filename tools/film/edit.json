@@ -16,11 +16,11 @@
     {"shot": "species", "in": 0, "out": 10, "speed": 1.2},
     {"shot": "wallow", "in": 0.2, "out": 8.2, "transition": {"type": "fadeblack", "d": 0.6}},
     {"shot": "sneak", "in": 0.2, "out": 9.8},
-    {"shot": "floor", "in": 0.2, "out": 7},
-    {"shot": "bed", "in": 4.2, "out": 11},
-    {"shot": "caught", "in": 8.2, "out": 13},
-    {"shot": "stare", "in": 10.5, "out": 14},
-    {"shot": "caught", "in": 13, "out": 15.2},
+    {"shot": "floor", "in": 0.7, "out": 8.2},
+    {"shot": "bed", "in": 8.6, "out": 16.6},
+    {"shot": "caught", "in": 14.6, "out": 19.4},
+    {"shot": "stare", "in": 16.9, "out": 20.4},
+    {"shot": "caught", "in": 19.4, "out": 21.6},
     {"shot": "end", "in": 0, "out": 7.5, "transition": {"type": "fadeblack", "d": 0.8}}
   ],
   "captions": [
