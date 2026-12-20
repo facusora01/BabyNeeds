@@ -4,8 +4,8 @@ Un solo video de unos 110 segundos que explica el mod y muestra lo que ofrece. S
 idea tiene su cartel. Un hilo cómico lo cruza: el chancho. Carteles en inglés y en español.
 
 Regla: todo lo que se ve es el mod de verdad. Se dirige a los animales (a dónde van, cuándo se
-sientan), pero las poses, el barro, las huellas, la leche, los pollitos y la embestida son los del juego. Única licencia:
-las huellas duran más que en el mod (ver el README).
+sientan), pero las poses, el barro, las huellas, la leche, los pollitos y la embestida son los del juego. Las
+huellas duraban más que en el mod cuando se filmó; desde entonces el mod las hace durar todavía más (ver el README).
 
 Los textos, los cortes y las duraciones exactas están en `edit.json`.
 

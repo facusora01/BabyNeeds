@@ -3,6 +3,24 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-20: huellas de barro más largas, en las 11 versiones (sin publicar)
+
+**Qué.** El chancho deja huellas durante 60 segundos al salir del barro (antes 5) y cada huella dura 120 (antes 15).
+Tiempos elegidos por Facu. Son constantes: `PrintSurface.TRAIL_TICKS` y `MudPrints.Print.LIFETIME`.
+
+**Arreglado**
+- El arreglo de las huellas en el aire, que solo estaba en 1.20.1, pasó a las otras 10 versiones.
+- Un chancho que ya estaba embarrado al entrar al mundo dejaba huellas sin límite: la cuenta partía de
+  `Long.MIN_VALUE` y se desbordaba. Ahora cuenta desde que el cliente lo ve por primera vez.
+
+**Probado en el juego, solo en 1.20.1 (Fabric).** El rastro para a los 60 segundos y a los 180 no queda ninguna huella.
+Un chancho que camina sin parar junta 119. Con 16.000 a la vez, el cuadro tarda alrededor de un 3% más. En las otras 10
+versiones: compila en los tres loaders y pasan los tests, sin probar en el juego.
+
+**Sin publicar** (decisión de Facu): no se armaron jars. Está en `Unreleased` del CHANGELOG de cada branch, para sumarlo
+a la próxima versión. Al publicar: ponerle número y fecha a esa sección, y mirar las huellas en el juego al menos en
+1.21.10 o posterior, donde se dibujan con otro código.
+
 ## 2026-12-20: estudio de grabación y video general
 
 **Qué.** Un video de casi dos minutos, en inglés y español, que explica el mod y lo muestra: cámara externa, actores,
@@ -20,10 +38,10 @@ cada 3 cuadros), así la cámara no tiene tirones aunque el shader tarde.
 
 **Arreglado.** Las huellas de barro podían quedar en el aire: usaban la altura del chancho, no la del suelo. Pasaba al
 subir a una cama o con la pata fuera del borde. Ahora se apoyan en la superficie, no cuelgan de los bordes y se van si se
-rompe el bloque (`PrintSurface`, con tests). Solo está en 1.20.1.
+rompe el bloque (`PrintSurface`, con tests).
 
-**Por dónde seguir.** Llevar el arreglo de las huellas a las otras 10 versiones. Publicar el video en las páginas del mod,
-con la aprobación de Facu.
+**Publicado.** YouTube en inglés (`CMv2P29cnno`) y español (`JFMmGCG1ryg`), y en las descripciones de Modrinth y
+CurseForge.
 
 ## 2026-12-18: 0.2.0 publicada para NeoForge y Fabric
 

@@ -14,9 +14,7 @@
     "GameRendererMixin",
     "SoundEngineMixin",
     "NameTagMixin",
-    "IrisTimerMixin",
-    "MudPrintsMixin",
-    "MudPrintMixin"
+    "IrisTimerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

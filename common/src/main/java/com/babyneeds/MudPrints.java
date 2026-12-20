@@ -19,15 +19,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Muddy hoofprints a pig leaves on the ground for a few seconds after it climbs out of the mud or
+ * Muddy hoofprints a pig leaves on the ground for a minute after it climbs out of the mud or
  * out of the water. Purely client-side: each client watches the pigs near it and lays the prints
  * itself, so this costs no packets and no server time, and a print is a single flat quad that
  * fades out and is gone.
  */
 public final class MudPrints {
 
-    /** How long after leaving the mud a pig keeps leaving prints: five seconds. */
-    private static final int TRAIL_TICKS = 100;
     /** Below this coating the hooves are too clean to mark the ground. */
     private static final float MIN_MUDDINESS = 0.2f;
     /** Distance a pig walks between two prints, in blocks. */
@@ -43,10 +41,15 @@ public final class MudPrints {
     }
 
     private static final class Trail {
-        long lastInMud = Long.MIN_VALUE;
+        long lastInMud;
         double lastX;
         double lastZ;
         boolean left;
+
+        /** A pig first seen already muddy counts as just out of the mud. */
+        Trail(long now) {
+            lastInMud = now;
+        }
     }
 
     /** At the end of every client tick. */
@@ -65,14 +68,14 @@ public final class MudPrints {
                 TRAILS.remove(pig);
                 continue;
             }
-            Trail trail = TRAILS.computeIfAbsent(pig, p -> new Trail());
+            Trail trail = TRAILS.computeIfAbsent(pig, p -> new Trail(now));
             if (pig.isInWater() || AnimalState.isInMud(pig)) {
                 trail.lastInMud = now;
                 trail.lastX = pig.getX();
                 trail.lastZ = pig.getZ();
                 continue;
             }
-            if (now - trail.lastInMud > TRAIL_TICKS || !pig.onGround()) continue;
+            if (!PrintSurface.trailing(now, trail.lastInMud) || !pig.onGround()) continue;
 
             double dx = pig.getX() - trail.lastX;
             double dz = pig.getZ() - trail.lastZ;
@@ -112,8 +115,8 @@ public final class MudPrints {
 
     /** One hoofprint: a small square of the mud block's texture lying flat on the ground. */
     static final class Print extends TextureSheetParticle {
-        /** The print stays a while, then fades over its last three seconds. */
-        private static final int LIFETIME = 300;
+        /** The print stays two minutes and fades over its last three seconds. */
+        private static final int LIFETIME = 2400;
         private static final int FADE = 60;
 
         private final float yaw;
