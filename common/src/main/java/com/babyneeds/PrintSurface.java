@@ -1,15 +1,24 @@
 package com.babyneeds;
 
 /**
- * Where a hoofprint can lie, kept free of Minecraft types so it can be tested. The pig's own height is no
- * guide: halfway up a step, or with a hoof past the edge of a block, it is in the air.
+ * Where a hoofprint can lie and for how long a pig leaves them, kept free of Minecraft types so it can be
+ * tested. The pig's own height is no guide: halfway up a step, or with a hoof past the edge of a block, it
+ * is in the air.
  */
 public final class PrintSurface {
 
     /** How far above or below the pig a print may land: one step, as much as a pig walks up or down. */
     public static final double REACH = 0.6;
 
+    /** How long after leaving the mud a pig keeps leaving prints: a minute. */
+    private static final int TRAIL_TICKS = 1200;
+
     private PrintSurface() {
+    }
+
+    /** Whether hooves last in the mud at {@code lastInMud} still leave prints. */
+    public static boolean trailing(long now, long lastInMud) {
+        return now - lastInMud <= TRAIL_TICKS;
     }
 
     /** Top height of the solid ground at a point, or NaN where there is none. */
