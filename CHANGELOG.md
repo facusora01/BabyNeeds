@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- A muddy pig now leaves hoofprints for a minute after leaving the mud or the water, up from five
+  seconds, and each print lasts two minutes, up from fifteen seconds.
+- Hoofprints no longer hang in the air when a pig climbs onto a bed or walks along an edge, and
+  they go away if the block under them does.
+- A pig that was already muddy when you joined the world no longer leaves prints without end.
+
 ## 0.2.0 for NeoForge and Fabric (2026-12-18)
 
 - First release for NeoForge and Fabric on Minecraft 1.21.10, with the same features as the Forge
