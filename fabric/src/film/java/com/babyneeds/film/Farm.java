@@ -116,12 +116,13 @@ final class Farm {
         // furniture
         s.set(14, 0, 0, b(Blocks.WHITE_BED).setValue(BedBlock.FACING, Direction.EAST).setValue(BedBlock.PART, BedPart.FOOT));
         s.set(15, 0, 0, b(Blocks.WHITE_BED).setValue(BedBlock.FACING, Direction.EAST).setValue(BedBlock.PART, BedPart.HEAD));
-        s.set(15, 0, 1, b(Blocks.BARREL));
-        s.set(15, 0, -1, b(Blocks.BARREL));
-        s.set(15, 1, -1, b(Blocks.LANTERN));
+        // a block away from the bed, or the pig steps up on them when it turns round
+        s.set(15, 0, 2, b(Blocks.BARREL));
+        s.set(15, 0, -2, b(Blocks.BARREL));
+        s.set(15, 1, -2, b(Blocks.LANTERN));
         s.fill(13, 0, -4, 15, 2, -4, b(Blocks.BOOKSHELF));
-        s.set(13, 0, 3, b(Blocks.CRAFTING_TABLE));
-        s.set(14, 0, 3, b(Blocks.FURNACE).setValue(net.minecraft.world.level.block.FurnaceBlock.FACING, Direction.NORTH));
+        s.set(8, 0, 3, b(Blocks.CRAFTING_TABLE));
+        s.set(9, 0, 3, b(Blocks.FURNACE).setValue(net.minecraft.world.level.block.FurnaceBlock.FACING, Direction.NORTH));
         s.set(7, 0, 3, b(Blocks.BARREL));
         s.set(7, 0, -4, b(Blocks.HAY_BLOCK));
         s.set(7, 2, 0, b(Blocks.LANTERN).setValue(LanternBlock.HANGING, true));

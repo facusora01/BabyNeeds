@@ -18,7 +18,12 @@ cada 3 cuadros), así la cámara no tiene tirones aunque el shader tarde.
   avanza 1/fps.
 - El set espera a que los chunks acepten entidades. Antes, la carga tardía le pisaba el estado a los animales ya armados.
 
-**Por dónde seguir.** Publicar el video en las páginas del mod, con la aprobación de Facu.
+**Arreglado.** Las huellas de barro podían quedar en el aire: usaban la altura del chancho, no la del suelo. Pasaba al
+subir a una cama o con la pata fuera del borde. Ahora se apoyan en la superficie, no cuelgan de los bordes y se van si se
+rompe el bloque (`PrintSurface`, con tests). Solo está en 1.20.1.
+
+**Por dónde seguir.** Llevar el arreglo de las huellas a las otras 10 versiones. Publicar el video en las páginas del mod,
+con la aprobación de Facu.
 
 ## 2026-12-18: 0.2.0 publicada para NeoForge y Fabric
 

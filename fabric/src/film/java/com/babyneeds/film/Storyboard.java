@@ -230,63 +230,68 @@ public final class Storyboard {
         });
     }
 
-    private static final List<Vec3> INSIDE = List.of(p(4.6, -0.2), p(Farm.DOOR_X, 0), p(8.4, 1.6), p(10.4, 0.8),
-            p(10.6, -1.8), p(12.4, -2.2), p(12.6, 0.4));
+    /** Once round the house like it owns the place: the window, the far wall, the books, and then the bed. */
+    private static void toBed(Stage s, Puppet pig) {
+        s.at(0.1, () -> pig.path(List.of(p(4.6, -0.2), p(Farm.DOOR_X, 0), p(8.4, -0.8), p(9.6, -2.7)), 1.5).lookAt(9.5, 1.7, -7));
+        s.at(3.2, () -> pig.path(List.of(p(10.8, -1.2), p(10.4, 1), p(11.4, 2.5)), 1.5).lookAt(12.5, 1.7, 7));
+        s.at(5.6, () -> pig.path(List.of(p(12.8, 1.8), p(12.5, -0.6), p(13.4, -2.6)), 1.5).lookAt(14, 1, -6));
+        s.at(8.6, () -> pig.path(List.of(p(12.5, -1), p(12.4, 0.5), p(14.5, 0.5), p(15.3, 0.5)), 1.3));
+        // up and down the bed, like a dog, before it settles
+        s.at(11.6, () -> pig.path(List.of(p(14.4, 0.5), p(15.1, 0.5)), 1.1));
+        s.at(13.4, () -> pig.face(90).lookAt(6, 1.2, 0.5));
+        s.at(IN_BED, () -> pig.pose(PigPose.SITTING, 600));
+    }
+
+    private static final double IN_BED = 14.4;
 
     private static Shot floor() {
-        return new Shot("floor", 9, GOLDEN, s -> {
+        return new Shot("floor", 10, GOLDEN, s -> {
             Farm.build(s);
-            Puppet pig = hero(s, 2.6, -0.6, 270, 1);
-            s.at(0.2, () -> pig.path(INSIDE, 1.8));
-            s.cam().at(0, 12.2, 0.45, 2.2, 6.5, 0.6, 0, 55).at(3.5, 12.4, 0.5, 2.3, 8.5, 0.4, 0.6, 55)
-                    .at(9, 13, 1.7, 2.6, 8.8, 0, 0, 58);
+            toBed(s, hero(s, 2.6, -0.6, 270, 1));
+            s.cam().at(0, 14.7, 0.7, 2.9, 7.6, 0.5, -0.6, 44).at(3.4, 14.7, 1.1, 2.9, 9, 0.3, -1, 54)
+                    .at(8.6, 14.9, 2.2, 3.1, 10.2, 0, -0.2, 58);
         });
     }
 
-    private static void toBed(Stage s, Puppet pig, double t0) {
-        s.at(t0, () -> pig.path(INSIDE, 1.8));
-        s.at(t0 + 4.4, () -> pig.path(List.of(new Vec3(12.6, N, 0.5), new Vec3(14.9, 0.57, 0.5)), 1.1));
-        s.at(t0 + 6.6, () -> pig.face(90).lookAt(6, 1.2, 0.5));
-        s.at(t0 + 8.0, () -> pig.pose(PigPose.SITTING, 600));
-    }
-
     private static Shot bed() {
-        return new Shot("bed", 14, GOLDEN, s -> {
+        return new Shot("bed", IN_BED + 3, GOLDEN, s -> {
             Farm.build(s);
-            Puppet pig = hero(s, 2.6, -0.6, 270, 1);
-            toBed(s, pig, 0.1);
-            s.cam().at(5, 10.6, 1.6, 2.4, 13.4, 0.5, 0.2, 50).at(14, 11.2, 1.1, 1.4, 14.3, 0.8, 0.4, 42);
+            toBed(s, hero(s, 2.6, -0.6, 270, 1));
+            s.cam().at(7, 10.4, 1.8, 2.6, 13.4, 0.4, -0.8, 52).at(11, 10.9, 1.9, 2.3, 14, 0.5, 0.3, 46)
+                    .at(17, 11.6, 1.7, 1.7, 14.5, 0.7, 0.45, 40);
         });
     }
 
     /** Over the pig's shoulder: the farmer comes home. */
     private static Shot caught() {
-        return new Shot("caught", 16, GOLDEN, s -> {
+        return new Shot("caught", IN_BED + 8, GOLDEN, s -> {
             Farm.build(s);
             Puppet pig = hero(s, 2.6, -0.6, 270, 1);
-            toBed(s, pig, 0.1);
+            toBed(s, pig);
             Actor steve = s.actor("Steve", false, 0.5, 0, -5.5, -90);
             steve.hold(new ItemStack(Items.IRON_HOE));
-            s.at(6.6, () -> steve.path(List.of(p(4.4, -2), p(5, 0), p(7.9, 0.1)), 0.8));
-            s.at(9.8, () -> steve.lookAt(8.6, 0, 1.4));
-            s.at(10.7, () -> steve.lookAt(10.6, 0, -1.6));
-            s.at(11.6, () -> steve.lookAt(pig.animal));
-            s.at(13.2, () -> {
+            double t = IN_BED;
+            s.at(t - 1.4, () -> steve.path(List.of(p(4.4, -2), p(5, 0), p(7.9, 0.1)), 0.8));
+            s.at(t + 1.8, () -> steve.lookAt(9.4, 0, -2));
+            s.at(t + 2.7, () -> steve.lookAt(10.8, 0, 1.6));
+            s.at(t + 3.6, () -> steve.lookAt(pig.animal));
+            s.at(t + 5.2, () -> {
                 steve.drop(steve.getMainHandItem().copy(), false);
                 steve.hold(ItemStack.EMPTY);
             });
-            s.cam().at(8, 15.75, 2.1, 1.5, 8, 0.6, -0.2, 52).at(16, 15.7, 1.95, 1.35, 8, 0.8, -0.1, 44);
+            s.cam().at(t, 15.75, 2.1, 1.5, 8, 0.6, -0.2, 52).at(t + 8, 15.7, 1.95, 1.35, 8, 0.8, -0.1, 44);
         });
     }
 
     /** What the farmer sees. */
     private static Shot stare() {
-        return new Shot("stare", 15, GOLDEN, s -> {
+        return new Shot("stare", IN_BED + 7, GOLDEN, s -> {
             Farm.build(s);
             Puppet pig = hero(s, 2.6, -0.6, 270, 1);
-            toBed(s, pig, 0.1);
-            s.at(12.6, () -> pig.animal.playAmbientSound());
-            s.cam().at(10, 11.4, 1.35, 0.45, 14.3, 0.95, 0.5, 45).at(15, 12.5, 1.2, 0.48, 14.3, 1.0, 0.5, 38);
+            toBed(s, pig);
+            double t = IN_BED;
+            s.at(t + 4.6, () -> pig.animal.playAmbientSound());
+            s.cam().at(t + 2, 11.4, 1.6, 0.45, 14.5, 0.9, 0.5, 45).at(t + 7, 12.3, 1.5, 0.48, 14.6, 0.95, 0.5, 38);
         });
     }
 

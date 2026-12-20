@@ -112,7 +112,14 @@ public final class Puppet {
                 dx = wp.x - animal.getX();
                 dz = wp.z - animal.getZ();
                 float want = (float) (Mth.atan2(dz, dx) * 57.29578) - 90;
-                heading += Mth.clamp(Mth.wrapDegrees(want - heading), -12, 12);
+                float turn = Mth.wrapDegrees(want - heading);
+                heading += Mth.clamp(turn, -12, 12);
+                if (Math.abs(turn) > 60) { // too sharp to walk: it would circle the point instead of reaching it
+                    animal.getMoveControl().setWantedPosition(animal.getX(), animal.getY(), animal.getZ(), 0);
+                    animal.setYRot(heading);
+                    animal.yBodyRot = heading;
+                    return;
+                }
                 double rad = heading * Mth.DEG_TO_RAD;
                 double y = !Double.isNaN(wp.y) && wp.y > animal.getY() + 0.6 ? wp.y : animal.getY();
                 animal.getMoveControl().setWantedPosition(animal.getX() - Math.sin(rad) * 1.5, y,
