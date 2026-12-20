@@ -3,6 +3,23 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-20: estudio de grabación y video general
+
+**Qué.** Un video de casi dos minutos, en inglés y español, que explica el mod y lo muestra: cámara externa, actores,
+shaders y el chancho embarrado como hilo cómico. Se filma y se monta con comandos: `:fabric:runFilm` y
+`tools/film/post.mjs`. El uso está en [tools/film/README.md](../tools/film/README.md) y el guion en
+[tools/film/GUION.md](../tools/film/GUION.md).
+
+**Cómo.** Source set `film`, solo en Fabric y fuera de los jars. El juego avanza a paso fijo (1/60 s por cuadro, un tick
+cada 3 cuadros), así la cámara no tiene tirones aunque el shader tarde.
+
+**Notas.**
+- El shader guarda el tiempo entre cuadros: un paso negativo deja la imagen negra para siempre. Por eso su reloj siempre
+  avanza 1/fps.
+- El set espera a que los chunks acepten entidades. Antes, la carga tardía le pisaba el estado a los animales ya armados.
+
+**Por dónde seguir.** Publicar el video en las páginas del mod, con la aprobación de Facu.
+
 ## 2026-12-18: 0.2.0 publicada para NeoForge y Fabric
 
 **Qué.** 21 archivos nuevos en Modrinth y CurseForge, con la misma versión 0.2.0 (decisión de Facu). El
