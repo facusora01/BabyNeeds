@@ -160,8 +160,8 @@ Pigs have body poses of their own, and they choose them - nothing here is a play
   if the water gets deep. It comes out **coated in mud**: wet splotches caked on its legs, belly
   and snout and splashed over its back, that dry off over a few minutes and wash away much faster
   in clean water. Rolling in mud and getting into muddy water are the only two ways a pig gets
-  muddy. For five seconds after it climbs out, a muddy pig leaves **hoofprints** on the ground,
-  which fade away on their own (drawn by each client, no network cost).
+  muddy. For a minute after it climbs out, a muddy pig leaves **hoofprints** on the ground,
+  which fade away on their own after two minutes (drawn by each client, no network cost).
 - **Nursing.** A sow lies flat so her litter can reach her, because piglets cannot nurse from a
   standing pig. A piglet can nurse from a wallowing sow too - she is on her flank either way.
 - **Eating.** The head goes down, and only the head. Sheep get their real vanilla eating animation
