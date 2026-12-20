@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "babyneeds_film",
+  "version": "0.0.0",
+  "name": "BabyNeeds Film Studio",
+  "environment": "client",
+  "entrypoints": { "client": ["com.babyneeds.film.Film"] },
+  "mixins": ["babyneeds_film.mixins.json"],
+  "depends": { "babyneeds": "*", "fabric-api": "*" }
+}
