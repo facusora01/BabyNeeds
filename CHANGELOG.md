@@ -7,6 +7,8 @@
 - Hoofprints no longer hang in the air when a pig climbs onto a bed or walks along an edge, and
   they go away if the block under them does.
 - A pig that was already muddy when you joined the world no longer leaves prints without end.
+- Fixed a crash on startup with Galosphere, and with any other mod that expects the horse to be drawn
+  by vanilla's horse renderer.
 
 ## 0.2.0 for NeoForge and Fabric (2026-12-18)
 

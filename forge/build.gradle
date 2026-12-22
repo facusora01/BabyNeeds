@@ -5,6 +5,7 @@ plugins {
 
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
+    accessTransformer = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
 
     runs {
         client {
