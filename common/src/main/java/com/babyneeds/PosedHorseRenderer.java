@@ -9,14 +9,13 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.AbstractHorseRenderer;
 import net.minecraft.client.renderer.entity.ChestedHorseRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HorseRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.layers.HorseMarkingLayer;
+import net.minecraft.client.renderer.entity.layers.HorseArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Horse;
@@ -28,30 +27,19 @@ import net.minecraft.world.item.component.DyedItemColor;
 
 /**
  * Vanilla's horse, but one lying on its chest has its legs folded under it: the forelegs bent back
- * under the chest, the hind legs forward under the belly. Vanilla's HorseRenderer is final, so this
- * is a copy of it with the posed model; the armour, drawn by its own model, gets the same pose.
- * Donkeys and mules use {@link Chested}.
+ * under the chest, the hind legs forward under the belly. The armour, drawn by its own model, gets the
+ * same pose. Donkeys and mules use {@link Chested}.
+ *
+ * <p>Vanilla's HorseRenderer is final; the access transformer and the access widener open it. This has
+ * to be a real HorseRenderer because other mods cast the horse's renderer to it (Galosphere, #120).
  */
-public class PosedHorseRenderer extends AbstractHorseRenderer<Horse, HorseModel<Horse>> {
+public class PosedHorseRenderer extends HorseRenderer {
 
     public PosedHorseRenderer(EntityRendererProvider.Context context) {
-        super(context, new Model<>(context.bakeLayer(ModelLayers.HORSE)), 1.1f);
-        this.addLayer(new HorseMarkingLayer(this));
+        super(context);
+        this.model = new Model<>(context.bakeLayer(ModelLayers.HORSE));
+        this.layers.removeIf(layer -> layer instanceof HorseArmorLayer);
         this.addLayer(new ArmorLayer(this, new Model<>(context.bakeLayer(ModelLayers.HORSE_ARMOR))));
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(Horse horse) {
-        String variant = switch (horse.getVariant()) {
-            case WHITE -> "white";
-            case CREAMY -> "creamy";
-            case CHESTNUT -> "chestnut";
-            case BROWN -> "brown";
-            case BLACK -> "black";
-            case GRAY -> "gray";
-            case DARK_BROWN -> "darkbrown";
-        };
-        return new ResourceLocation("textures/entity/horse/horse_" + variant + ".png");
     }
 
     /** The donkey and the mule: vanilla's renderer, with the posed model. */
