@@ -3,6 +3,19 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
+## 2026-12-22: crash al arrancar con Galosphere (#120), de 1.20.1 a 1.21.1 (sin publicar)
+
+**Qué.** Galosphere castea el renderer del caballo a `HorseRenderer` en `AddLayers` y el nuestro era una copia que
+no heredaba de él, porque el de vanilla es `final`: `ClassCastException` y el juego no arranca. En Fabric no
+rompía (usa `instanceof`), pero el caballo perdía la capa de estandarte de Galosphere.
+
+**Arreglado.** El access transformer y el access widener le sacan el `final` y `PosedHorseRenderer` hereda de
+`HorseRenderer`. De 1.21.4 en adelante no hace falta: ahí la pose va por mixin y el renderer es el de vanilla.
+
+**Probado en el juego.** Crash replicado antes del arreglo en 1.20.1 Forge (Galosphere 1.5.2) y 1.21.1 NeoForge
+(1.5.5). Con el arreglo, esos dos y Fabric en ambas versiones entran al mundo, con caballos parados y echados, con
+armadura y sin ella. 1.20.4 y 1.20.6 no tienen Galosphere: llevan el mismo arreglo, probado sin él.
+
 ## 2026-12-20: huellas de barro más largas, en las 11 versiones (sin publicar)
 
 **Qué.** El chancho deja huellas durante 60 segundos al salir del barro (antes 5) y cada huella dura 120 (antes 15).
