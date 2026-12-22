@@ -9,6 +9,8 @@ legacyForge {
     mcpVersion = minecraft_version
     // Forge already opens these up; the common code needs to see them too.
     accessTransformers.from(file('src/main/resources/META-INF/accesstransformer.cfg'))
+    // The tests look at Minecraft's classes too.
+    addModdingDependenciesTo(sourceSets.test)
 }
 
 dependencies {

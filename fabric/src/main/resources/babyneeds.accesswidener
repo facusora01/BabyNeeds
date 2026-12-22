@@ -1,2 +1,3 @@
 accessWidener v2 named
 accessible field net/minecraft/world/entity/Mob goalSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;
+extendable class net/minecraft/client/renderer/entity/HorseRenderer
