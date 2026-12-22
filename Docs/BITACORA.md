@@ -3,7 +3,7 @@
 Una entrada por sesión o por sección terminada, la más nueva arriba. Para retomar, leer la última
 entrada y después [PLAN.md](PLAN.md).
 
-## 2026-12-22: crash al arrancar con Galosphere (#120), de 1.20.1 a 1.21.1 (sin publicar)
+## 2026-12-22: 0.2.1, crash al arrancar con Galosphere (#120), de 1.20.1 a 1.21.1
 
 **Qué.** Galosphere castea el renderer del caballo a `HorseRenderer` en `AddLayers` y el nuestro era una copia que
 no heredaba de él, porque el de vanilla es `final`: `ClassCastException` y el juego no arranca. En Fabric no
@@ -14,7 +14,15 @@ rompía (usa `instanceof`), pero el caballo perdía la capa de estandarte de Gal
 
 **Probado en el juego.** Crash replicado antes del arreglo en 1.20.1 Forge (Galosphere 1.5.2) y 1.21.1 NeoForge
 (1.5.5). Con el arreglo, esos dos y Fabric en ambas versiones entran al mundo, con caballos parados y echados, con
-armadura y sin ella. 1.20.4 y 1.20.6 no tienen Galosphere: llevan el mismo arreglo, probado sin él.
+armadura y sin ella. 1.20.4 y 1.20.6 no tienen Galosphere: llevan el mismo arreglo, probado sin él. Las
+huellas de barro se vieron en las cuatro versiones (en 1.21.1 solo en Forge). El jar final de Forge 1.20.1 se probó además en una
+instalación real con Galosphere; los otros diez, solo en el entorno de desarrollo.
+
+**Ojo.** Forge 1.20.4 falla con `--quickPlaySingleplayer` (`LootModifierManager`), también sin el arreglo. Para
+probar ahí: servidor dedicado y `--quickPlayMultiplayer`.
+
+**Publicación.** 0.2.1 solo en 1.20.1, 1.20.4, 1.20.6 y 1.21.1, que son las del crash: 11 archivos, con las huellas de
+barro incluidas. Las otras 7 versiones siguen en 0.2.0, con las huellas en `Unreleased`.
 
 ## 2026-12-20: huellas de barro más largas, en las 11 versiones (sin publicar)
 
