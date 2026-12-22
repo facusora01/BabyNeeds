@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-22)
 
 - A muddy pig now leaves hoofprints for a minute after leaving the mud or the water, up from five
   seconds, and each print lasts two minutes, up from fifteen seconds.
