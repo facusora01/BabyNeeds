@@ -24,6 +24,17 @@ cambio se hace primero en 1.20.1 y se lleva a cada versión con una rama tempora
 Las 11 ramas: 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y
 26.3.
 
+### Próxima versión (alta)
+
+Pedido de Facu (2026-12-22): la próxima versión lleva el fix del crash con Galosphere (#120) en **las 11 ramas**, también
+en las que no tienen el crash, para asegurarse de que no pase. La 0.2.1 lo publicó en 1.20.1, 1.20.4, 1.20.6 y 1.21.1.
+
+| # | Prioridad | Tarea | Notas |
+|---|---|---|---|
+| G1 | alta | Llevar el fix a 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 y 26.3 | Ahí el caballo ya usa el renderer de vanilla (la pose va en `EquineModelMixin`), así que `PosedHorseRenderer` no se porta: volvería a reemplazarlo. Lo que se suma es un test que falle si el mod registra un renderer propio para el caballo. |
+| G2 | alta | Arrancar cada versión y loader con Galosphere, si existe para esa versión | 1.21.4 y 1.21.5 ya cargan en NeoForge (2026-12-22). Falta su Fabric. Al 2026-12-22 no hay Galosphere para 1.21.8 en adelante: volver a mirar antes de publicar. |
+| G3 | alta | Publicar las huellas de barro en esas 7 ramas | Están en `Unreleased`. Mirarlas antes en el juego, sobre todo de 1.21.10 en adelante, donde se dibujan con otro código. |
+
 ### Futuras versiones (baja)
 
 Facu las dejó para más adelante (2026-12-18). Ninguna frena la 0.2.0, que ya está publicada.
